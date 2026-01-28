@@ -1,9 +1,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import './registerPage.dart';
+import 'registerPage.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import './providers/register_provider.dart';
+import '../providers/register_provider.dart';
 
 
 class RegisterPage2 extends ConsumerWidget {

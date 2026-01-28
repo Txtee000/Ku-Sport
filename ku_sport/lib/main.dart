@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import './welcomePage.dart';
+import 'screens/welcomePage.dart';
 import 'test.dart';
 
 void main() {
