@@ -19,7 +19,7 @@ class WelcomePage extends StatelessWidget {
               child: Image.asset("assets/images/logoBar-white.png", width: 240,)
             ),
             SizedBox(height: 120,),
-            Text("เข้าสู่ระบบ", style: TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),),
+            Text("Sign in", style: TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),),
             SizedBox(height: 32,),
 
 
@@ -59,7 +59,7 @@ class WelcomePage extends StatelessWidget {
             ),
 
             SizedBox(height: 40,),
-            Text("หรือ", style: TextStyle(fontSize: 24, color: Colors.white),),
+            Text("or", style: TextStyle(fontSize: 24, color: Colors.white),),
             
 
             // register
@@ -78,7 +78,7 @@ class WelcomePage extends StatelessWidget {
                   )
                 ),
                 child: Center(
-                  child: Text("สมัครสมาชิก", style: TextStyle(fontSize: 24, color: Colors.white),),
+                  child: Text("Sign up", style: TextStyle(fontSize: 24, color: Colors.white),),
                 ),
               ),
             ),
