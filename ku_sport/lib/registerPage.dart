@@ -43,9 +43,7 @@ class RegisterPage extends ConsumerWidget {
                     textType: TextInputType.text, 
                     onChanged: (v){
                       ref.read(registerFormProvider.notifier).setFirstname(v);
-                      if((v ?? '').trim().isEmpty){
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
+                      
                     },
                     validator: (v) {
                       if((v ?? '').trim().isEmpty){
@@ -60,9 +58,6 @@ class RegisterPage extends ConsumerWidget {
                     textType: TextInputType.text, 
                     onChanged: (v){
                       ref.read(registerFormProvider.notifier).setLastname(v);
-                      if((v ?? '').trim().isEmpty){
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
                     },
                     validator: (v) {
                       if((v ?? '').trim().isEmpty){
@@ -77,13 +72,6 @@ class RegisterPage extends ConsumerWidget {
                     textType: TextInputType.visiblePassword, 
                     onChanged: (v){
                       ref.read(registerFormProvider.notifier).setPassword(v);
-                      final s = (v ?? '');
-                      if (s.isEmpty) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
-                      if (s.length < 6) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
                     },
                     validator: (v) {
                       final s = (v ?? '');
@@ -102,13 +90,6 @@ class RegisterPage extends ConsumerWidget {
                     textType: TextInputType.visiblePassword, 
                     onChanged: (v){
                       ref.read(registerFormProvider.notifier).setConfirmPassword(v);
-                      final s = (v ?? '');
-                      if (s.isEmpty) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
-                      if (s != form.password) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
                     },
                     validator: (v) {
                       final s = (v ?? '');
@@ -128,7 +109,7 @@ class RegisterPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () => Navigator.pop(context), 
+                        onTap: () {Navigator.pop(context); ref.read(registerFormProvider.notifier).reset();}, 
                         child: Container(
                           height: 60,
                           width: 160,

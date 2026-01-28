@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import './registerPage.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import './providers/register_provider.dart';
 
@@ -23,8 +22,66 @@ class RegisterPage2 extends ConsumerWidget {
     print('Gender: ${form.gender}');
     print("Profile: ${form.profile}");
     ref.read(registerFormProvider.notifier).reset();
-    
+  }
+  bool _checkFormValues(WidgetRef ref){
+    final form = ref.read(registerFormProvider);
 
+    //username
+    if((form.username ?? '').trim().isEmpty){
+      return false;
+    }
+
+    // firstname
+    if((form.firstname ?? '').trim().isEmpty){
+      return false;
+    }
+
+    // lastname
+    if((form.lastname ?? '').trim().isEmpty){
+      return false;
+    }
+
+    // password
+    final password = (form.password ?? '');
+    if (password.isEmpty) {
+      return false;
+    }
+    else if (password.length < 6) {
+      return false;
+    }
+
+    // confirm password
+    final confirmPassword = (form.confirmPassword ?? '');
+    if (confirmPassword.isEmpty) {
+      return false;
+    }
+    else if (confirmPassword != form.password) {
+      return false;
+    }
+
+    // email
+    final email = (form.email ?? '').trim();
+    if (email.isEmpty) {
+      return false;
+    }
+    final match = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+    if (!match) {
+     return false;
+    }
+
+    // phone
+    final phone = (form.phone ?? '').trim();
+    if (phone.isEmpty) {
+      return false;
+    }
+    else if (!RegExp(r'^\d+$').hasMatch(phone)) {
+      return false;
+    }
+    else if (phone.length != 10) {
+      return false;
+    }
+    
+    return true;
   }
 
   @override
@@ -49,14 +106,6 @@ class RegisterPage2 extends ConsumerWidget {
                     textType: TextInputType.emailAddress, 
                     onChanged: (v){
                       ref.read(registerFormProvider.notifier).setEmail(v);
-                      final s = (v ?? '').trim();
-                      if (s.isEmpty) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
-                      final match = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s);
-                      if (!match) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
                     },
                     validator: (v) {
                       final s = (v ?? '').trim();
@@ -76,16 +125,6 @@ class RegisterPage2 extends ConsumerWidget {
                     textType: TextInputType.phone,
                     onChanged: (v){
                       ref.read(registerFormProvider.notifier).setPhone(v);
-                      final s = (v ?? '').trim();
-                      if (s.isEmpty) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
-                      if (!RegExp(r'^\d+$').hasMatch(s)) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
-                      if (s.length != 10) {
-                        ref.read(registerFormProvider.notifier).setStatus(false);
-                      }
                     },
                     validator: (v) {
                       final s = (v ?? '').trim();
@@ -152,7 +191,7 @@ class RegisterPage2 extends ConsumerWidget {
                       SizedBox(width: 20,),
                       GestureDetector(
                         onTap: () { 
-                          if(form.status == false){ 
+                          if(!_checkFormValues(ref)){ 
                           ScaffoldMessenger.of(context).showSnackBar( 
                             SnackBar( 
                               content: Text('Please fill in the form completely'), 
