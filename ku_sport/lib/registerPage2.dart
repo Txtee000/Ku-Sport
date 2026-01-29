@@ -89,7 +89,7 @@ class RegisterPage2 extends ConsumerWidget {
     final form = ref.watch(registerFormProvider);
     return Scaffold(
       body: Container(
-        child: Column(
+        child: ListView(
           children: [
             SizedBox(height: 100,),
             Center(
