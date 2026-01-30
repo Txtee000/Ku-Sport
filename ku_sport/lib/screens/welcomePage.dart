@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import './loginPage.dart';
-import './registerPage.dart';
+import 'loginPage.dart';
+import 'registerPage.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
