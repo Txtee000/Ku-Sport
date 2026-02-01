@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ku_sport/screens/homePage.dart';
+import '../controllers/loginController.dart';
 
 
 class LoginPagePersonal extends StatefulWidget {
@@ -18,26 +19,6 @@ class _LoginPagePersonalState extends State<LoginPagePersonal>{
     nameController.dispose();
     passwordControlller.dispose();
     super.dispose();
-  }
-  void printValue(){
-    print(nameController.text);
-    print(passwordControlller.text);
-  }
-  bool _checkFormValues(){
-     //username
-    if((nameController.text ?? '').trim().isEmpty){
-      return false;
-    }
-    // password
-    final password = (passwordControlller.text ?? '');
-    if (password.isEmpty) {
-      return false;
-    }
-    else if (password.length < 6) {
-      return false;
-    }
-    
-    return true;
   }
 
   
@@ -94,21 +75,7 @@ class _LoginPagePersonalState extends State<LoginPagePersonal>{
 
               // confirm button
               GestureDetector(
-                onTap: (){
-                  if(!_checkFormValues()){ 
-                    ScaffoldMessenger.of(context).showSnackBar( 
-                      SnackBar( 
-                        content: Text('Please fill in the form completely'), 
-                        backgroundColor: Colors.red, ), 
-                      ); 
-                    } 
-                  else{ 
-                    printValue(); 
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const HomePage()),(route) => false, // ลบทุกรูทก่อนหน้า
-                    );
-                  }
-                }, 
+                onTap: () => onCheckedErrorLogin(context, nameController, passwordControlller),
                 child: Container(
                   height: 60,
                   decoration: BoxDecoration(
@@ -125,7 +92,7 @@ class _LoginPagePersonalState extends State<LoginPagePersonal>{
               //back
               Center(
                 child: GestureDetector(
-                  onTap: () => Navigator.pop(context), 
+                  onTap: () => onBackPressed, 
                   child: Container(
                     width: 80,
                     height: 80,
@@ -225,7 +192,6 @@ class _CustomTextFieldState extends State<CustomTextField>{
                 icon: _obscureIcon,
               ),
             ),
-            
           ),
         ],
       ),

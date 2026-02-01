@@ -1,89 +1,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'registerPage.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import '../providers/register_provider.dart';
+import '../controllers/registerController.dart';
 
 
 class RegisterPage2 extends ConsumerWidget {
-
   const RegisterPage2({super.key,});
-
-  void _printFormValues(WidgetRef ref) {
-    final form = ref.read(registerFormProvider);
-    print('Username: ${form.username}');
-    print('First Name: ${form.firstname}');
-    print('Last Name: ${form.lastname}');
-    print('Password: ${form.password}');
-    print('Confirm Password: ${form.confirmPassword}');
-    print('Email: ${form.email}');
-    print('Phone: ${form.phone}');
-    print('Gender: ${form.gender}');
-    print("Profile: ${form.profile}");
-    ref.read(registerFormProvider.notifier).reset();
-  }
-  bool _checkFormValues(WidgetRef ref){
-    final form = ref.read(registerFormProvider);
-
-    //username
-    if((form.username ?? '').trim().isEmpty){
-      return false;
-    }
-
-    // firstname
-    if((form.firstname ?? '').trim().isEmpty){
-      return false;
-    }
-
-    // lastname
-    if((form.lastname ?? '').trim().isEmpty){
-      return false;
-    }
-
-    // password
-    final password = (form.password ?? '');
-    if (password.isEmpty) {
-      return false;
-    }
-    else if (password.length < 6) {
-      return false;
-    }
-
-    // confirm password
-    final confirmPassword = (form.confirmPassword ?? '');
-    if (confirmPassword.isEmpty) {
-      return false;
-    }
-    else if (confirmPassword != form.password) {
-      return false;
-    }
-
-    // email
-    final email = (form.email ?? '').trim();
-    if (email.isEmpty) {
-      return false;
-    }
-    final match = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
-    if (!match) {
-     return false;
-    }
-
-    // phone
-    final phone = (form.phone ?? '').trim();
-    if (phone.isEmpty) {
-      return false;
-    }
-    else if (!RegExp(r'^\d+$').hasMatch(phone)) {
-      return false;
-    }
-    else if (phone.length != 10) {
-      return false;
-    }
-    
-    return true;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final form = ref.watch(registerFormProvider);
@@ -95,7 +19,6 @@ class RegisterPage2 extends ConsumerWidget {
             Center(
               child: Text("Sign up", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),),
             ),
-            
             Padding(
               padding: EdgeInsets.only(left: 32, right: 32, bottom: 32, top: 16),
               child: Column(
@@ -177,7 +100,7 @@ class RegisterPage2 extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () => Navigator.pop(context), 
+                        onTap: () => onBackPressed(context), 
                         child: Container(
                           height: 60,
                           width: 160,
@@ -190,23 +113,10 @@ class RegisterPage2 extends ConsumerWidget {
                       ),
                       SizedBox(width: 20,),
                       GestureDetector(
-                        onTap: () { 
-                          if(!_checkFormValues(ref)){ 
-                          ScaffoldMessenger.of(context).showSnackBar( 
-                            SnackBar( 
-                              content: Text('Please fill in the form completely'), 
-                              backgroundColor: Colors.red, ), 
-                            ); 
-                          } 
-                          else{ 
-                            _printFormValues(ref); 
-                            Navigator.popUntil(context, (route) => route.isFirst);
-                          }
-                        },
+                        onTap: () => onCheckedRegister(context, ref),
                         child: Container(
                           height: 60,
                           width: 160,
-                          
                           decoration: BoxDecoration(
                             color: Colors.green,
                             borderRadius: BorderRadius.circular(10)
@@ -334,7 +244,6 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect>{
                 decoration: BoxDecoration(
                   image: DecorationImage(
                     image: AssetImage("assets/images/profile/$item.png"),
-
                   ),
                 ),
               );

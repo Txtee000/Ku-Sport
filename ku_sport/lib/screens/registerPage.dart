@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:ku_sport/controllers/registerController.dart';
 import 'registerPage2.dart';
 import '../providers/register_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,7 +110,7 @@ class RegisterPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () {Navigator.pop(context); ref.read(registerFormProvider.notifier).reset();}, 
+                        onTap: () => onExitRegister(context, ref), 
                         child: Container(
                           height: 60,
                           width: 160,
@@ -122,9 +123,7 @@ class RegisterPage extends ConsumerWidget {
                       ),
                       SizedBox(width: 20,),
                       GestureDetector(
-                        onTap: () {
-                          FocusScope.of(context).unfocus(); 
-                          Navigator.push(context, MaterialPageRoute(builder: (context) =>  RegisterPage2()));}, 
+                        onTap: () => onNextPressed(context),
                         child: Container(
                           height: 60,
                           width: 160,
@@ -178,9 +177,6 @@ class _CustomTextFieldState extends State<CustomTextField>{
       _obscureIcon = Icon(Icons.visibility_off); // Initial icon for hidden password
     }
   }
-
-  
-
   @override
   Widget build(BuildContext context) {
     
