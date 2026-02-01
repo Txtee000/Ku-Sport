@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'loginPage.dart';
+import 'package:ku_sport/screens/loginPage-Personal-Account.dart';
+import 'loginPage-KU-Account.dart';
 import 'registerPage.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -25,7 +26,7 @@ class WelcomePage extends StatelessWidget {
 
             // KU Account
             GestureDetector(
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginPage())), 
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginPageKU())), 
               child: Container(
                 width: 320,
                 height: 60,
@@ -43,7 +44,7 @@ class WelcomePage extends StatelessWidget {
 
             // Personal Account
             GestureDetector(
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const RegisterPage())), 
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginPagePersonal())), 
               child: Container(
                 width: 320,
                 height: 60,
