@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/screens/homePage.dart';
-import 'loginPage-KU-Account.dart';
-import 'registerPage.dart';
+import '../controllers/loginController.dart';
 
 
 class LoginPageKU extends StatefulWidget {
@@ -21,28 +19,7 @@ class _LoginPageKUState extends State<LoginPageKU>{
     passwordControlller.dispose();
     super.dispose();
   }
-  void printValue(){
-    print(nameController.text);
-    print(passwordControlller.text);
-  }
-  bool _checkFormValues(){
-     //username
-    if((nameController.text ?? '').trim().isEmpty){
-      return false;
-    }
-    // password
-    final password = (passwordControlller.text ?? '');
-    if (password.isEmpty) {
-      return false;
-    }
-    else if (password.length < 6) {
-      return false;
-    }
-    
-    return true;
-  }
 
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -96,21 +73,7 @@ class _LoginPageKUState extends State<LoginPageKU>{
 
               // confirm button
               GestureDetector(
-                onTap: (){
-                  if(!_checkFormValues()){ 
-                    ScaffoldMessenger.of(context).showSnackBar( 
-                      SnackBar( 
-                        content: Text('Please fill in the form completely'), 
-                        backgroundColor: Colors.red, ), 
-                      ); 
-                    } 
-                  else{ 
-                    printValue(); 
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const HomePage()),(route) => false, // ลบทุกรูทก่อนหน้า
-                    );
-                  }
-                }, 
+                onTap: () => onCheckedErrorLogin(context, nameController, passwordControlller),
                 child: Container(
                   height: 60,
                   decoration: BoxDecoration(
@@ -127,7 +90,7 @@ class _LoginPageKUState extends State<LoginPageKU>{
               //back
               Center(
                 child: GestureDetector(
-                  onTap: () => Navigator.pop(context), 
+                  onTap: () => onBackPressed(context), 
                   child: Container(
                     width: 80,
                     height: 80,

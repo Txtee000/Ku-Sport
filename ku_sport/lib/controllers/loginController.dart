@@ -28,7 +28,7 @@ bool checkFormValues(TextEditingController nameController, TextEditingController
 
 void onLoginPressed(BuildContext context){
   Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomePage()),(route) => false, // ลบทุกรูทก่อนหน้า
+    MaterialPageRoute(builder: (_) => const HomePageNavBar()),(route) => false, // ลบทุกรูทก่อนหน้า
   );
 }
 

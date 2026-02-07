@@ -91,7 +91,7 @@ void onRegisterPressed(BuildContext context, WidgetRef ref) {
   print("Profile: ${form.profile}");
   ref.read(registerFormProvider.notifier).reset();
   Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomePage()),(route) => false, // ลบทุกรูทก่อนหน้า
+    MaterialPageRoute(builder: (_) => const HomePageNavBar()),(route) => false, // ลบทุกรูทก่อนหน้า
   );
 }
 

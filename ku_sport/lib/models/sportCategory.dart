@@ -1,9 +1,11 @@
 class SportCategory {
   final String _categoryName;
   final String _image;
+  final List<String> _types = [];
 
-  SportCategory(String name, image) : _categoryName = name, _image = image;
+  SportCategory(this._categoryName, this._image);
 
-  String get name => _categoryName;
+  String get categoryName => _categoryName;
   String get image => _image;
+  List<String> get types => _types;
 }

@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:ku_sport/models/sportCategory.dart';
+import 'historyPage.dart';
+import 'settingPage.dart';
+import '../data/sportCategoryData.dart';
+import 'infoSportPage.dart';
 
 class HomePageNavBar extends StatefulWidget {
   const HomePageNavBar({super.key});
@@ -10,13 +15,12 @@ class HomePageNavBar extends StatefulWidget {
 class _HomePageNavBarState extends State<HomePageNavBar> {
   int indexBottomNav = 0;
 
-  List pages = const [HomePage(), Text('history page'), Text('profile page')];
+  List pages = const [HomePage(), HistoryPage(), SettingPage()];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(child: pages[indexBottomNav]),
-
       bottomNavigationBar: NavigationBar(
         selectedIndex: indexBottomNav,
         onDestinationSelected: (int index) {
@@ -55,30 +59,21 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  List<String> category = [
-    // just string for now maybe change later
-    "football",
-    "basketball",
-    "badminton",
-    "volleybal",
-    "tennis",
-    "shooting",
-  ];
-  List<String> filteredCategory = [];
+  List<SportCategory> filteredCategory = [];
 
   @override
   void initState() {
     super.initState();
-    filteredCategory = category;
+    filteredCategory = sportCategoryData;
   }
 
   void filteredList(String search) {
     setState(() {
       if (search.isEmpty) {
-        filteredCategory = category;
+        filteredCategory = sportCategoryData;
       } else {
-        filteredCategory = category
-            .where((item) => item.toLowerCase().contains(search.toLowerCase()))
+        filteredCategory = sportCategoryData
+            .where((item) => item.categoryName.toLowerCase().contains(search.toLowerCase()))
             .toList();
       }
     });
@@ -87,7 +82,9 @@ class _HomePageState extends State<HomePage> {
   Widget _categoryCard(int index) {
     return GestureDetector(
       onTap: () {
-        // go to booking page
+        Navigator.push(context, MaterialPageRoute(builder: (context) {
+          return InfoSportPage(sportId: filteredCategory[index]);
+        }));
       },
       child: Card(
         color: Color.fromRGBO(217, 217, 217, 1),
@@ -100,7 +97,7 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                filteredCategory[index].toUpperCase(),
+                filteredCategory[index].categoryName.toUpperCase(),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               ShaderMask(
@@ -112,15 +109,14 @@ class _HomePageState extends State<HomePage> {
                     stops: [0.0, 0.3],
                   ).createShader(rect);
                 },
-                blendMode: BlendMode
-                    .dstIn,
+                blendMode: BlendMode.dstIn,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: SizedBox(
                     height: 60,
                     width: double.infinity,
                     child: Image.asset(
-                      'assets/images/categoryPlaceholder.png',
+                      'assets/images/categorySports/${filteredCategory[index].image}',
                       fit: BoxFit.cover,
                     ),
                   ),
