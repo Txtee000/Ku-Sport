@@ -3,9 +3,7 @@ import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sportItem.dart';
 import 'package:ku_sport/models/sportCategory.dart';
-import 'historyPage.dart';
-import 'settingPage.dart';
-import '../data/sportCategoryData.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../data/facilityData.dart';
 import '../data/equipmentData.dart';
 
@@ -21,7 +19,15 @@ class InfoSportPage extends StatefulWidget {
 
 class _InfoSportPageState extends State<InfoSportPage> {
   
+  
+  Future<void> openGoogleMapsByQuery(String place) async {
+    final encoded = Uri.encodeComponent(place);
+    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$encoded');
 
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw 'Could not launch Google Maps';
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final sportCategory = widget.sportCategory;
@@ -30,7 +36,7 @@ class _InfoSportPageState extends State<InfoSportPage> {
       ...equipmentData.where((e) => e.sportId == sportCategory.categoryName.toLowerCase()),
     ];
 
-
+    
     return Scaffold(
       body: Column(
         children: [
@@ -99,30 +105,35 @@ class _InfoSportPageState extends State<InfoSportPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("${item.name}", style: TextStyle(fontSize: 18)),
+              SizedBox(width: 140, child: Text("${item.name}", style: TextStyle(fontSize: 16)),),
               if(item is Facility) Text("${item.pricePerHour} บาท/ชั่วโมง", style: TextStyle(fontSize: 12)),
               if(item is Equipment) Text("ฟรี", style: TextStyle(fontSize: 12),),
               SizedBox(height: 12,),
-              GestureDetector(
-                onTap:() => Navigator.pop(context), 
-                child: Container(
-                  padding: EdgeInsets.all(8),
-                  
-                  decoration: BoxDecoration(
-                    color: Colors.green,
-                    borderRadius: BorderRadius.circular(10)
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap:() => Navigator.pop(context), 
+                    child: Container(
+                      padding: EdgeInsets.all(8),
+                      
+                      decoration: BoxDecoration(
+                        color: Colors.green,
+                        borderRadius: BorderRadius.circular(10)
+                      ),
+                      child: Text("Booking", style: TextStyle(color: Colors.white),),
+                    )
                   ),
-                  child: Text("Booking", style: TextStyle(color: Colors.white),),
-                )
+                  SizedBox(width: 48,),
+                  Align(
+                    alignment: AlignmentGeometry.centerRight,
+                    child: IconButton(onPressed: () => openGoogleMapsByQuery(item.location), icon: Icon(Icons.pin_drop_outlined , color: Colors.red, size: 32,)), 
+                  )
+                ],
               )
+              
             ],
           ),
-          Expanded(
-            child: Align(
-              alignment: AlignmentGeometry.centerRight,
-              child: IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.pin_drop_outlined , color: Colors.red, size: 32,)), 
-            )
-          )
+          
         ],
       ),
     );

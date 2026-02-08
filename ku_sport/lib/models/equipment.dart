@@ -7,6 +7,7 @@ class Equipment extends SportItem {
   final String _image;
   final int _stock;
   final String _noun;
+  final String _location = "กองกีฬาศิลปะและวัฒนธรรม KU";
 
   Equipment(this._id, this._sportId, this._name, this._image, this._stock, this._noun);
 
@@ -18,6 +19,8 @@ class Equipment extends SportItem {
   String get name => _name;
   @override
   String get image => _image;
+  @override
+  String get location => _location;
 
   int get stock => _stock;
   String get noun => _noun;

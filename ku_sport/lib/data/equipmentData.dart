@@ -1,7 +1,7 @@
 import '../models/equipment.dart';
 
 List<Equipment> equipmentData = [
-  // id SportId name image stock noun
+  // id SportId name image stock noun location
   // ### Football Equipment ### // 
   Equipment("fb_ball01", "football", "ลูกฟุตบอล", '', 10 , "ลูก"),
   Equipment("fb_cone01", "football", "กรวยซ้อม", '', 20 , "อัน"),

@@ -23,8 +23,9 @@ class Facility extends SportItem{
   String get name => _name;
   @override
   String get image => _image;
-
+  @override
   String get location => _location;
+  
   int get pricePerHour => _pricePerHour;
   int get openTime => _openTime;
   int get closedTime => _closedTime;
