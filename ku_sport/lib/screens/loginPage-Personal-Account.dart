@@ -92,7 +92,7 @@ class _LoginPagePersonalState extends State<LoginPagePersonal>{
               //back
               Center(
                 child: GestureDetector(
-                  onTap: () => onBackPressed, 
+                  onTap: () => onBackPressed(context), 
                   child: Container(
                     width: 80,
                     height: 80,
