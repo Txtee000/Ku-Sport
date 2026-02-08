@@ -83,7 +83,7 @@ class _HomePageState extends State<HomePage> {
     return GestureDetector(
       onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (context) {
-          return InfoSportPage(sportId: filteredCategory[index]);
+          return InfoSportPage(sportCategory: filteredCategory[index]);
         }));
       },
       child: Card(

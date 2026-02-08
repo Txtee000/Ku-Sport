@@ -1,6 +1,7 @@
 import '../models/facility.dart';
 
 List<Facility> facilityData = [
+  // id SportId name pricePerHour open close image location lat lng
   Facility("fb_field1", "football", "สนามฟุตบอล1", 100, 9, 20, "", "", 0, 0),
   Facility("fb_field2", "football", "สนามฟุตบอล2", 100, 9, 20, "", "", 0, 0),
   Facility("fb_field3", "football", "สนามฟุตบอล3", 100, 9, 20, "", "", 0, 0),
