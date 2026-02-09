@@ -6,7 +6,7 @@ import 'package:ku_sport/models/sportCategory.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/facilityData.dart';
 import '../data/equipmentData.dart';
-
+import 'bookingPage.dart';
 
 class InfoSportPage extends StatefulWidget {
   const InfoSportPage({super.key, required this.sportCategory});
@@ -85,6 +85,10 @@ class _InfoSportPageState extends State<InfoSportPage> {
     );
   }
   Widget _itemCard(SportItem item) {
+    final String type;
+    if(item is Facility) type = "facility";
+    else type = "equipment";
+
     return Container(
       margin: EdgeInsets.all(12),
       child: Row(
@@ -112,7 +116,11 @@ class _InfoSportPageState extends State<InfoSportPage> {
               Row(
                 children: [
                   GestureDetector(
-                    onTap:() => Navigator.pop(context), 
+                    onTap:() {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) {
+                        return BookingItemPage(item: item, type: type,);
+                      }));
+                    },
                     child: Container(
                       padding: EdgeInsets.all(8),
                       
@@ -137,9 +145,7 @@ class _InfoSportPageState extends State<InfoSportPage> {
         ],
       ),
     );
-  }
-
-  
+  }  
 }
 
 

@@ -8,12 +8,10 @@ class Facility extends SportItem{
   final int _openTime;
   final int _closedTime;
   final String _image;
-  // พิดกัดใช้สำหรับ google map
   final String _location;
-  final double _lat;
-  final double _lng;
 
-  Facility(this._id, this._sportId, this._name, this._pricePerHour, this._openTime, this._closedTime, this._image, this._location, this._lat, this._lng );
+
+  Facility(this._id, this._sportId, this._name, this._pricePerHour, this._openTime, this._closedTime, this._image, this._location);
 
   @override
   String get id => _id;
@@ -29,6 +27,4 @@ class Facility extends SportItem{
   int get pricePerHour => _pricePerHour;
   int get openTime => _openTime;
   int get closedTime => _closedTime;
-  double get lat => _lat;
-  double get lng => _lng;
 }
