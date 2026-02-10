@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ku_sport/models/sportCategory.dart';
 import 'historyPage.dart';
 import 'settingPage.dart';
-import '../data/sportCategoryData.dart';
+import '../../data/sportCategoryData.dart';
 import 'infoSportPage.dart';
 
 class HomePageNavBar extends StatefulWidget {

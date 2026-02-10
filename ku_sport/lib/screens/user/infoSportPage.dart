@@ -4,8 +4,8 @@ import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sportItem.dart';
 import 'package:ku_sport/models/sportCategory.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../data/facilityData.dart';
-import '../data/equipmentData.dart';
+import '../../data/facilityData.dart';
+import '../../data/equipmentData.dart';
 
 
 class InfoSportPage extends StatefulWidget {

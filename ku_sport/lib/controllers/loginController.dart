@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/register_provider.dart';
-import '../screens/homePage.dart';
+import '../screens/user/homePage.dart';
 
 
 
