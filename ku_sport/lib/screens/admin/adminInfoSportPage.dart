@@ -5,6 +5,8 @@ import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/sportCategory.dart';
 import 'package:ku_sport/models/sportItem.dart';
+import 'package:ku_sport/screens/admin/editSportItemInfo.dart';
+import 'package:ku_sport/screens/admin/sportItemUsageHistory.dart';
 
 class AdminInfoSportPage extends StatefulWidget {
   final SportCategory sportCategory;
@@ -121,12 +123,19 @@ class _AdminInfoSportPageState extends State<AdminInfoSportPage> {
                 spacing: 5,
                 children: [
                   GestureDetector(
-                    // onTap: () => Navigator.pop(context),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return EditSportItemInfo(sportItem: item);
+                        },
+                      ),
+                    ),
                     child: Container(
                       padding: EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         color: Colors.green,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         "Edit information",
@@ -135,12 +144,19 @@ class _AdminInfoSportPageState extends State<AdminInfoSportPage> {
                     ),
                   ),
                   GestureDetector(
-                    // onTap: () => Navigator.pop(context),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return SportItemUsageHistory(sportItem: item);
+                        },
+                      ),
+                    ),
                     child: Container(
                       padding: EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         color: Color.fromRGBO(0, 105, 102, 1),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         "Usage History",
