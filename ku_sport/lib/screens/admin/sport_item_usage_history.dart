@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/models/sportItem.dart';
+import 'package:ku_sport/models/sport_item.dart';
 
 class SportItemUsageHistory extends StatefulWidget {
   final SportItem sportItem;

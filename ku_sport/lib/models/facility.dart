@@ -1,6 +1,6 @@
-import 'package:ku_sport/models/sportItem.dart';
+import 'package:ku_sport/models/sport_item.dart';
 
-class Facility extends SportItem{
+class Facility extends SportItem {
   final String _id;
   final String _sportId;
   final String _name;
@@ -13,7 +13,18 @@ class Facility extends SportItem{
   final double _lat;
   final double _lng;
 
-  Facility(this._id, this._sportId, this._name, this._pricePerHour, this._openTime, this._closedTime, this._image, this._location, this._lat, this._lng );
+  Facility(
+    this._id,
+    this._sportId,
+    this._name,
+    this._pricePerHour,
+    this._openTime,
+    this._closedTime,
+    this._image,
+    this._location,
+    this._lat,
+    this._lng,
+  );
 
   @override
   String get id => _id;
@@ -25,7 +36,7 @@ class Facility extends SportItem{
   String get image => _image;
   @override
   String get location => _location;
-  
+
   int get pricePerHour => _pricePerHour;
   int get openTime => _openTime;
   int get closedTime => _closedTime;

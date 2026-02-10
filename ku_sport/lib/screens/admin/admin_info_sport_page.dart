@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/data/equipmentData.dart';
-import 'package:ku_sport/data/facilityData.dart';
+import 'package:ku_sport/data/equipment_data.dart';
+import 'package:ku_sport/data/facility_data.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
-import 'package:ku_sport/models/sportCategory.dart';
-import 'package:ku_sport/models/sportItem.dart';
-import 'package:ku_sport/screens/admin/editSportItemInfo.dart';
-import 'package:ku_sport/screens/admin/sportItemUsageHistory.dart';
+import 'package:ku_sport/models/sport_category.dart';
+import 'package:ku_sport/models/sport_item.dart';
+import 'package:ku_sport/screens/admin/edit_sport_item_info.dart';
+import 'package:ku_sport/screens/admin/sport_item_usage_history.dart';
 
 class AdminInfoSportPage extends StatefulWidget {
   final SportCategory sportCategory;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/models/sportCategory.dart';
-import 'package:ku_sport/screens/admin/adminInfoSportPage.dart';
-import '../../data/sportCategoryData.dart';
+import 'package:ku_sport/models/sport_category.dart';
+import 'package:ku_sport/screens/admin/admin_info_sport_page.dart';
+import '../../data/sport_category_data.dart';
 
 class AdminHomePageNavBar extends StatefulWidget {
   const AdminHomePageNavBar({super.key});

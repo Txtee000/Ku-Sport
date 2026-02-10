@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ku_sport/screens/admin/adminHomePage.dart';
-import 'package:ku_sport/screens/user/homePage.dart';
-import 'screens/welcomePage.dart';
+import 'package:ku_sport/screens/admin/admin_home_page.dart';
+import 'package:ku_sport/screens/user/home_page.dart';
+import 'screens/welcome_page.dart';
 import 'test.dart';
 
 void main() {
