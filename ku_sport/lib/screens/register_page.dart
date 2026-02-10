@@ -1,10 +1,8 @@
-
 import 'package:flutter/material.dart';
-import 'package:ku_sport/controllers/registerController.dart';
-import 'registerPage2.dart';
+import 'package:ku_sport/controllers/register_controller.dart';
+import 'register_page2.dart';
 import '../providers/register_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 
 class RegisterPage extends ConsumerWidget {
   const RegisterPage({super.key});
@@ -16,20 +14,30 @@ class RegisterPage extends ConsumerWidget {
       body: Container(
         child: ListView(
           children: [
-            SizedBox(height: 100,),
+            SizedBox(height: 100),
             Center(
-              child: Text("Sign up", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),),
+              child: Text(
+                "Sign up",
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+              ),
             ),
-            
+
             Padding(
-              padding: EdgeInsets.only(left: 32, right: 32, bottom: 32, top: 16),
+              padding: EdgeInsets.only(
+                left: 32,
+                right: 32,
+                bottom: 32,
+                top: 16,
+              ),
               child: Column(
                 children: [
                   CustomTextField(
-                    label: "Username", 
-                    initialValue: form.username, 
-                    textType: TextInputType.text, 
-                    onChanged: (v){ ref.read(registerFormProvider.notifier).setUsername(v);},
+                    label: "Username",
+                    initialValue: form.username,
+                    textType: TextInputType.text,
+                    onChanged: (v) {
+                      ref.read(registerFormProvider.notifier).setUsername(v);
+                    },
                     validator: (v) {
                       final s = (v ?? '').trim();
                       if (s.isEmpty) {
@@ -39,39 +47,38 @@ class RegisterPage extends ConsumerWidget {
                     },
                   ),
                   CustomTextField(
-                    label: "Firstname", 
-                    initialValue: form.firstname, 
-                    textType: TextInputType.text, 
-                    onChanged: (v){
+                    label: "Firstname",
+                    initialValue: form.firstname,
+                    textType: TextInputType.text,
+                    onChanged: (v) {
                       ref.read(registerFormProvider.notifier).setFirstname(v);
-                      
                     },
                     validator: (v) {
-                      if((v ?? '').trim().isEmpty){
+                      if ((v ?? '').trim().isEmpty) {
                         return "Please fill in your firstname";
                       }
                       return null;
                     },
                   ),
                   CustomTextField(
-                    label: "Lastname", 
-                    initialValue: form.lastname, 
-                    textType: TextInputType.text, 
-                    onChanged: (v){
+                    label: "Lastname",
+                    initialValue: form.lastname,
+                    textType: TextInputType.text,
+                    onChanged: (v) {
                       ref.read(registerFormProvider.notifier).setLastname(v);
                     },
                     validator: (v) {
-                      if((v ?? '').trim().isEmpty){
+                      if ((v ?? '').trim().isEmpty) {
                         return "Please fill in your lastname";
                       }
                       return null;
                     },
                   ),
                   CustomTextField(
-                    label: "Password", 
-                    initialValue: form.password, 
-                    textType: TextInputType.visiblePassword, 
-                    onChanged: (v){
+                    label: "Password",
+                    initialValue: form.password,
+                    textType: TextInputType.visiblePassword,
+                    onChanged: (v) {
                       ref.read(registerFormProvider.notifier).setPassword(v);
                     },
                     validator: (v) {
@@ -86,11 +93,13 @@ class RegisterPage extends ConsumerWidget {
                     },
                   ),
                   CustomTextField(
-                    label: "Confirm Password", 
-                    initialValue: form.confirmPassword, 
-                    textType: TextInputType.visiblePassword, 
-                    onChanged: (v){
-                      ref.read(registerFormProvider.notifier).setConfirmPassword(v);
+                    label: "Confirm Password",
+                    initialValue: form.confirmPassword,
+                    textType: TextInputType.visiblePassword,
+                    onChanged: (v) {
+                      ref
+                          .read(registerFormProvider.notifier)
+                          .setConfirmPassword(v);
                     },
                     validator: (v) {
                       final s = (v ?? '');
@@ -103,25 +112,33 @@ class RegisterPage extends ConsumerWidget {
                       return null;
                     },
                   ),
-                    
-                  SizedBox(height: 40,),
+
+                  SizedBox(height: 40),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () => onExitRegister(context, ref), 
+                        onTap: () => onExitRegister(context, ref),
                         child: Container(
                           height: 60,
                           width: 160,
                           decoration: BoxDecoration(
                             color: Colors.green,
-                            borderRadius: BorderRadius.circular(10)
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Center(child: Text("Back", style: TextStyle(fontSize: 20, color: Colors.white),), ),
+                          child: Center(
+                            child: Text(
+                              "Back",
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      SizedBox(width: 20,),
+                      SizedBox(width: 20),
                       GestureDetector(
                         onTap: () => onNextPressed(context),
                         child: Container(
@@ -129,16 +146,24 @@ class RegisterPage extends ConsumerWidget {
                           width: 160,
                           decoration: BoxDecoration(
                             color: Colors.green,
-                            borderRadius: BorderRadius.circular(10)
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Center(child: Text("Next", style: TextStyle(fontSize: 20, color: Colors.white),),),
+                          child: Center(
+                            child: Text(
+                              "Next",
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
-                  )
+                  ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -146,27 +171,25 @@ class RegisterPage extends ConsumerWidget {
   }
 }
 
-
-
-class CustomTextField extends StatefulWidget{
+class CustomTextField extends StatefulWidget {
   final String label;
   final String initialValue;
   final TextInputType textType;
-  final ValueChanged<String> onChanged; 
+  final ValueChanged<String> onChanged;
   final String? Function(String?)? validator;
- 
+
   const CustomTextField({
     required this.label,
     required this.initialValue,
     required this.textType,
     required this.onChanged,
-    required this.validator
+    required this.validator,
   });
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
 }
 
-class _CustomTextFieldState extends State<CustomTextField>{
+class _CustomTextFieldState extends State<CustomTextField> {
   bool _obscureStatus = false;
   Widget _obscureIcon = Icon(null);
   @override
@@ -174,12 +197,14 @@ class _CustomTextFieldState extends State<CustomTextField>{
     super.initState();
     if (widget.textType == TextInputType.visiblePassword) {
       _obscureStatus = true;
-      _obscureIcon = Icon(Icons.visibility_off); // Initial icon for hidden password
+      _obscureIcon = Icon(
+        Icons.visibility_off,
+      ); // Initial icon for hidden password
     }
   }
+
   @override
   Widget build(BuildContext context) {
-    
     void _toggleObscureText() {
       setState(() {
         _obscureStatus = !_obscureStatus;
@@ -189,13 +214,19 @@ class _CustomTextFieldState extends State<CustomTextField>{
       });
     }
 
-
     return Padding(
       padding: EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.label, style: TextStyle(fontSize: 20, color: const Color.fromRGBO(0, 152, 102, 1), fontWeight: FontWeight.bold),),
+          Text(
+            widget.label,
+            style: TextStyle(
+              fontSize: 20,
+              color: const Color.fromRGBO(0, 152, 102, 1),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           SizedBox(height: 8),
           TextFormField(
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -212,15 +243,14 @@ class _CustomTextFieldState extends State<CustomTextField>{
                 horizontal: 8, // paddint input
               ),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(4),
-                  borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(4),
+                borderSide: BorderSide.none,
               ),
               suffixIcon: IconButton(
-                onPressed:_toggleObscureText,
+                onPressed: _toggleObscureText,
                 icon: _obscureIcon,
               ),
             ),
-            
           ),
         ],
       ),

@@ -1,4 +1,4 @@
-import 'package:ku_sport/models/sportItem.dart';
+import 'package:ku_sport/models/sport_item.dart';
 
 class Equipment extends SportItem {
   final String _id;
@@ -9,7 +9,14 @@ class Equipment extends SportItem {
   final String _noun;
   final String _location = "กองกีฬาศิลปะและวัฒนธรรม KU";
 
-  Equipment(this._id, this._sportId, this._name, this._image, this._stock, this._noun);
+  Equipment(
+    this._id,
+    this._sportId,
+    this._name,
+    this._image,
+    this._stock,
+    this._noun,
+  );
 
   @override
   String get id => _id;

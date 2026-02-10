@@ -1,4 +1,4 @@
-import '../models/sportCategory.dart';
+import '../models/sport_category.dart';
 
 List<SportCategory> sportCategoryData = [
   SportCategory("Football", 'football.jpg'),

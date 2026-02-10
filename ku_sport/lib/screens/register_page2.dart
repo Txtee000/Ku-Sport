@@ -1,13 +1,11 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import '../providers/register_provider.dart';
-import '../controllers/registerController.dart';
-
+import '../controllers/register_controller.dart';
 
 class RegisterPage2 extends ConsumerWidget {
-  const RegisterPage2({super.key,});
+  const RegisterPage2({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final form = ref.watch(registerFormProvider);
@@ -15,19 +13,27 @@ class RegisterPage2 extends ConsumerWidget {
       body: Container(
         child: ListView(
           children: [
-            SizedBox(height: 100,),
+            SizedBox(height: 100),
             Center(
-              child: Text("Sign up", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),),
+              child: Text(
+                "Sign up",
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+              ),
             ),
             Padding(
-              padding: EdgeInsets.only(left: 32, right: 32, bottom: 32, top: 16),
+              padding: EdgeInsets.only(
+                left: 32,
+                right: 32,
+                bottom: 32,
+                top: 16,
+              ),
               child: Column(
                 children: [
                   CustomTextField(
-                    label: "Email", 
-                    initialValue: form.email, 
-                    textType: TextInputType.emailAddress, 
-                    onChanged: (v){
+                    label: "Email",
+                    initialValue: form.email,
+                    textType: TextInputType.emailAddress,
+                    onChanged: (v) {
                       ref.read(registerFormProvider.notifier).setEmail(v);
                     },
                     validator: (v) {
@@ -35,7 +41,9 @@ class RegisterPage2 extends ConsumerWidget {
                       if (s.isEmpty) {
                         return "Please fill in your email";
                       }
-                      final match = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s);
+                      final match = RegExp(
+                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                      ).hasMatch(s);
                       if (!match) {
                         return "Format is incorrect";
                       }
@@ -43,10 +51,10 @@ class RegisterPage2 extends ConsumerWidget {
                     },
                   ),
                   CustomTextField(
-                    label: "Phone number", 
-                    initialValue: form.phone, 
+                    label: "Phone number",
+                    initialValue: form.phone,
                     textType: TextInputType.phone,
-                    onChanged: (v){
+                    onChanged: (v) {
                       ref.read(registerFormProvider.notifier).setPhone(v);
                     },
                     validator: (v) {
@@ -61,10 +69,9 @@ class RegisterPage2 extends ConsumerWidget {
                         return "Phone number must be 10 digits";
                       }
                       return null;
-                    },  
+                    },
                   ),
-                  
-                  
+
                   // gender
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,19 +87,32 @@ class RegisterPage2 extends ConsumerWidget {
                       const SizedBox(height: 0),
                       Row(
                         children: [
-                          _genderOption(ref, title: "Male", value: 1, groupValue: form.gender),
-                          SizedBox(width: 12,),
-                          _genderOption(ref, title: "Female", value: 2, groupValue: form.gender),
-                          SizedBox(width: 12,),
-                          _genderOption(ref, title: "other", value: 3, groupValue: form.gender),
+                          _genderOption(
+                            ref,
+                            title: "Male",
+                            value: 1,
+                            groupValue: form.gender,
+                          ),
+                          SizedBox(width: 12),
+                          _genderOption(
+                            ref,
+                            title: "Female",
+                            value: 2,
+                            groupValue: form.gender,
+                          ),
+                          SizedBox(width: 12),
+                          _genderOption(
+                            ref,
+                            title: "other",
+                            value: 3,
+                            groupValue: form.gender,
+                          ),
                         ],
-                      )
+                      ),
                     ],
                   ),
                   // profile
                   ProfileSelect(),
-
-
 
                   // button
                   Row(
@@ -100,18 +120,26 @@ class RegisterPage2 extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () => onBackPressed(context), 
+                        onTap: () => onBackPressed(context),
                         child: Container(
                           height: 60,
                           width: 160,
                           decoration: BoxDecoration(
                             color: Colors.green,
-                            borderRadius: BorderRadius.circular(10)
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Center(child: Text("Back", style: TextStyle(fontSize: 20, color: Colors.white),), ),
+                          child: Center(
+                            child: Text(
+                              "Back",
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      SizedBox(width: 20,),
+                      SizedBox(width: 20),
                       GestureDetector(
                         onTap: () => onCheckedRegister(context, ref),
                         child: Container(
@@ -119,13 +147,21 @@ class RegisterPage2 extends ConsumerWidget {
                           width: 160,
                           decoration: BoxDecoration(
                             color: Colors.green,
-                            borderRadius: BorderRadius.circular(10)
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Center(child: Text("Sign up", style: TextStyle(fontSize: 20, color: Colors.white),),),
+                          child: Center(
+                            child: Text(
+                              "Sign up",
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
@@ -134,14 +170,21 @@ class RegisterPage2 extends ConsumerWidget {
       ),
     );
   }
-  Widget _genderOption(WidgetRef ref , {required String title, required int value, required int groupValue}) {
+
+  Widget _genderOption(
+    WidgetRef ref, {
+    required String title,
+    required int value,
+    required int groupValue,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Radio<int>(
           value: value,
           groupValue: groupValue,
-          onChanged: (v) => ref.read(registerFormProvider.notifier).setGender(v ?? 1),
+          onChanged: (v) =>
+              ref.read(registerFormProvider.notifier).setGender(v ?? 1),
         ),
         Text(title, style: const TextStyle(fontSize: 18)),
       ],
@@ -149,15 +192,13 @@ class RegisterPage2 extends ConsumerWidget {
   }
 }
 
-
-
-class CustomTextField extends StatelessWidget{
+class CustomTextField extends StatelessWidget {
   final String label;
   final String initialValue;
   final TextInputType textType;
-  final ValueChanged<String> onChanged; 
-  final String? Function(String?)? validator; 
- 
+  final ValueChanged<String> onChanged;
+  final String? Function(String?)? validator;
+
   const CustomTextField({
     super.key,
     required this.label,
@@ -168,13 +209,19 @@ class CustomTextField extends StatelessWidget{
   });
   @override
   Widget build(BuildContext context) {
-    
     return Padding(
       padding: EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 20, color: const Color.fromRGBO(0, 152, 102, 1), fontWeight: FontWeight.bold),),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 20,
+              color: const Color.fromRGBO(0, 152, 102, 1),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           SizedBox(height: 8),
           TextFormField(
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -190,8 +237,8 @@ class CustomTextField extends StatelessWidget{
                 horizontal: 8, // paddint input
               ),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(4),
-                  borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(4),
+                borderSide: BorderSide.none,
               ),
             ),
           ),
@@ -201,27 +248,24 @@ class CustomTextField extends StatelessWidget{
   }
 }
 
-
-
-class ProfileSelect extends ConsumerStatefulWidget{
+class ProfileSelect extends ConsumerStatefulWidget {
   const ProfileSelect({super.key});
 
   @override
   ConsumerState<ProfileSelect> createState() => _ProfileSelectState();
 }
 
-class _ProfileSelectState extends ConsumerState<ProfileSelect>{
-  
-   List<String> imagesByGender(int gender) {
+class _ProfileSelectState extends ConsumerState<ProfileSelect> {
+  List<String> imagesByGender(int gender) {
     if (gender == 1) return ["man1", "man2"];
     if (gender == 2) return ["woman1", "woman2"];
     return ["man1", "woman1"]; // ตัวอย่างอื่นๆ
   }
-  
+
   int selectedIndex = 0;
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     final form = ref.watch(registerFormProvider);
     final images = imagesByGender(form.gender);
 
@@ -231,15 +275,22 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect>{
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: 20,),
-          Text("โปรไฟล์", style: TextStyle(fontSize: 20, color: const Color.fromRGBO(0, 152, 102, 1), fontWeight: FontWeight.bold),),
-          SizedBox(height: 10,),
+          SizedBox(height: 20),
+          Text(
+            "โปรไฟล์",
+            style: TextStyle(
+              fontSize: 20,
+              color: const Color.fromRGBO(0, 152, 102, 1),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 10),
           CarouselSlider.builder(
-            itemCount: images.length, 
-            itemBuilder: (context, index, realIndex){
+            itemCount: images.length,
+            itemBuilder: (context, index, realIndex) {
               final item = images[index];
               final isSelected = index == selectedIndex;
-               return Container(
+              return Container(
                 margin: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
                   image: DecorationImage(
@@ -255,13 +306,15 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect>{
               viewportFraction: 0.5,
               onPageChanged: (index, reason) {
                 setState(() => selectedIndex = index);
-                ref.read(registerFormProvider.notifier).setProfile("${images[index]}.png");
+                ref
+                    .read(registerFormProvider.notifier)
+                    .setProfile("${images[index]}.png");
               },
-            )
+            ),
           ),
-          SizedBox(height: 20,),
+          SizedBox(height: 20),
         ],
-      )
+      ),
     );
   }
 }

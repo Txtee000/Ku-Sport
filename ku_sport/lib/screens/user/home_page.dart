@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/models/sportCategory.dart';
-import 'historyPage.dart';
-import 'settingPage.dart';
-import '../../data/sportCategoryData.dart';
-import 'infoSportPage.dart';
+import 'package:ku_sport/models/sport_category.dart';
+import 'history_page.dart';
+import 'setting_page.dart';
+import '../../data/sport_category_data.dart';
+import 'info_sport_page.dart';
 
 class HomePageNavBar extends StatefulWidget {
   const HomePageNavBar({super.key});
@@ -73,7 +73,11 @@ class _HomePageState extends State<HomePage> {
         filteredCategory = sportCategoryData;
       } else {
         filteredCategory = sportCategoryData
-            .where((item) => item.categoryName.toLowerCase().contains(search.toLowerCase()))
+            .where(
+              (item) => item.categoryName.toLowerCase().contains(
+                search.toLowerCase(),
+              ),
+            )
             .toList();
       }
     });
@@ -82,9 +86,14 @@ class _HomePageState extends State<HomePage> {
   Widget _categoryCard(int index) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) {
-          return InfoSportPage(sportCategory: filteredCategory[index]);
-        }));
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) {
+              return InfoSportPage(sportCategory: filteredCategory[index]);
+            },
+          ),
+        );
       },
       child: Card(
         color: Color.fromRGBO(217, 217, 217, 1),
