@@ -2,7 +2,7 @@ import '../models/facility.dart';
 
 List<Facility> facilityData = [
   // id SportId name pricePerHour open close image location 
-  Facility("fb_field1", "football", "สนามฟุตบอล1", 100, 9, 20, "", "สนามอินทรีจันทรสถิตย์"),
+  Facility("fb_field1", "football", "สนามฟุตบอล1", 100, 9, 20, "", "สนามอินทรีจันทรสถิตย์",),
   Facility("fb_field2", "football", "สนามฟุตบอล2", 100, 9, 20, "", "สนามอินทรีจันทรสถิตย์"),
   Facility("fb_field3", "football", "สนามฟุตบอล3", 100, 9, 20, "", "สนามอินทรีจันทรสถิตย์"),
   
@@ -11,11 +11,11 @@ List<Facility> facilityData = [
   Facility("bb_field2", "basketball", "สนามบาสเกตบอล กลางเเจ้ง2", 150, 10, 22, "", "สนามบาสเกตบอลกลางแจ้ง มหาวิทยาลัยเกษตรศาสตร์"),
   Facility("bb_field2", "basketball", "สนามบาสเกตบอล กลางเเจ้ง3", 150, 10, 22, "", "สนามบาสเกตบอลกลางแจ้ง มหาวิทยาลัยเกษตรศาสตร์"),
 
-  Facility("vb_field1", "volleyball", "สนามวอลเลย์บอล1", 120, 8, 21, "", "สนามวอลเลย์บอล มหาวิทยาลัยเกษตรศาสตร์"),
-  Facility("vb_field2", "volleyball", "สนามวอลเลย์บอล2", 120, 8, 21, "", "สนามวอลเลย์บอล มหาวิทยาลัยเกษตรศาสตร์"),
+  Facility("vb_field1", "volleyball", "สนามวอลเลย์บอล1", 120, 9, 21, "", "สนามวอลเลย์บอล มหาวิทยาลัยเกษตรศาสตร์"),
+  Facility("vb_field2", "volleyball", "สนามวอลเลย์บอล2", 120, 9, 21, "", "สนามวอลเลย์บอล มหาวิทยาลัยเกษตรศาสตร์"),
 
-  Facility("tn_field1", "tennis", "สนามเทนนิส1", 180, 7, 19, "", "สนามเทนนิส (KU)"),
-  Facility("tn_field2", "tennis", "สนามเทนนิส2", 180, 7, 19, "", "สนามเทนนิส (KU)"),
+  Facility("tn_field1", "tennis", "สนามเทนนิส1", 180, 9, 19, "", "สนามเทนนิส (KU)"),
+  Facility("tn_field2", "tennis", "สนามเทนนิส2", 180, 9, 19, "", "สนามเทนนิส (KU)"),
 
   Facility("bd_field1", "badminton", "สนามแบดมินตัน1", 80, 9, 23, "", "สนามแบดมินตัน มหาวิทยาลัยเกษตรศาสตร์"),
   Facility("bd_field2", "badminton", "สนามแบดมินตัน2", 80, 9, 23, "", "สนามแบดมินตัน มหาวิทยาลัยเกษตรศาสตร์"),

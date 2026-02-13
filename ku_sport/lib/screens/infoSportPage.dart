@@ -6,7 +6,7 @@ import 'package:ku_sport/models/sportCategory.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/facilityData.dart';
 import '../data/equipmentData.dart';
-import 'bookingPage.dart';
+import 'bookingPage/bookingPage.dart';
 
 class InfoSportPage extends StatefulWidget {
   const InfoSportPage({super.key, required this.sportCategory});
@@ -109,7 +109,7 @@ class _InfoSportPageState extends State<InfoSportPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 140, child: Text("${item.name}", style: TextStyle(fontSize: 16)),),
+              SizedBox(width: 145, child: Text("${item.name}", style: TextStyle(fontSize: 16)),),
               if(item is Facility) Text("${item.pricePerHour} บาท/ชั่วโมง", style: TextStyle(fontSize: 12)),
               if(item is Equipment) Text("ฟรี", style: TextStyle(fontSize: 12),),
               SizedBox(height: 12,),
