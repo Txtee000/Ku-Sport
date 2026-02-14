@@ -1,44 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/models/sportItem.dart';
-import 'package:table_calendar/table_calendar.dart';
 import '../../providers/booking_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../controllers/booking_controller.dart';
 
 
+class SelectedTime extends ConsumerStatefulWidget{
+  SelectedTime({super.key});
 
-class SelectedTime extends StatefulWidget{
-  const SelectedTime({super.key, required this.item});
-  final SportItem item;
 
-  @override
-  State<SelectedTime> createState() => _SelectedTimeState();
-}
-
-class _SelectedTimeState extends State<SelectedTime>{
-  late final openTime;
-  late final closeTime;
-  late final bookedTime;
   int sectionSelected = 0;
 
   int? firstTimeSelected; // เก็บค่าเวลาเริ่มต้นจอง
   int? lastTimeSelected; // เก็บค่าเวลาสิ้นสุดจอง
   int? timeSelected; //
 
-  
-  
 
   @override
-  void initState(){
-    super.initState();
-    openTime = widget.item.openTime;
-    closeTime = widget.item.closeTime;
-    bookedTime = widget.item.bookedTime;
-  }
+  ConsumerState<SelectedTime> createState() => _SelectedTimeState();
+}
+
+class _SelectedTimeState extends ConsumerState<SelectedTime> {
 
 
   // ช่วงเวลาในการจอง
-  Widget _timeSlot(int start, int end){
-    final bookedTime = widget.item.bookedTime; //เวลาที่ถูกจองแล้ว
-    final timeSlot = widget.item.rangeToSlots(start, end); // ช่วงเวลาทั้งหมด
+  Widget _buildTimeSlotGrid(int start, int end, WidgetRef ref){
+    final form = ref.watch(bookingProvider);
+
+    final  bookedTime = form.item!.bookedTime; //เวลาที่ถูกจองแล้ว
+    final  timeSlot = form.item!.rangeToSlots(start, end); // ช่วงเวลาทั้งหมด
     // list time slot
     return Container(
       alignment: Alignment.center,
@@ -79,7 +68,7 @@ class _SelectedTimeState extends State<SelectedTime>{
 
 
   // การเลือก section เวลาซ้ายขวา
-  Widget _sectionTime(Color colorSelected, String section){
+  Widget _buildTimeSelector(Color colorSelected, String section){
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 48, vertical: 12 ),
       decoration: BoxDecoration(
@@ -92,13 +81,15 @@ class _SelectedTimeState extends State<SelectedTime>{
       ),
       alignment: Alignment.center,
       child: SizedBox(
-        child: _displayTime(section),
+        child: _buildDisplayTime(section),
       )
     );
   }
   
   // show date
-  Widget _showDate(){
+  Widget _buildDisplayDate(WidgetRef ref){
+    final date = ref.watch(bookingProvider).date!;
+    final d = DateTime(date.year, date.month, date.day);
     return Center(
       child: Container(
         width: 300,
@@ -106,16 +97,15 @@ class _SelectedTimeState extends State<SelectedTime>{
         padding: EdgeInsets.only(left: 8),
         alignment: Alignment.centerLeft,
         color: Color.fromARGB(255, 224, 224, 224),
-        child: Text("data"),
+        child: Text("${d.day}/${d.month}/${d.year}"),
       ),
     );
   }
 
   // เเสดงเวลา
-  Widget _displayTime(String section){
-    
+  Widget _buildDisplayTime(String section){
     if(section == "left"){
-      final t = firstTimeSelected;
+      final t = widget.firstTimeSelected;
       if(t == null){
         return Text(
           "00:00",
@@ -124,13 +114,13 @@ class _SelectedTimeState extends State<SelectedTime>{
       }
       else{
         return Text(
-          "${firstTimeSelected.toString().padLeft(2,'0')}:00", 
+          "${widget.firstTimeSelected.toString().padLeft(2,'0')}:00", 
           style: TextStyle(fontSize: 18),
         );
       }
     }
     else{
-      final t = lastTimeSelected;
+      final t = widget.lastTimeSelected;
       if(t == null){
         return Text(
           "00:00",
@@ -139,7 +129,7 @@ class _SelectedTimeState extends State<SelectedTime>{
       }
       else{
         return Text(
-          "${lastTimeSelected.toString().padLeft(2,'0')}:00",       
+          "${widget.lastTimeSelected.toString().padLeft(2,'0')}:00",       
           style: TextStyle(fontSize: 18),
         );
       } 
@@ -150,26 +140,40 @@ class _SelectedTimeState extends State<SelectedTime>{
   void _selectedTime(int timeValue){
     setState(() {
       // เวลาเริ่ม
-      if(sectionSelected == 0){ 
-        firstTimeSelected = timeValue;
+      if(widget.sectionSelected == 0){ 
+        widget.firstTimeSelected = timeValue;
       }
       // เวลาสิ้นสุด
       else{
-        lastTimeSelected = timeValue;
+        widget.lastTimeSelected = timeValue;
       }
     });
+  }
+
+  // change later
+  void _printValue(WidgetRef ref){
+    final form = ref.watch(bookingProvider);
+    print("Item: ${form.item!.name}");
+    print("Date: ${form.date}");
+    print("Start time: ${widget.firstTimeSelected}");
+    print("End time: ${widget.lastTimeSelected}");
+
   }
 
   
 
   @override
   Widget build(BuildContext context){
+    final form = ref.watch(bookingProvider);
+    final openTime = form.item!.openTime; //เวลาเปิด
+    final closeTime = form.item!.closeTime; //เวลาปิด
+
     return Container(
       padding: EdgeInsets.symmetric(vertical: 16, horizontal: 24),
 
       child: Column(
         children: [
-          _showDate(),
+          _buildDisplayDate(ref),
           SizedBox(height: 16,),
 
           // selected time left
@@ -178,21 +182,25 @@ class _SelectedTimeState extends State<SelectedTime>{
             children: [ 
               // selected time left
               GestureDetector(
-                onTap: () {setState(() { sectionSelected = 0; });},
-                child: (sectionSelected == 0) ? _sectionTime(Colors.green, "left") : _sectionTime(Colors.transparent, "left"),
+                onTap: () {setState(() {
+                  widget.sectionSelected = 0;
+                });},
+                child: (widget.sectionSelected == 0) ? _buildTimeSelector(Colors.green, "left") : _buildTimeSelector(Colors.transparent, "left"),
               ),
               SizedBox(width: 10,),
               Text(":" , style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),),
               SizedBox(width: 10,),
               // selected time right
               GestureDetector(
-                onTap: () {setState(() { sectionSelected = 1; });},
-                child: (sectionSelected == 1) ? _sectionTime(Colors.green, "right") : _sectionTime(Colors.transparent, "right"),
+                onTap: () {setState(() {
+                  widget.sectionSelected = 1;
+                });},
+                child: (widget.sectionSelected == 1) ? _buildTimeSelector(Colors.green, "right") : _buildTimeSelector(Colors.transparent, "right"),
               ),
             ],
           ),
           SizedBox(height: 16,),
-          Expanded(child: _timeSlot(openTime, closeTime+1),),
+          Expanded(child: _buildTimeSlotGrid(openTime, closeTime+1, ref),),
           SizedBox(height: 16,),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -216,7 +224,7 @@ class _SelectedTimeState extends State<SelectedTime>{
               ),
               SizedBox(width: 20,),
               GestureDetector(
-                onTap: () => {},
+                onTap: () => {_printValue(ref)},
                 child: Container(
                   width: 160,
                   height: 60,

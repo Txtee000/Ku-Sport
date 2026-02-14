@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/bookingRequest.dart';
+import 'package:ku_sport/models/sportItem.dart';
 
 
 class BookingNotifier extends Notifier<BookingRequest> {
@@ -8,6 +9,7 @@ class BookingNotifier extends Notifier<BookingRequest> {
 
   // ตั้งค่าการจอง
   void setType(String v) => state = state.copyWith(type: v);
+  void setItem(SportItem v) => state = state.copyWith(item: v);
   void setDate(DateTime v) => state = state.copyWith(date: v);
   void setStartTime(String v) => state = state.copyWith(startTime: v);
   void setEndTime(String v) => state = state.copyWith(endTime: v);

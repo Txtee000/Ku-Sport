@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sportItem.dart';
@@ -7,17 +8,13 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/facilityData.dart';
 import '../data/equipmentData.dart';
 import 'bookingPage/bookingPage.dart';
+import '../../providers/booking_provider.dart';
 
-class InfoSportPage extends StatefulWidget {
+
+class InfoSportPage extends ConsumerWidget {
   const InfoSportPage({super.key, required this.sportCategory});
   final SportCategory sportCategory;
 
-  @override
-  State<InfoSportPage> createState() => _InfoSportPageState();
-}
-
-
-class _InfoSportPageState extends State<InfoSportPage> {
   
   
   Future<void> openGoogleMapsByQuery(String place) async {
@@ -29,13 +26,12 @@ class _InfoSportPageState extends State<InfoSportPage> {
     }
   }
   @override
-  Widget build(BuildContext context) {
-    final sportCategory = widget.sportCategory;
+  Widget build(BuildContext context, WidgetRef ref) {
+
     final List<SportItem> items = [
       ...facilityData.where((f) => f.sportId == sportCategory.categoryName.toLowerCase()),
       ...equipmentData.where((e) => e.sportId == sportCategory.categoryName.toLowerCase()),
     ];
-
     
     return Scaffold(
       body: Column(
@@ -60,7 +56,7 @@ class _InfoSportPageState extends State<InfoSportPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back), iconSize: 40, color: Colors.white,),
-                      Text("${widget.sportCategory.categoryName}", style: TextStyle(color: Colors.white, fontSize: 32),)
+                      Text("${sportCategory.categoryName}", style: TextStyle(color: Colors.white, fontSize: 32),)
                     ],
                   ),
                 )
@@ -74,7 +70,7 @@ class _InfoSportPageState extends State<InfoSportPage> {
               padding: EdgeInsets.all(16),
               itemCount: items.length,
               itemBuilder: (context, index){
-                return _itemCard(items[index]);
+                return _itemCard(context, items[index], ref);
               }
             )
           )
@@ -84,7 +80,7 @@ class _InfoSportPageState extends State<InfoSportPage> {
       ),
     );
   }
-  Widget _itemCard(SportItem item) {
+  Widget _itemCard(BuildContext context, SportItem item, WidgetRef ref) {
     final String type;
     if(item is Facility) type = "facility";
     else type = "equipment";
@@ -118,8 +114,11 @@ class _InfoSportPageState extends State<InfoSportPage> {
                   GestureDetector(
                     onTap:() {
                       Navigator.push(context, MaterialPageRoute(builder: (context) {
-                        return BookingItemPage(item: item, type: type,);
+                        return BookingItemPage();
                       }));
+                      ref.read(bookingProvider.notifier).reset();
+                      ref.read(bookingProvider.notifier).setItem(item);
+                      ref.read(bookingProvider.notifier).setType(type);
                     },
                     child: Container(
                       padding: EdgeInsets.all(8),

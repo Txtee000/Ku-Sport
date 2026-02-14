@@ -1,39 +1,31 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/sportItem.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'bookingPopup.dart';
 import '../../providers/booking_provider.dart';
 
 
-class BookingItemPage extends StatefulWidget {
-  const BookingItemPage({super.key, required this.item, required this.type});
-  final SportItem item;
-  final String type;
+class BookingItemPage extends ConsumerWidget {
+  BookingItemPage({super.key});
 
-  @override
-  State<BookingItemPage> createState() => _BookingItemPageState();
-}
-
-class _BookingItemPageState extends State<BookingItemPage>{
-  late final DateTime _today; // เก็ย เวลาปัจจุบัน
-  late final DateTime _firstDay;
-  late final DateTime _lastDay;
-  DateTime _focusedDay = DateTime.now();
-  DateTime? _selectedDay;
+  final DateTime _today = DateTime.now(); // เก็ย เวลาปัจจุบัน
+  DateTime get _firstDay => DateTime(_today.year, _today.month, _today.day);
+  
+  DateTime get _lastDay => _firstDay.add(const Duration(days: 13));
 
 
-  void printValue(){
-    print("test day:  ${_selectedDay}");
-  }
 
-  Widget _section() {
-    if (widget.type == "facility") return _facilitySection();
-    if (widget.type == "equipment") return _equipmentSection();
+  Widget _section(WidgetRef ref) {
+    final form = ref.watch(bookingProvider);
+    final type = form.type;
+    if (type == "facility") return _facilitySection();
+    if (type == "equipment") return _equipmentSection();
     return const SizedBox.shrink();
   }
-  void openBookingPopup(BuildContext context){
-    printValue();
+  void openBookingPopup(BuildContext context, WidgetRef ref){
+    
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -41,7 +33,7 @@ class _BookingItemPageState extends State<BookingItemPage>{
       builder: (_) {
         return SizedBox(
           height: 640,
-          child: SelectedTime(item: widget.item),
+          child: SelectedTime(),
         );
         
       },
@@ -58,7 +50,14 @@ class _BookingItemPageState extends State<BookingItemPage>{
       
     );
   }
-  Widget _calendar(){
+  bool isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+  
+  Widget _calendar(WidgetRef ref) {
+    DateTime _focusedDay = _firstDay;
+
+
     return TableCalendar(
       focusedDay: _focusedDay, 
       firstDay: _firstDay, 
@@ -71,21 +70,15 @@ class _BookingItemPageState extends State<BookingItemPage>{
         rightChevronIcon: const Icon(Icons.arrow_forward_outlined, size: 18, color: Colors.grey),
       ),
       enabledDayPredicate: (day) {
+
         final d = DateTime(day.year, day.month, day.day);  // ตัดเวลาออกให้เปรียบเทียบง่าย
         return !d.isBefore(_firstDay) && !d.isAfter(_lastDay); // อนุญาตเฉพาะวันในช่วง [firstDay, lastDay]
       },
-      selectedDayPredicate: (day) => _selectedDay != null && _isSameDay(day, _selectedDay!),
+      selectedDayPredicate: (day) => ref.watch(bookingProvider).date != null && isSameDay(ref.watch(bookingProvider).date!, day),
       onDaySelected: (selectedDay, focusedDay) {
-        // กันพลาด: ถ้ากดวันนอกช่วง (เช่นผ่าน builder) ให้ไม่ทำอะไร
-        final d = DateTime(selectedDay.year, selectedDay.month, selectedDay.day);
-        if (d.isBefore(_firstDay) || d.isAfter(_lastDay)) return;
-
-        // อัปเดต state เพื่อให้ UI highlight วันใหม่
-        setState(() {
-          _selectedDay = d;        // เก็บวัน "ที่เลือก"
-          _focusedDay = focusedDay; // เก็บวัน "ที่โฟกัส" (เดือน/ปีที่แสดง)
-        });
-
+        // อัปเดตวันที่ที่เลือกใน bookingProvider
+        ref.watch(bookingProvider.notifier).setDate(selectedDay);
+        _focusedDay = focusedDay;
       },
       calendarStyle: CalendarStyle(
         outsideDaysVisible: false,
@@ -95,7 +88,7 @@ class _BookingItemPageState extends State<BookingItemPage>{
         ),
         todayTextStyle: const TextStyle(color: Colors.black),
         selectedDecoration: const BoxDecoration( // สีวันนี้
-          color: Color.fromARGB(255, 253, 96, 96),
+          color: Colors.red,
           shape: BoxShape.circle,
         ),
         selectedTextStyle: const TextStyle(color: Colors.white,fontSize: 16), // สีวันที่เลือก
@@ -107,26 +100,18 @@ class _BookingItemPageState extends State<BookingItemPage>{
     );
   }
   
-  @override
-  void initState(){
-    // ค่าสำหรับ calendar
-    _today = DateTime.now();
-    
-    // กำหนดช่วงวัน
-    final t = DateTime(_today.year, _today.month, _today.day); // ไม่เอาเวลา
-    _firstDay = t;   
-    _lastDay = t.add(const Duration(days: 13));
-    _selectedDay = _firstDay;
-    _focusedDay = _firstDay;
-
-    super.initState();
-  }
-  bool _isSameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
 
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final form = ref.watch(bookingProvider);
+    if (form.date == null) {
+      Future.delayed(Duration.zero, () {
+        ref.read(bookingProvider.notifier).setDate(DateTime.now());
+      });
+    }
+
+    final SportItem item = form.item!;
     return Scaffold(
       appBar: AppBar(
         title: Image.asset("assets/images/logoBar-white.png", width: 160,),
@@ -134,12 +119,20 @@ class _BookingItemPageState extends State<BookingItemPage>{
         iconTheme: IconThemeData(
           color: Colors.white, // ✅ สีปุ่มย้อนกลับ
         ), 
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back), // ไอคอนของปุ่มย้อนกลับ
+          onPressed: () {
+            
+            Navigator.pop(context); // ใช้เพื่อย้อนกลับไปหน้าก่อนหน้า
+
+          },
+        ),
       ),
       body:Column(
         children: [
           Container(
             padding: EdgeInsets.only(left: 16, right: 16, bottom: 16),    
-            child: _calendar(),
+            child: _calendar(ref),
           ),
           Expanded(
             child: Container(
@@ -159,13 +152,13 @@ class _BookingItemPageState extends State<BookingItemPage>{
               child: Container(
                 child: Column(
                   children: [
-                    Center(child: Text("${widget.item.name}", style: TextStyle(fontSize: 20, color: Colors.black),),),
+                    Center(child: Text("${item.name}", style: TextStyle(fontSize: 20, color: Colors.black),),),
                     Expanded(
-                      child: _section()
+                      child: _section(ref)
                     ),
                     SizedBox(height: 20,),
                     GestureDetector(
-                      onTap: () => openBookingPopup(context),
+                      onTap: () => openBookingPopup(context, ref),
                       child: Container(
                         width: 240,
                         height: 60,
