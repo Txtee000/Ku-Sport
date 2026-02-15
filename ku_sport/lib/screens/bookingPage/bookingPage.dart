@@ -31,11 +31,10 @@ class BookingItemPage extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: Colors.white, // ให้เราใส่โค้งเอง
       builder: (_) {
-        return SizedBox(
-          height: 640,
-          child: SelectedTime(),
+        return Container(
+          height: 624,
+          child: TimeSelectedPopup(),
         );
-        
       },
     );
   }
