@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import '../providers/register_provider.dart';
-import '../controllers/registerController.dart';
+import '../controllers/register_controller.dart';
 
 
 class RegisterPage2 extends ConsumerWidget {

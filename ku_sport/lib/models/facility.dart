@@ -1,4 +1,4 @@
-import 'package:ku_sport/models/sportItem.dart';
+import 'package:ku_sport/models/sport_item.dart';
 
 class Facility extends SportItem{
   final String _itemId;

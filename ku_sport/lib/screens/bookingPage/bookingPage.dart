@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
-import 'package:ku_sport/models/sportItem.dart';
+import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/models/booking.dart';
 
 import 'package:ku_sport/service/booking_service.dart';

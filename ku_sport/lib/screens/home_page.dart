@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/models/sportCategory.dart';
-import 'historyPage.dart';
-import 'settingPage.dart';
-import '../data/sportCategoryData.dart';
+import 'package:ku_sport/models/sport_category.dart';
+import 'history_page.dart';
+import 'setting_page.dart';
+import '../data/sport_category_data.dart';
 import 'infoSportPage.dart';
 
 

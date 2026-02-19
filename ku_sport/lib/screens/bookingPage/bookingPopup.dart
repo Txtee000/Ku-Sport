@@ -2,7 +2,7 @@
   import '../../providers/booking_provider.dart';
   import 'package:flutter_riverpod/flutter_riverpod.dart';
   import '../../service/sport_item_service.dart';
-  import '../../models/sportItem.dart';
+  import '../../models/sport_item.dart';
   import '../../service/booking_service.dart';
   import '../../controllers/booking_controller.dart';
 
@@ -10,7 +10,7 @@
 
   class TimeSelectedPopup extends ConsumerStatefulWidget{
     TimeSelectedPopup({super.key});
-    
+
     @override
     ConsumerState<TimeSelectedPopup> createState() => _TimeSelectedPopupState();
   }

@@ -3,8 +3,8 @@
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
-import 'package:ku_sport/models/sportItem.dart';
-import '../data/mockBooking.dart';
+import 'package:ku_sport/models/sport_item.dart';
+import '../data/mock_booking.dart';
 import './sport_item_service.dart';
 
 List<Booking> bookings = bookingMockData;

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/register_provider.dart';
-import '../screens/registerPage2.dart';
-import '../screens/homePage.dart';
+import '../screens/register_page2.dart';
+import '../screens/home_page.dart';
 
 void onNextPressed(BuildContext context){
   Navigator.push(context, MaterialPageRoute(builder: (context) =>  RegisterPage2()));

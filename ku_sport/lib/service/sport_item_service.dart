@@ -1,7 +1,7 @@
-import 'package:ku_sport/models/sportItem.dart';
-import 'package:ku_sport/models/sportCategory.dart';
-import '../data/facilityData.dart';
-import '../data/equipmentData.dart';
+import 'package:ku_sport/models/sport_item.dart';
+import 'package:ku_sport/models/sport_category.dart';
+import '../data/facility_data.dart';
+import '../data/equipment_data.dart';
 
 
 

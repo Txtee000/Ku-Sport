@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/screens/loginPage-Personal-Account.dart';
-import 'loginPage-KU-Account.dart';
-import 'registerPage.dart';
+import 'package:ku_sport/screens/login_page_personal_account.dart';
+import 'login_page_ku_account.dart';
+import 'register_page.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});

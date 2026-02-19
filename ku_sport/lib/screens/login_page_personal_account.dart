@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import '../controllers/loginController.dart';
+import '../controllers/login_controller.dart';
 
 
-class LoginPageKU extends StatefulWidget {
-  const LoginPageKU({super.key});
+class LoginPagePersonal extends StatefulWidget {
+  const LoginPagePersonal({super.key});
 
-  State<LoginPageKU> createState() => _LoginPageKUState();
+  State<LoginPagePersonal> createState() => _LoginPagePersonalState();
 
 }
 
-class _LoginPageKUState extends State<LoginPageKU>{
+class _LoginPagePersonalState extends State<LoginPagePersonal>{
   final nameController = TextEditingController();
   final passwordControlller = TextEditingController();
 
@@ -20,6 +20,7 @@ class _LoginPageKUState extends State<LoginPageKU>{
     super.dispose();
   }
 
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,7 +37,7 @@ class _LoginPageKUState extends State<LoginPageKU>{
                 child: Image.asset("assets/images/logoBar-white.png", width: 240,)
               ),
               SizedBox(height: 120,),
-              Center(child: Text("KU Account", style: TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),),),
+              Center(child: Text("Personal Account", style: TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),),),
               SizedBox(height: 20,),
 
 
@@ -179,7 +180,7 @@ class _CustomTextFieldState extends State<CustomTextField>{
                 horizontal: 8, // paddint input
               ),
               errorStyle: TextStyle(
-                color: Colors.red[400],
+                color: Colors.red[400]
               ),
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -190,7 +191,6 @@ class _CustomTextFieldState extends State<CustomTextField>{
                 icon: _obscureIcon,
               ),
             ),
-            
           ),
         ],
       ),
