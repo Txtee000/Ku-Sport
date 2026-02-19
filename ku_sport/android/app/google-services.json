@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "280927208241",
+    "project_id": "ku-sport-96105",
+    "storage_bucket": "ku-sport-96105.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:280927208241:android:0d4c111db53c20721fa610",
+        "android_client_info": {
+          "package_name": "com.example.ku_sport"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXRL1lBRxv8hSZNZCVxbaqxIQjKfX0vcs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
