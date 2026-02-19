@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/models/sport_category.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../data/facility_data.dart';
-import '../../data/equipment_data.dart';
+import '../../providers/booking_provider.dart';
+import '../../service/sport_item_service.dart';
+import '../bookingPage/bookingPage.dart';
 
-class InfoSportPage extends StatefulWidget {
+class InfoSportPage extends ConsumerWidget {
   const InfoSportPage({super.key, required this.sportCategory});
   final SportCategory sportCategory;
 
-  @override
-  State<InfoSportPage> createState() => _InfoSportPageState();
-}
-
-class _InfoSportPageState extends State<InfoSportPage> {
+  
+  
   Future<void> openGoogleMapsByQuery(String place) async {
     final encoded = Uri.encodeComponent(place);
     final uri = Uri.parse(
@@ -28,17 +27,11 @@ class _InfoSportPageState extends State<InfoSportPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final sportCategory = widget.sportCategory;
-    final List<SportItem> items = [
-      ...facilityData.where(
-        (f) => f.sportId == sportCategory.categoryName.toLowerCase(),
-      ),
-      ...equipmentData.where(
-        (e) => e.sportId == sportCategory.categoryName.toLowerCase(),
-      ),
-    ];
+  Widget build(BuildContext context, WidgetRef ref) {
+    
 
+    final List<SportItem> items = getSportItemsByCategory(sportCategory);
+    
     return Scaffold(
       body: Column(
         children: [
@@ -66,16 +59,8 @@ class _InfoSportPageState extends State<InfoSportPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: Icon(Icons.arrow_back),
-                        iconSize: 40,
-                        color: Colors.white,
-                      ),
-                      Text(
-                        "${widget.sportCategory.categoryName}",
-                        style: TextStyle(color: Colors.white, fontSize: 32),
-                      ),
+                      IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back), iconSize: 40, color: Colors.white,),
+                      Text("${sportCategory.categoryName}", style: TextStyle(color: Colors.white, fontSize: 32),)
                     ],
                   ),
                 ),
@@ -87,17 +72,22 @@ class _InfoSportPageState extends State<InfoSportPage> {
             child: ListView.builder(
               padding: EdgeInsets.all(16),
               itemCount: items.length,
-              itemBuilder: (context, index) {
-                return _itemCard(items[index]);
-              },
-            ),
-          ),
+              itemBuilder: (context, index){
+                return _itemCard(context, items[index], ref);
+              }
+            )
+          )
+
+
         ],
       ),
     );
   }
+  Widget _itemCard(BuildContext context, SportItem item, WidgetRef ref) {
+    final String type;
+    if(item is Facility) type = "facility";
+    else type = "equipment";
 
-  Widget _itemCard(SportItem item) {
     return Container(
       margin: EdgeInsets.all(12),
       child: Row(
@@ -118,22 +108,21 @@ class _InfoSportPageState extends State<InfoSportPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 140,
-                child: Text("${item.name}", style: TextStyle(fontSize: 16)),
-              ),
-              if (item is Facility)
-                Text(
-                  "${item.pricePerHour} บาท/ชั่วโมง",
-                  style: TextStyle(fontSize: 12),
-                ),
-              if (item is Equipment)
-                Text("ฟรี", style: TextStyle(fontSize: 12)),
-              SizedBox(height: 12),
+              SizedBox(width: 145, child: Text("${item.name}", style: TextStyle(fontSize: 16)),),
+              if(item is Facility) Text("${item.pricePerHour} บาท/ชั่วโมง", style: TextStyle(fontSize: 12)),
+              if(item is Equipment) Text("ฟรี", style: TextStyle(fontSize: 12),),
+              SizedBox(height: 12,),
               Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap:() {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) {
+                        return BookingItemPage();
+                      }));
+                      ref.read(bookingProvider.notifier).reset();
+                      ref.read(bookingProvider.notifier).setItemId(item.itemId);
+                      ref.read(bookingProvider.notifier).setType(type);
+                    },
                     child: Container(
                       padding: EdgeInsets.all(8),
 
@@ -166,5 +155,5 @@ class _InfoSportPageState extends State<InfoSportPage> {
         ],
       ),
     );
-  }
+  }  
 }

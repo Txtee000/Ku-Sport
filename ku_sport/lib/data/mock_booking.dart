@@ -1,0 +1,103 @@
+import '../models/booking.dart';
+
+List<Booking> bookingMockData = [
+  // ===== Facility bookings =====
+  Booking(
+    type: "facility",
+    itemId: "fb_field2",
+    date: DateTime(2026, 2, 19),
+    startTime: 14,
+    endTime: 16,
+    quantity: 1,
+  ),
+  Booking(
+    type: "facility",
+    itemId: "fb_field2",
+    date: DateTime(2026, 2, 19),
+    startTime: 13,
+    endTime: 14,
+    quantity: 1,
+  ),
+  Booking(
+    type: "facility",
+    itemId: "fb_field2",
+    date: DateTime(2026, 2, 19),
+    startTime: 9,
+    endTime: 12,
+    quantity: 1,
+  ),
+  Booking(
+    type: "facility",
+    itemId: "fb_field2",
+    date: DateTime(2026, 2, 20),
+    startTime: 14,
+    endTime: 16,
+    quantity: 1,
+  ),
+  Booking(
+    type: "facility",
+    itemId: "bb_field1",
+    date: DateTime(2026, 2, 17),
+    startTime: 18,
+    endTime: 20,
+    quantity: 1,
+  ),
+  Booking(
+    type: "facility",
+    itemId: "vb_field1",
+    date: DateTime(2026, 2, 18),
+    startTime: 9,
+    endTime: 11,
+    quantity: 1,
+  ),
+  Booking(
+    type: "facility",
+    itemId: "tn_field1",
+    date: DateTime(2026, 2, 18),
+    startTime: 15,
+    endTime: 17,
+    quantity: 1,
+  ),
+  Booking(
+    type: "facility",
+    itemId: "bd_field3",
+    date: DateTime(2026, 2, 19),
+    startTime: 11,
+    endTime: 14,
+    quantity: 1,
+  ),
+
+  // ===== Equipment bookings =====
+  Booking(
+    type: "equipment",
+    itemId: "fb_ball01",
+    date: DateTime(2026, 2, 19),
+    startTime: 9,
+    endTime: 11,
+    quantity: 2,
+  ),
+  Booking(
+    type: "equipment",
+    itemId: "fb_bib04",
+    date: DateTime(2026, 2, 16),
+    startTime: 9,
+    endTime: 12,
+    quantity: 5,
+  ),
+  Booking(
+    type: "equipment",
+    itemId: "bb_ball03",
+    date: DateTime(2026, 2, 17),
+    startTime: 17,
+    endTime: 19,
+    quantity: 3,
+  ),
+  Booking(
+    type: "equipment",
+    itemId: "bd_racket01",
+    date: DateTime(2026, 2, 19),
+    startTime: 11,
+    endTime: 13,
+    quantity: 4,
+  ),
+];

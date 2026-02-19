@@ -1,33 +1,20 @@
 import 'package:ku_sport/models/sport_item.dart';
 
-class Facility extends SportItem {
-  final String _id;
+class Facility extends SportItem{
+  final String _itemId;
   final String _sportId;
   final String _name;
   final int _pricePerHour;
   final int _openTime;
   final int _closedTime;
   final String _image;
-  // พิดกัดใช้สำหรับ google map
   final String _location;
-  final double _lat;
-  final double _lng;
+  int _quantity; // 0 = ปิดให้บริการ, 1 = เปิดให้บริการ
 
-  Facility(
-    this._id,
-    this._sportId,
-    this._name,
-    this._pricePerHour,
-    this._openTime,
-    this._closedTime,
-    this._image,
-    this._location,
-    this._lat,
-    this._lng,
-  );
+  Facility(this._itemId, this._sportId, this._name, this._pricePerHour, this._openTime, this._closedTime, this._image, this._location, {int quantity = 1}) : _quantity = quantity;
 
   @override
-  String get id => _id;
+  String get itemId => _itemId;
   @override
   String get sportId => _sportId;
   @override
@@ -36,10 +23,27 @@ class Facility extends SportItem {
   String get image => _image;
   @override
   String get location => _location;
+  @override
+  int get openTime => _openTime;
+  @override
+  int get closeTime => _closedTime;
 
   int get pricePerHour => _pricePerHour;
-  int get openTime => _openTime;
-  int get closedTime => _closedTime;
-  double get lat => _lat;
-  double get lng => _lng;
+  int get quantity => _quantity;
+
+
+
+  bool isOpen() {
+    return _quantity == 1;
+  }
+  void openFacility() {
+    _quantity = 1;
+  }
+
+  void closeFacility() {
+    _quantity = 0;
+  }
+
+
+
 }
