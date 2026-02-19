@@ -1,13 +1,21 @@
   import 'package:flutter/material.dart';
   import '../../providers/booking_provider.dart';
   import 'package:flutter_riverpod/flutter_riverpod.dart';
+  import '../../service/sport_item_service.dart';
+  import '../../models/sportItem.dart';
+  import '../../service/booking_service.dart';
   import '../../controllers/booking_controller.dart';
+
 
 
   class TimeSelectedPopup extends ConsumerStatefulWidget{
     TimeSelectedPopup({super.key});
+    
+    @override
+    ConsumerState<TimeSelectedPopup> createState() => _TimeSelectedPopupState();
+  }
 
-
+  class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
     int onPressedSectionTime = 0; // เก็บว่าเลือก section ซ้ายหรือขวา (0 = left, 1 = right)
     int onPressedTimeSlotStatus = 0; // เก็บสถานะการเลือกช่วงเวลา (0 = ยังไม่ได้เลือก, 1 = เลือกแล้ว)
 
@@ -16,118 +24,23 @@
     int? firstTimeSelected; // เก็บค่าเวลาเริ่มต้นจอง
     int? lastTimeSelected; // เก็บค่าเวลาสิ้นสุดจอง
 
-
-    @override
-    ConsumerState<TimeSelectedPopup> createState() => _TimeSelectedPopupState();
-  }
-
-  class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
-
-
-    List<int> _getAvailableTimeSlots(int start, int end, List<int> bookedTime) {
-      final allTimeSlots = List.generate(end - start, (index) => start + index);
-      
-      // ถ้ากำลังเลือกเวลาเริ่มต้น
-      if (widget.onPressedSectionTime == 0) {
-        // กรองเวลาที่ถูกจองออก (ห้ามเป็นเวลาเริ่ม)
-        final notBookedSlots = allTimeSlots
-            .where((time) => !bookedTime.contains(time))
-            .toList();
-        
-        // ถ้ามีเวลาสิ้นสุดแล้ว
-        if (widget.lastTimeSelected != null) {
-          // กรองเฉพาะเวลาที่ < เวลาสิ้นสุด
-          final candidateSlots = notBookedSlots
-              .where((t) => t < widget.lastTimeSelected!)
-              .toList()..sort();
-          
-          // หาเวลาที่ติดกับเวลาสิ้นสุด
-          final availableSlots = <int>[];
-          for (int time in candidateSlots) {
-            final rangeToCheck = List.generate(
-              widget.lastTimeSelected! - time - 1, 
-              (i) => time + 1 + i
-            );
-            
-            final hasBookedInBetween = rangeToCheck.any((t) => bookedTime.contains(t));
-            
-            if (!hasBookedInBetween) {
-              availableSlots.add(time);
-            }
-          }
-          return availableSlots;
-        }
-        
-        return notBookedSlots;
-      }
-      // ถ้ากำลังเลือกเวลาสิ้นสุด 
-      else {
-        // ถ้ามีเวลาเริ่มต้นแล้ว
-        if (widget.firstTimeSelected != null) {
-          // กรองเฉพาะเวลาที่ > เวลาเริ่มต้น
-          final candidateSlots = allTimeSlots
-              .where((t) => t > widget.firstTimeSelected!)
-              .toList()..sort();
-          
-          // หาเวลาที่ติดกับเวลาเริ่มต้น
-          final availableSlots = <int>[];
-          for (int time in candidateSlots) {
-            final rangeToCheck = List.generate(
-              time - widget.firstTimeSelected! - 1, 
-              (i) => widget.firstTimeSelected! + 1 + i
-            );
-            
-            final hasBookedInBetween = rangeToCheck.any((t) => bookedTime.contains(t));
-            
-            if (!hasBookedInBetween) {
-              availableSlots.add(time);
-            }
-          }
-          return availableSlots;
-        }
-        
-        // ถ้ายังไม่ได้เลือกเวลาเริ่ม
-        // กรองเฉพาะเวลาที่สามารถเป็นเวลาสิ้นสุดได้ต้องมีเวลาว่างอย่างน้อย 1 ชั่วโมงก่อนหน้า
-        final availableEndSlots = <int>[];
-        
-        for (int time in allTimeSlots) {
-          // เช็คว่ามีเวลาว่างก่อนหน้าหรือไม่
-          if (time == start) {
-            // ถ้าเป็นเวลาแรกสุด เช็คว่าถูกจองหรือไม่
-            if (!bookedTime.contains(time)) {
-              // ถ้าไม่ถูกจอง หมายความว่ามีช่องว่างก่อนหน้า (สามารถจองได้)
-              availableEndSlots.add(time);
-            }
-            // ถ้าถูกจอง ไม่เพิ่มเข้า list (ไม่แสดง)
-          } else {
-            // ถ้าไม่ใช่เวลาแรก เช็คว่าเวลาก่อนหน้าว่างหรือไม่
-            final prevTime = time - 1;
-            if (!bookedTime.contains(prevTime)) {
-              // มีเวลาว่างก่อนหน้า → เลือกเป็นเวลาสิ้นสุดได้
-              availableEndSlots.add(time);
-            }
-          }
-        }
-        return availableEndSlots;
-      }
-    }
+    
     // ช่วงเวลาในการจอง
-    Widget _buildTimeSlotGrid(int start, int end, WidgetRef ref){
-      final form = ref.watch(bookingProvider);
+    Widget _buildTimeSlotGrid(int start, int end, WidgetRef ref){  
+      final form = ref.watch(bookingProvider);          
 
-      List<int>  bookedTime = form.item!.bookedTime; //เวลาที่ถูกจองแล้ว
-      
-      // mock data bookedtime
-      bookedTime = [9, 10, 11, 14, 15]; // ลบออกเมื่อเชื่อมกับ backend แล้ว
-
-      List<int> timeSlot = form.item!.rangeToSlots(start, end); // ช่วงเวลาทั้งหมด
-      timeSlot = _getAvailableTimeSlots(start, end, bookedTime); // ช่วงเวลาที่เลือกได้ (กรองเวลาที่ถูกจองออกแล้ว)
+      List<int> timeSlot = getAvailableTimeSlots(start, end, form.itemId!, form.date!, onPressedSectionTime, firstTimeSelected, lastTimeSelected); // ช่วงเวลาที่เลือกได้ (กรองเวลาที่ถูกจองออกแล้ว)
       // list time slot
       return Container(
         alignment: Alignment.center,
         padding: EdgeInsets.all(8),
         color:  Color.fromARGB(255, 224, 224, 224),
-        child: GridView.builder(
+        child: (timeSlot.length == 0) ?
+        Container(
+          child: Text("Dont have time booking"),
+        )
+        :
+        GridView.builder(
           physics: NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
@@ -143,7 +56,7 @@
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color: (timeSlot[index] == widget.onPressedTimeSlotValue) ? Colors.green
+                  color: (timeSlot[index] == onPressedTimeSlotValue) ? Colors.green
                   : Colors.white,
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -152,7 +65,7 @@
                   child: Text(
                     '${timeSlot[index]}:00',
                     style: TextStyle(
-                      color: (timeSlot[index] == widget.onPressedTimeSlotValue) ? Colors.white: Colors.black,
+                      color: (timeSlot[index] == onPressedTimeSlotValue) ? Colors.white: Colors.black,
                       fontSize: 16),
                   ),
                 )
@@ -206,7 +119,7 @@
     // เเสดงเวลา
     Widget _buildDisplayTime(String section){
       if(section == "left"){
-        final t = widget.firstTimeSelected;
+        final t = firstTimeSelected;
         if(t == null){
           return Text(
             "00:00",
@@ -215,13 +128,13 @@
         }
         else{
           return Text(
-            "${widget.firstTimeSelected.toString().padLeft(2,'0')}:00", 
+            "${firstTimeSelected.toString().padLeft(2,'0')}:00", 
             style: TextStyle(fontSize: 18),
           );
         }
       }
       else{
-        final t = widget.lastTimeSelected;
+        final t = lastTimeSelected;
         if(t == null){
           return Text(
             "00:00",
@@ -230,7 +143,7 @@
         }
         else{
           return Text(
-            "${widget.lastTimeSelected.toString().padLeft(2,'0')}:00",       
+            "${lastTimeSelected.toString().padLeft(2,'0')}:00",       
             style: TextStyle(fontSize: 18),
           );
         } 
@@ -241,63 +154,55 @@
     void _onPressedTimeSlot(int timeValue){
       setState(() {
         // กดซ้ำเพื่อยกเลิก
-        if(widget.onPressedTimeSlotStatus == timeValue){
-          
-          widget.onPressedTimeSlotStatus = 0;
-          widget.onPressedTimeSlotValue = 0;
-
-          if(widget.onPressedSectionTime == 0){ 
-            widget.firstTimeSelected = null;
+        if(onPressedTimeSlotStatus == timeValue){        
+          onPressedTimeSlotStatus = 0;
+          onPressedTimeSlotValue = 0;
+          if(onPressedSectionTime == 0){ 
+            firstTimeSelected = null;           
           }
           else{
-            widget.lastTimeSelected = null;
+            lastTimeSelected = null;      
           }
           return;
         }
-        
-        widget.onPressedTimeSlotStatus = timeValue;
-        widget.onPressedTimeSlotValue = timeValue;
+              
+        onPressedTimeSlotStatus = timeValue;
+        onPressedTimeSlotValue = timeValue;
         // เวลาเริ่ม
-        if(widget.onPressedSectionTime == 0){ 
-          widget.firstTimeSelected = timeValue;
+        if(onPressedSectionTime == 0){ 
+          firstTimeSelected = timeValue;
         }
         // เวลาสิ้นสุด
         else{
-          widget.lastTimeSelected = timeValue;
+          lastTimeSelected = timeValue;
         }
       });
     }
     void _onPressedDisplayTime(String section){
       setState(() {
         if(section == "left"){
-          widget.onPressedTimeSlotValue = widget.firstTimeSelected ?? 0;
-          widget.onPressedTimeSlotStatus = widget.firstTimeSelected ?? 0;
+          onPressedTimeSlotValue = firstTimeSelected ?? 0;
+          onPressedTimeSlotStatus = firstTimeSelected ?? 0;
           
         }
         else{
-          widget.onPressedTimeSlotValue = widget.lastTimeSelected ?? 0;
-          widget.onPressedTimeSlotStatus = widget.lastTimeSelected ?? 0;
+          onPressedTimeSlotValue = lastTimeSelected ?? 0;
+          onPressedTimeSlotStatus = lastTimeSelected ?? 0;
         }
       });
     }
 
-    // change later
-    void _printValue(WidgetRef ref){
-      final form = ref.watch(bookingProvider);
-      print("Item: ${form.item!.name}");
-      print("Date: ${form.date}");
-      print("Start time: ${widget.firstTimeSelected}");
-      print("End time: ${widget.lastTimeSelected}");
-
-    }
+    
 
     
 
     @override
     Widget build(BuildContext context){
       final form = ref.watch(bookingProvider);
-      final openTime = form.item!.openTime; //เวลาเปิด
-      final closeTime = form.item!.closeTime; //เวลาปิด
+      SportItem? item = getItemByItemId(itemId: form.itemId!);
+      final closeTime = item!.closeTime; //เวลาปิด
+      final openTime = item.openTime; //เวลาเปิด
+      
 
       return Container(
         padding: EdgeInsets.symmetric(vertical: 16, horizontal: 24),
@@ -314,10 +219,10 @@
                 // selected time left
                 GestureDetector(
                   onTap: () {setState(() {
-                    widget.onPressedSectionTime = 0;
+                    onPressedSectionTime = 0;
                     _onPressedDisplayTime("left");
                   });},
-                  child: (widget.onPressedSectionTime == 0) ? _buildTimeSelector(Colors.green, "left") : _buildTimeSelector(Colors.transparent, "left"),
+                  child: (onPressedSectionTime == 0) ? _buildTimeSelector(Colors.green, "left") : _buildTimeSelector(Colors.transparent, "left"),
                 ),
                 SizedBox(width: 10,),
                 Text(":" , style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),),
@@ -326,9 +231,9 @@
                 GestureDetector(
                   onTap: () {setState(() {
                     _onPressedDisplayTime("right");
-                    widget.onPressedSectionTime = 1;
+                    onPressedSectionTime = 1;
                   });},
-                  child: (widget.onPressedSectionTime == 1) ? _buildTimeSelector(Colors.green, "right") : _buildTimeSelector(Colors.transparent, "right"),
+                  child: (onPressedSectionTime == 1) ? _buildTimeSelector(Colors.green, "right") : _buildTimeSelector(Colors.transparent, "right"),
                 ),
               ],
             ),
@@ -357,7 +262,7 @@
                 ),
                 SizedBox(width: 20,),
                 GestureDetector(
-                  onTap: () => {_printValue(ref)},
+                  onTap: () => {printValue(ref, firstTimeSelected!, lastTimeSelected!), },
                   child: Container(
                     width: 160,
                     height: 60,

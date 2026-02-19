@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:ku_sport/controllers/registerController.dart';
-import 'registerPage2.dart';
 import '../providers/register_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

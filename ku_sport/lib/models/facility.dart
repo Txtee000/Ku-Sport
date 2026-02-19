@@ -1,7 +1,7 @@
 import 'package:ku_sport/models/sportItem.dart';
 
 class Facility extends SportItem{
-  final String _id;
+  final String _itemId;
   final String _sportId;
   final String _name;
   final int _pricePerHour;
@@ -9,13 +9,12 @@ class Facility extends SportItem{
   final int _closedTime;
   final String _image;
   final String _location;
-  int _status; // 0 = ปิดให้บริการ, 1 = เปิดให้บริการ
-  final List<int> _bookedTime = []; // เก็บเวลาที่ถูกจองแล้วในรูปเเบบ ชั่วโมง เช่น 9 = 9:00-10:00
+  int _quantity; // 0 = ปิดให้บริการ, 1 = เปิดให้บริการ
 
-  Facility(this._id, this._sportId, this._name, this._pricePerHour, this._openTime, this._closedTime, this._image, this._location, {int status = 1}) : _status = status;
+  Facility(this._itemId, this._sportId, this._name, this._pricePerHour, this._openTime, this._closedTime, this._image, this._location, {int quantity = 1}) : _quantity = quantity;
 
   @override
-  String get id => _id;
+  String get itemId => _itemId;
   @override
   String get sportId => _sportId;
   @override
@@ -28,33 +27,23 @@ class Facility extends SportItem{
   int get openTime => _openTime;
   @override
   int get closeTime => _closedTime;
-  @override
-  List<int> get bookedTime => _bookedTime;
+
   int get pricePerHour => _pricePerHour;
-  int get status => _status;
+  int get quantity => _quantity;
 
 
-  set status(int value) {
-    _status = value;
-  }
 
   bool isOpen() {
-    return _status == 1;
+    return _quantity == 1;
   }
   void openFacility() {
-    _status = 1;
+    _quantity = 1;
   }
 
   void closeFacility() {
-    _status = 0;
+    _quantity = 0;
   }
 
 
-  // หากสถานที่ปิดให้บริการ จะไม่สามารถจองได้
-  @override
-  bool checkBookRange(int start, int end) {
-    if (!isOpen()) return false;
-    return super.checkBookRange(start, end);
-  }
 
 }

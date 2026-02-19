@@ -4,7 +4,6 @@ import 'historyPage.dart';
 import 'settingPage.dart';
 import '../data/sportCategoryData.dart';
 import 'infoSportPage.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 
 class HomePageNavBar extends StatefulWidget {

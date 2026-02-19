@@ -238,7 +238,6 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect>{
             itemCount: images.length, 
             itemBuilder: (context, index, realIndex){
               final item = images[index];
-              final isSelected = index == selectedIndex;
                return Container(
                 margin: const EdgeInsets.all(5),
                 decoration: BoxDecoration(

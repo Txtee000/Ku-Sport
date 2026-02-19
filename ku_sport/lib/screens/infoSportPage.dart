@@ -5,10 +5,9 @@ import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sportItem.dart';
 import 'package:ku_sport/models/sportCategory.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../data/facilityData.dart';
-import '../data/equipmentData.dart';
 import 'bookingPage/bookingPage.dart';
 import '../../providers/booking_provider.dart';
+import '../service/sport_item_service.dart';
 
 
 class InfoSportPage extends ConsumerWidget {
@@ -27,11 +26,9 @@ class InfoSportPage extends ConsumerWidget {
   }
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    
 
-    final List<SportItem> items = [
-      ...facilityData.where((f) => f.sportId == sportCategory.categoryName.toLowerCase()),
-      ...equipmentData.where((e) => e.sportId == sportCategory.categoryName.toLowerCase()),
-    ];
+    final List<SportItem> items = getSportItemsByCategory(sportCategory);
     
     return Scaffold(
       body: Column(
@@ -117,7 +114,7 @@ class InfoSportPage extends ConsumerWidget {
                         return BookingItemPage();
                       }));
                       ref.read(bookingProvider.notifier).reset();
-                      ref.read(bookingProvider.notifier).setItem(item);
+                      ref.read(bookingProvider.notifier).setItemId(item.itemId);
                       ref.read(bookingProvider.notifier).setType(type);
                     },
                     child: Container(
