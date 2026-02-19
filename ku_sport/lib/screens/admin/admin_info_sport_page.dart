@@ -78,7 +78,7 @@ class _AdminInfoSportPageState extends State<AdminInfoSportPage> {
           ),
           Expanded(
             child: ListView.builder(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.only(top: 16),
               itemCount: items.length,
               itemBuilder: (context, index) {
                 return _itemCard(items[index]);
@@ -93,6 +93,7 @@ class _AdminInfoSportPageState extends State<AdminInfoSportPage> {
   Widget _itemCard(SportItem item) {
     return Container(
       margin: EdgeInsets.all(12),
+      // padding: EdgeInsets.all(10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -123,7 +124,7 @@ class _AdminInfoSportPageState extends State<AdminInfoSportPage> {
               if (item is Equipment)
                 Text("ฟรี", style: TextStyle(fontSize: 12)),
               SizedBox(height: 12),
-              Row(
+              Wrap(
                 spacing: 5,
                 children: [
                   GestureDetector(

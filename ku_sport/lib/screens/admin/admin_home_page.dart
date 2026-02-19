@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ku_sport/models/sport_category.dart';
 import 'package:ku_sport/screens/admin/admin_info_sport_page.dart';
+import 'package:ku_sport/screens/admin/qr_code_scanner.dart';
 import '../../data/sport_category_data.dart';
 
 class AdminHomePageNavBar extends StatefulWidget {
@@ -22,9 +23,20 @@ class _AdminHomePageNavBarState extends State<AdminHomePageNavBar> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: indexBottomNav,
         onDestinationSelected: (int index) {
-          setState(() {
-            indexBottomNav = index;
-          });
+          if (index == 1) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) {
+                  return QrCodeScanner();
+                },
+              ),
+            );
+          } else {
+            setState(() {
+              indexBottomNav = index;
+            });
+          }
         },
         labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
         destinations: const [

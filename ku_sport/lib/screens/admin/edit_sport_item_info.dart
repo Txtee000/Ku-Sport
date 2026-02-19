@@ -80,7 +80,7 @@ class _EditSportItemInfoState extends State<EditSportItemInfo> {
                 TableCalendar(
                   firstDay: DateTime.utc(2010, 10, 16),
                   lastDay: DateTime.utc(2030, 3, 14),
-                  focusedDay: DateTime.now(),
+                  focusedDay: _focusedDay,
                   rowHeight: 55,
                   daysOfWeekVisible: false,
                   selectedDayPredicate: (day) {
@@ -90,7 +90,8 @@ class _EditSportItemInfoState extends State<EditSportItemInfo> {
                     setState(() {
                       _selectedDay = selectedDay;
                       _focusedDay =
-                          focusedDay; // Update focusedDay to keep the month visible
+                          focusedDay; // Up// date focusedDay to keep the month visible
+                      _focusedDay = _selectedDay;
                     });
                   },
                   headerStyle: HeaderStyle(formatButtonVisible: false),
@@ -114,11 +115,15 @@ class _EditSportItemInfoState extends State<EditSportItemInfo> {
                             borderRadius: BorderRadius.circular(10),
                             color: Colors.green,
                           ),
-                          child: Column(
-                            children: [
-                              Text('${DateFormat('E').format(day)}'),
-                              Text('${day.day}'),
-                            ],
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              // mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('${DateFormat('E').format(day)}'),
+                                Text('${day.day}'),
+                              ],
+                            ),
                           ),
                         ),
                       );
@@ -158,11 +163,15 @@ class _EditSportItemInfoState extends State<EditSportItemInfo> {
           border: Border.all(color: Color.fromRGBO(41, 41, 41, 1), width: 1.5),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Column(
-          children: [
-            Text('${DateFormat('E').format(day)}'),
-            Text('${day.day}'),
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            // mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${DateFormat('E').format(day)}'),
+              Text('${day.day}'),
+            ],
+          ),
         ),
       ),
     );
