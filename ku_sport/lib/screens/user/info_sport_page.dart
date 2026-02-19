@@ -7,14 +7,12 @@ import 'package:ku_sport/models/sport_category.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../providers/booking_provider.dart';
 import '../../service/sport_item_service.dart';
-import '../bookingPage/bookingPage.dart';
+import '../booking_page/booking_page.dart';
 
 class InfoSportPage extends ConsumerWidget {
   const InfoSportPage({super.key, required this.sportCategory});
   final SportCategory sportCategory;
 
-  
-  
   Future<void> openGoogleMapsByQuery(String place) async {
     final encoded = Uri.encodeComponent(place);
     final uri = Uri.parse(
@@ -28,10 +26,8 @@ class InfoSportPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    
-
     final List<SportItem> items = getSportItemsByCategory(sportCategory);
-    
+
     return Scaffold(
       body: Column(
         children: [
@@ -59,8 +55,16 @@ class InfoSportPage extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back), iconSize: 40, color: Colors.white,),
-                      Text("${sportCategory.categoryName}", style: TextStyle(color: Colors.white, fontSize: 32),)
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: Icon(Icons.arrow_back),
+                        iconSize: 40,
+                        color: Colors.white,
+                      ),
+                      Text(
+                        "${sportCategory.categoryName}",
+                        style: TextStyle(color: Colors.white, fontSize: 32),
+                      ),
                     ],
                   ),
                 ),
@@ -72,21 +76,22 @@ class InfoSportPage extends ConsumerWidget {
             child: ListView.builder(
               padding: EdgeInsets.all(16),
               itemCount: items.length,
-              itemBuilder: (context, index){
+              itemBuilder: (context, index) {
                 return _itemCard(context, items[index], ref);
-              }
-            )
-          )
-
-
+              },
+            ),
+          ),
         ],
       ),
     );
   }
+
   Widget _itemCard(BuildContext context, SportItem item, WidgetRef ref) {
     final String type;
-    if(item is Facility) type = "facility";
-    else type = "equipment";
+    if (item is Facility)
+      type = "facility";
+    else
+      type = "equipment";
 
     return Container(
       margin: EdgeInsets.all(12),
@@ -108,17 +113,30 @@ class InfoSportPage extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 145, child: Text("${item.name}", style: TextStyle(fontSize: 16)),),
-              if(item is Facility) Text("${item.pricePerHour} บาท/ชั่วโมง", style: TextStyle(fontSize: 12)),
-              if(item is Equipment) Text("ฟรี", style: TextStyle(fontSize: 12),),
-              SizedBox(height: 12,),
+              SizedBox(
+                width: 145,
+                child: Text("${item.name}", style: TextStyle(fontSize: 16)),
+              ),
+              if (item is Facility)
+                Text(
+                  "${item.pricePerHour} บาท/ชั่วโมง",
+                  style: TextStyle(fontSize: 12),
+                ),
+              if (item is Equipment)
+                Text("ฟรี", style: TextStyle(fontSize: 12)),
+              SizedBox(height: 12),
               Row(
                 children: [
                   GestureDetector(
-                    onTap:() {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) {
-                        return BookingItemPage();
-                      }));
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return BookingItemPage();
+                          },
+                        ),
+                      );
                       ref.read(bookingProvider.notifier).reset();
                       ref.read(bookingProvider.notifier).setItemId(item.itemId);
                       ref.read(bookingProvider.notifier).setType(type);
@@ -155,5 +173,5 @@ class InfoSportPage extends ConsumerWidget {
         ],
       ),
     );
-  }  
+  }
 }
