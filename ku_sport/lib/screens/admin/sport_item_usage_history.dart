@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ku_sport/models/history.dart';
 import 'package:ku_sport/models/sport_item.dart';
 
 class SportItemUsageHistory extends StatefulWidget {
@@ -12,6 +13,12 @@ class SportItemUsageHistory extends StatefulWidget {
 class _SportItemUsageHistoryState extends State<SportItemUsageHistory> {
   @override
   Widget build(BuildContext context) {
+    List<UsageHistory> history = [
+      UsageHistory('test1', '2026-02-12', '12.20', '13.00'),
+      UsageHistory('test2', '2026-02-12', '12.20', '13.00'),
+      UsageHistory('test3', '2026-02-12', '12.20', '13.00'),
+    ];
+
     return Scaffold(
       body: Column(
         children: [
@@ -45,9 +52,14 @@ class _SportItemUsageHistoryState extends State<SportItemUsageHistory> {
                         iconSize: 40,
                         color: Colors.white,
                       ),
-                      Text(
-                        "${widget.sportItem.name}",
-                        style: TextStyle(color: Colors.white, fontSize: 32),
+                      Container(
+                        width: 280,
+                        // decoration: BoxDecoration(border: Border.all()),
+                        child: Text(
+                          "${widget.sportItem.name}",
+                          style: TextStyle(color: Colors.white, fontSize: 28),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -73,16 +85,58 @@ class _SportItemUsageHistoryState extends State<SportItemUsageHistory> {
                   ),
                   // onChanged: filteredList,
                 ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Text('date', style: TextStyle(fontSize: 18)),
-                    Text('time', style: TextStyle(fontSize: 18)),
-                    Text('username', style: TextStyle(fontSize: 18)),
-                  ],
-                ),
               ],
+            ),
+          ),
+
+          DataTable(
+            columnSpacing: 20,
+            columns: [
+              DataColumn(label: SizedBox(width: 100, child: Text('Date'))),
+              DataColumn(label: SizedBox(width: 100, child: Text('Time'))),
+              DataColumn(label: SizedBox(width: 100, child: Text('Username'))),
+            ],
+            rows: const [], // Empty rows for the header table
+          ),
+
+          Expanded(
+            child: SingleChildScrollView(
+              child: DataTable(
+                headingRowHeight: 0, // Hide the header of the second table
+                columnSpacing: 20,
+                // dataRowMinHeight: 60,
+                // dataRowMaxHeight: 80,
+                columns: [
+                  DataColumn(label: SizedBox(width: 100)),
+                  DataColumn(label: SizedBox(width: 100)),
+                  DataColumn(label: SizedBox(width: 100)),
+                ],
+                rows: history
+                    .map(
+                      (user) => DataRow(
+                        cells: [
+                          DataCell(Text(user.date)),
+                          DataCell(
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  user.starTime,
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                                Text(
+                                  user.endTime,
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          DataCell(Text(user.username)),
+                        ],
+                      ),
+                    )
+                    .toList(),
+              ),
             ),
           ),
         ],
