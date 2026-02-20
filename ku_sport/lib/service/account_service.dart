@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/providers/register_provider.dart';
@@ -8,8 +9,8 @@ import 'package:ku_sport/providers/user_provider.dart';
 
 
 class FireStoreAccountService{
-    final CollectionReference __account_db = FirebaseFirestore.instance.collection("account");
-    final _auth = FirebaseFirestore.instance();
+    final CollectionReference _account_db = FirebaseFirestore.instance.collection("account");
+    final _auth = FirebaseAuth.instance;
 
 
     // Create
@@ -24,15 +25,15 @@ class FireStoreAccountService{
       final uid = auth.user!.uid;
 
 
-      return __account_db.add({
-        'uid': uid, // สำคัญ! เอาไว้ผูกกับ Auth
+       await _account_db.doc(uid).set({
+        'uid': uid, // เอาไว้ผูกกับ Firebase Auth
         'username': form.username.trim(),
         'firstname': form.firstname.trim(),
         'lastname': form.lastname.trim(),
         'email': form.email.trim(),
         'phone': form.phone.trim(),
         'gender': form.gender,
-        'status' : true, // false ระงับบัญชี
+        'status': true, // false ระงับบัญชี
       });
     }
 
@@ -44,7 +45,7 @@ class FireStoreAccountService{
       );
 
       final uid = auth.user!.uid;
-      final accountStream = __account_db.doc(uid).snapshots();
+      final accountStream = _account_db.doc(uid).snapshots();
       return accountStream;
     }
 
@@ -56,7 +57,7 @@ class FireStoreAccountService{
         throw Exception('ยังไม่มี user id (uid) ใน userProvider');
       }
 
-      return __account_db.doc(form.id).update({ 
+      return _account_db.doc(form.id).update({ 
         'username': form.username.trim(),
         'firstname': form.firstname.trim(),
         'lastname': form.lastname.trim(),
@@ -69,7 +70,8 @@ class FireStoreAccountService{
 
 
     // Delete
-    Future<void> deleteAccount(){
-      return __account_db.doc()
+    Future<void> deleteAccount(WidgetRef ref){
+      final form = ref.read(userProvider);
+      return _account_db.doc(form.id).delete();
     }
 }
