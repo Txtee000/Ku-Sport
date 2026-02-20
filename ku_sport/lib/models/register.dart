@@ -1,4 +1,4 @@
-class RegisterFormState {
+class Register {
   final String username;
   final String firstname;
   final String lastname;
@@ -10,7 +10,7 @@ class RegisterFormState {
   final String profile;  // เช่น "man1.png"
   final bool status;
 
-  const RegisterFormState({
+  const Register({
     this.username = "",
     this.firstname = "",
     this.lastname = "",
@@ -23,7 +23,7 @@ class RegisterFormState {
     this.status = false,
   });
 
-  RegisterFormState copyWith({
+  Register copyWith({
     String? username,
     String? firstname,
     String? lastname,
@@ -35,7 +35,7 @@ class RegisterFormState {
     String? profile,
     bool? status,
   }) {
-    return RegisterFormState(
+    return Register(
       username: username ?? this.username,
       firstname: firstname ?? this.firstname,
       lastname: lastname ?? this.lastname,

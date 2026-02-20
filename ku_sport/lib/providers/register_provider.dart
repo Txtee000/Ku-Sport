@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/register.dart';
 
-class RegisterFormNotifier extends Notifier<RegisterFormState> {
+class RegisterNotifier extends Notifier<Register> {
   @override
-  RegisterFormState build() => const RegisterFormState();
+  Register build() => const Register();
 
   void setUsername(String v) => state = state.copyWith(username: v);
   void setFirstname(String v) => state = state.copyWith(firstname: v);
@@ -18,10 +18,12 @@ class RegisterFormNotifier extends Notifier<RegisterFormState> {
 
   void setProfile(String v) => state = state.copyWith(profile: v);
 
-  void reset() => state = const RegisterFormState();
+  void reset() => state = const Register();
 }
 
-final registerFormProvider =
-    NotifierProvider<RegisterFormNotifier, RegisterFormState>(
-  RegisterFormNotifier.new,
+final registerProvider =
+    NotifierProvider<RegisterNotifier, Register>(
+  RegisterNotifier.new,
 );
+
+

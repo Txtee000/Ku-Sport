@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:ku_sport/service/account_service.dart';
 import '../providers/register_provider.dart';
 import '../controllers/register_controller.dart';
 
 class RegisterPage2 extends ConsumerWidget {
-  const RegisterPage2({super.key});
+  RegisterPage2({super.key});
+  final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final form = ref.watch(registerFormProvider);
+    final form = ref.watch(registerProvider);
     return Scaffold(
       body: Container(
         child: ListView(
@@ -34,7 +37,7 @@ class RegisterPage2 extends ConsumerWidget {
                     initialValue: form.email,
                     textType: TextInputType.emailAddress,
                     onChanged: (v) {
-                      ref.read(registerFormProvider.notifier).setEmail(v);
+                      ref.read(registerProvider.notifier).setEmail(v);
                     },
                     validator: (v) {
                       final s = (v ?? '').trim();
@@ -55,7 +58,7 @@ class RegisterPage2 extends ConsumerWidget {
                     initialValue: form.phone,
                     textType: TextInputType.phone,
                     onChanged: (v) {
-                      ref.read(registerFormProvider.notifier).setPhone(v);
+                      ref.read(registerProvider.notifier).setPhone(v);
                     },
                     validator: (v) {
                       final s = (v ?? '').trim();
@@ -141,7 +144,7 @@ class RegisterPage2 extends ConsumerWidget {
                       ),
                       SizedBox(width: 20),
                       GestureDetector(
-                        onTap: () => onCheckedRegister(context, ref),
+                        onTap: () => fireStoreAccountService.addAccount(ref),
                         child: Container(
                           height: 60,
                           width: 160,
@@ -184,7 +187,7 @@ class RegisterPage2 extends ConsumerWidget {
           value: value,
           groupValue: groupValue,
           onChanged: (v) =>
-              ref.read(registerFormProvider.notifier).setGender(v ?? 1),
+              ref.read(registerProvider.notifier).setGender(v ?? 1),
         ),
         Text(title, style: const TextStyle(fontSize: 18)),
       ],
@@ -266,7 +269,7 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect> {
 
   @override
   Widget build(BuildContext context) {
-    final form = ref.watch(registerFormProvider);
+    final form = ref.watch(registerProvider);
     final images = imagesByGender(form.gender);
 
     if (selectedIndex >= images.length) selectedIndex = 0;
@@ -306,7 +309,7 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect> {
               onPageChanged: (index, reason) {
                 setState(() => selectedIndex = index);
                 ref
-                    .read(registerFormProvider.notifier)
+                    .read(registerProvider.notifier)
                     .setProfile("${images[index]}.png");
               },
             ),

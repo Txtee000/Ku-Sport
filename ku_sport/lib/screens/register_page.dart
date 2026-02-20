@@ -8,7 +8,7 @@ class RegisterPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final form = ref.watch(registerFormProvider);
+    final form = ref.watch(registerProvider);
     return Scaffold(
       body: Container(
         child: ListView(
@@ -35,7 +35,7 @@ class RegisterPage extends ConsumerWidget {
                     initialValue: form.username,
                     textType: TextInputType.text,
                     onChanged: (v) {
-                      ref.read(registerFormProvider.notifier).setUsername(v);
+                      ref.read(registerProvider.notifier).setUsername(v);
                     },
                     validator: (v) {
                       final s = (v ?? '').trim();
@@ -50,7 +50,7 @@ class RegisterPage extends ConsumerWidget {
                     initialValue: form.firstname,
                     textType: TextInputType.text,
                     onChanged: (v) {
-                      ref.read(registerFormProvider.notifier).setFirstname(v);
+                      ref.read(registerProvider.notifier).setFirstname(v);
                     },
                     validator: (v) {
                       if ((v ?? '').trim().isEmpty) {
@@ -64,7 +64,7 @@ class RegisterPage extends ConsumerWidget {
                     initialValue: form.lastname,
                     textType: TextInputType.text,
                     onChanged: (v) {
-                      ref.read(registerFormProvider.notifier).setLastname(v);
+                      ref.read(registerProvider.notifier).setLastname(v);
                     },
                     validator: (v) {
                       if ((v ?? '').trim().isEmpty) {
@@ -78,7 +78,7 @@ class RegisterPage extends ConsumerWidget {
                     initialValue: form.password,
                     textType: TextInputType.visiblePassword,
                     onChanged: (v) {
-                      ref.read(registerFormProvider.notifier).setPassword(v);
+                      ref.read(registerProvider.notifier).setPassword(v);
                     },
                     validator: (v) {
                       final s = (v ?? '');
@@ -97,7 +97,7 @@ class RegisterPage extends ConsumerWidget {
                     textType: TextInputType.visiblePassword,
                     onChanged: (v) {
                       ref
-                          .read(registerFormProvider.notifier)
+                          .read(registerProvider.notifier)
                           .setConfirmPassword(v);
                     },
                     validator: (v) {

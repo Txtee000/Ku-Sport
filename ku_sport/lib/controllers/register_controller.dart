@@ -17,11 +17,11 @@ void onBackPressed(BuildContext context) {
 
 void onExitRegister(BuildContext context, WidgetRef ref) {
   onBackPressed(context);
-  ref.read(registerFormProvider.notifier).reset();
+  ref.read(registerProvider.notifier).reset();
 }
 
 bool checkFormValues(WidgetRef ref) {
-  final form = ref.read(registerFormProvider);
+  final form = ref.read(registerProvider);
 
   //username
   if ((form.username ?? '').trim().isEmpty) {
@@ -78,7 +78,7 @@ bool checkFormValues(WidgetRef ref) {
 
 // change later
 void onRegisterPressed(BuildContext context, WidgetRef ref) {
-  final form = ref.read(registerFormProvider);
+  final form = ref.read(registerProvider);
   print('Username: ${form.username}');
   print('First Name: ${form.firstname}');
   print('Last Name: ${form.lastname}');
@@ -88,7 +88,7 @@ void onRegisterPressed(BuildContext context, WidgetRef ref) {
   print('Phone: ${form.phone}');
   print('Gender: ${form.gender}');
   print("Profile: ${form.profile}");
-  ref.read(registerFormProvider.notifier).reset();
+  ref.read(registerProvider.notifier).reset();
   Navigator.of(context).pushAndRemoveUntil(
     MaterialPageRoute(builder: (_) => const HomePageNavBar()),
     (route) => false, // ลบทุกรูทก่อนหน้า
