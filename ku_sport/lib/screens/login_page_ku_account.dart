@@ -8,13 +8,13 @@ class LoginPageKU extends StatefulWidget {
 }
 
 class _LoginPageKUState extends State<LoginPageKU> {
-  final nameController = TextEditingController();
-  final passwordControlller = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
   @override
   void dispose() {
-    nameController.dispose();
-    passwordControlller.dispose();
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -52,23 +52,33 @@ class _LoginPageKUState extends State<LoginPageKU> {
               ),
               SizedBox(height: 20),
 
-              // name input
               CustomTextField(
-                label: "Username",
-                controller: nameController,
-                textType: TextInputType.text,
+                label: "Email",
+                controller: emailController,
+                textType: TextInputType.emailAddress,
                 validator: (v) {
                   final s = (v ?? '').trim();
                   if (s.isEmpty) {
-                    return "Please fill in your username";
+                    return "Please fill in your email";
                   }
-                  return null;
+                  final match = RegExp(
+                    r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                  ).hasMatch(s);
+                  if (!match) {
+                    return "Format is incorrect";
+                  }
+                  if (s.endsWith('@ku.th') ) {
+                    return null; 
+                  }
+                  else {
+                    return "For KU account, use @ku.th only";
+                  }
+                
                 },
               ),
-              // name input
               CustomTextField(
                 label: "Password",
-                controller: passwordControlller,
+                controller: passwordController,
                 textType: TextInputType.visiblePassword,
                 validator: (v) {
                   final s = (v ?? '');
@@ -85,10 +95,10 @@ class _LoginPageKUState extends State<LoginPageKU> {
 
               // confirm button
               GestureDetector(
-                onTap: () => onCheckedErrorLogin(
+                onTap: () => onLoginPressed(
                   context,
-                  nameController,
-                  passwordControlller,
+                  emailController,
+                  passwordController,
                 ),
                 child: Container(
                   height: 60,

@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/register_provider.dart';
 import '../screens/register_page2.dart';
+import 'package:ku_sport/service/account_service.dart';
 import '../screens/user/home_page.dart';
+
+
+
+
+
 
 void onNextPressed(BuildContext context) {
   Navigator.push(
@@ -20,7 +26,7 @@ void onExitRegister(BuildContext context, WidgetRef ref) {
   ref.read(registerProvider.notifier).reset();
 }
 
-bool checkFormValues(WidgetRef ref) {
+bool isFormValid(WidgetRef ref) {
   final form = ref.read(registerProvider);
 
   //username
@@ -76,27 +82,20 @@ bool checkFormValues(WidgetRef ref) {
   return true;
 }
 
-// change later
-void onRegisterPressed(BuildContext context, WidgetRef ref) {
-  final form = ref.read(registerProvider);
-  print('Username: ${form.username}');
-  print('First Name: ${form.firstname}');
-  print('Last Name: ${form.lastname}');
-  print('Password: ${form.password}');
-  print('Confirm Password: ${form.confirmPassword}');
-  print('Email: ${form.email}');
-  print('Phone: ${form.phone}');
-  print('Gender: ${form.gender}');
-  print("Profile: ${form.profile}");
+void createAccount(BuildContext context, WidgetRef ref) {
+  final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+
+  fireStoreAccountService.addAccount(ref);
   ref.read(registerProvider.notifier).reset();
+
   Navigator.of(context).pushAndRemoveUntil(
     MaterialPageRoute(builder: (_) => const HomePageNavBar()),
     (route) => false, // ลบทุกรูทก่อนหน้า
   );
 }
 
-void onCheckedRegister(BuildContext context, WidgetRef ref) {
-  if (!checkFormValues(ref)) {
+void onRegisterPressed(BuildContext context, WidgetRef ref) {
+  if (!isFormValid(ref)) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Please fill in the form completely'),
@@ -104,6 +103,6 @@ void onCheckedRegister(BuildContext context, WidgetRef ref) {
       ),
     );
   } else {
-    onRegisterPressed(context, ref);
+    createAccount(context, ref);
   }
 }

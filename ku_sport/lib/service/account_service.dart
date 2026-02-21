@@ -14,39 +14,46 @@ class FireStoreAccountService{
 
 
     // Create
-    Future<void> addAccount(WidgetRef ref) async{
+    Future<void> addAccount(WidgetRef ref) async {
       final form = ref.read(registerProvider);
 
+      try {
+        final auth = await _auth.createUserWithEmailAndPassword(
+          email: form.email,
+          password: form.password,
+        );
+        final uid = auth.user!.uid;
 
-      final auth = await _auth.createUserWithEmailAndPassword(
-        email: form.email,
-        password: form.password,
-      );
-      final uid = auth.user!.uid;
+        await _account_db.doc(uid).set({
+          'uid': uid,
+          'username': form.username.trim(),
+          'firstname': form.firstname.trim(),
+          'lastname': form.lastname.trim(),
+          'email': form.email.trim(),
+          'phone': form.phone.trim(),
+          'gender': form.gender,
+          'status': true, // false ระงับบัญชี
+        });
 
-
-       await _account_db.doc(uid).set({
-        'uid': uid, // เอาไว้ผูกกับ Firebase Auth
-        'username': form.username.trim(),
-        'firstname': form.firstname.trim(),
-        'lastname': form.lastname.trim(),
-        'email': form.email.trim(),
-        'phone': form.phone.trim(),
-        'gender': form.gender,
-        'status': true, // false ระงับบัญชี
-      });
+        print("Account created and saved successfully");
+      } catch (e) {
+        print("Error creating account: $e");
+      }
     }
 
+
     // Read
-    Future<Stream<DocumentSnapshot>> getAccountStream(String email, String password) async{
+    Future<String> getuid(String email, String password) async{
       final auth = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-
       final uid = auth.user!.uid;
-      final accountStream = _account_db.doc(uid).snapshots();
-      return accountStream;
+      return uid;
+    }
+    Future<DocumentSnapshot> getAccount(String uid) async{
+      final accountSnapshot = await _account_db.doc(uid).get();
+      return accountSnapshot;
     }
 
     // Update

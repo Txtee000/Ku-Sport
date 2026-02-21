@@ -16,7 +16,7 @@ class HomePageNavBar extends StatefulWidget {
 class _HomePageNavBarState extends State<HomePageNavBar> {
   int indexBottomNav = 0;
 
-  List pages = const [HomePage(), HistoryPage(), SettingPage()];
+  List pages =  [HomePage(), HistoryPage(), SettingPage()];
 
   @override
   Widget build(BuildContext context) {
