@@ -21,6 +21,7 @@ class _AdminHomePageNavBarState extends State<AdminHomePageNavBar> {
     return Scaffold(
       body: Center(child: pages[indexBottomNav]),
       bottomNavigationBar: NavigationBar(
+        // height: 60,
         selectedIndex: indexBottomNav,
         onDestinationSelected: (int index) {
           if (index == 1) {

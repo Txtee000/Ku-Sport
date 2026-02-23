@@ -10,7 +10,13 @@ class QrCodeScanner extends StatefulWidget {
 }
 
 class _QrCodeScannerState extends State<QrCodeScanner> {
-  final MobileScannerController cameraController = MobileScannerController();
+  late MobileScannerController cameraController;
+
+  @override
+  void initState() {
+    super.initState();
+    cameraController = MobileScannerController();
+  }
 
   @override
   void dispose() {
@@ -25,8 +31,91 @@ class _QrCodeScannerState extends State<QrCodeScanner> {
         children: [
           MobileScanner(
             controller: cameraController,
-            onDetect: (result) {
-              print(result);
+            onDetect: (result) async {
+              print(result.barcodes.first.rawValue);
+              final qr = result.barcodes.first.rawValue ?? "";
+              if (qr.startsWith('ku-sport-booking')) {
+                await cameraController.stop();
+                await showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Booking Approval'),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 10,
+                      children: [
+                        Center(
+                          child: CircleAvatar(
+                            backgroundImage: AssetImage(
+                              'assets/images/profile/profilePlaceholder.png',
+                            ),
+                            radius: 40,
+                          ),
+                        ),
+                        Text("Firstname Lastname"),
+                        Card(
+                          child: Column(
+                            children: [
+                              ListTile(
+                                leading: Icon(Icons.location_on),
+                                title: Text("Basketball court"),
+                                subtitle: Text('12.00 - 13.00'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 10,
+                        children: [
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                // await Future.delayed(const Duration(milliseconds: 200));
+                                // await cameraController.start();
+                                Navigator.pop(context);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              child: const Text('Cancel'),
+                            ),
+                          ),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {},
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              child: const Text('Confirm'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+                await cameraController.start();
+              } else {
+                ScaffoldMessenger.of(context).removeCurrentSnackBar();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: const Text('Invalid qr code')),
+                );
+              }
+
+              await Future.delayed(const Duration(milliseconds: 400));
             },
           ),
 
@@ -38,7 +127,7 @@ class _QrCodeScannerState extends State<QrCodeScanner> {
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(
-              height: 100,
+              height: 80,
               color: Color.fromRGBO(72, 74, 72, 1),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -70,22 +159,38 @@ class _QrCodeScannerState extends State<QrCodeScanner> {
           case TorchState.on:
             return IconButton(
               onPressed: () => cameraController.toggleTorch(),
-              icon: Icon(Icons.flash_on_outlined, color: Colors.white),
+              icon: Icon(
+                Icons.flash_on_outlined,
+                color: Colors.white,
+                size: 30,
+              ),
             );
           case TorchState.off:
             return IconButton(
               onPressed: () => cameraController.toggleTorch(),
-              icon: Icon(Icons.flash_off_outlined, color: Colors.white),
+              icon: Icon(
+                Icons.flash_off_outlined,
+                color: Colors.white,
+                size: 30,
+              ),
             );
           case TorchState.auto:
             return IconButton(
               onPressed: () => cameraController.toggleTorch(),
-              icon: Icon(Icons.flash_auto_outlined, color: Colors.white),
+              icon: Icon(
+                Icons.flash_auto_outlined,
+                color: Colors.white,
+                size: 30,
+              ),
             );
           case TorchState.unavailable:
             return IconButton(
               onPressed: () => cameraController.toggleTorch(),
-              icon: Icon(Icons.no_flash_outlined, color: Colors.white),
+              icon: Icon(
+                Icons.no_flash_outlined,
+                color: Colors.white,
+                size: 30,
+              ),
             );
         }
       },

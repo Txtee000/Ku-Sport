@@ -62,12 +62,12 @@ class _AdminInfoSportPageState extends State<AdminInfoSportPage> {
                         iconSize: 40,
                         color: Colors.white,
                       ),
-                      Text(
-                        "${sportCategory.categoryName}",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 32,
-                          // overflow: TextOverflow.ellipsis,
+                      Expanded(
+                        child: Text(
+                          "${sportCategory.categoryName}",
+                          style: TextStyle(color: Colors.white, fontSize: 28),
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
                         ),
                       ),
                     ],

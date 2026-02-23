@@ -273,6 +273,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.1"
+  firebase_ui_firestore:
+    dependency: "direct main"
+    description:
+      name: firebase_ui_firestore
+      sha256: f45c334d4e9919f83e4f9783e28331acfecfe1b224b5e00d97966f0c5c6bd8d1
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.1"
   firebase_ui_localizations:
     dependency: transitive
     description:
