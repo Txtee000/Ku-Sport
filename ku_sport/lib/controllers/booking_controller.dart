@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../providers/booking_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../screens/booking_page/booking_popup.dart';
+import '../screens/user/booking_page/booking_popup.dart';
 import '../models/equipment.dart';
 import '../service/sport_item_service.dart';
 

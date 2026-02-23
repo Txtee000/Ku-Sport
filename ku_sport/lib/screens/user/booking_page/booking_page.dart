@@ -7,9 +7,9 @@ import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/models/booking.dart';
 
 import 'package:ku_sport/service/booking_service.dart';
-import '../../providers/booking_provider.dart';
-import '../../service/sport_item_service.dart';
-import '../../controllers/booking_controller.dart';
+import '../../../providers/booking_provider.dart';
+import '../../../service/sport_item_service.dart';
+import '../../../controllers/booking_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 

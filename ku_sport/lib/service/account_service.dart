@@ -32,6 +32,7 @@ class FireStoreAccountService{
           'email': form.email.trim(),
           'phone': form.phone.trim(),
           'gender': form.gender,
+          'image': form.profile.trim(),
           'status': true, // false ระงับบัญชี
         });
 
@@ -55,22 +56,29 @@ class FireStoreAccountService{
       final accountSnapshot = await _account_db.doc(uid).get();
       return accountSnapshot;
     }
+    Stream<DocumentSnapshot> getAccountStream(String uid) {
+      final accountStream = _account_db.doc(uid).snapshots();
+      return accountStream;
+    }
+    
 
     // Update
-    Future<void> updateAccount(WidgetRef ref){
-      final form = ref.read(userProvider);
+    Future<void> updateAccount({
+      required String uid,
+      required Map<String, dynamic> userData,
+      // required String img
+    }){
 
-       if (form.id.isEmpty) {
-        throw Exception('ยังไม่มี user id (uid) ใน userProvider');
-      }
 
-      return _account_db.doc(form.id).update({ 
-        'username': form.username.trim(),
-        'firstname': form.firstname.trim(),
-        'lastname': form.lastname.trim(),
-        'phone': form.phone.trim(),
-        'gender': form.gender,
-        'profile': form.profile,
+      return _account_db.doc(uid).update({ 
+        'username': userData["username"].trim(),
+        'firstname': userData["firstname"].trim(),
+        'lastname': userData["lastname"].trim(),
+        'email': userData["email"].trim(),
+        'phone': userData["phone"].trim(),
+        'gender': userData["gender"],
+        'image': userData["image"].trim(),
+        // 'profile': profile,
       });
 
     }

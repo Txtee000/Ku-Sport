@@ -96,9 +96,7 @@ class RegisterPage extends ConsumerWidget {
                     initialValue: form.confirmPassword,
                     textType: TextInputType.visiblePassword,
                     onChanged: (v) {
-                      ref
-                          .read(registerProvider.notifier)
-                          .setConfirmPassword(v);
+                      ref.read(registerProvider.notifier).setConfirmPassword(v);
                     },
                     validator: (v) {
                       final s = (v ?? '');

@@ -59,7 +59,7 @@ class RegisterPage2 extends ConsumerWidget {
                     },
                   ),
                   CustomTextField(
-                    label: "Phone number",
+                    label: "Phone",
                     initialValue: form.phone,
                     textType: TextInputType.phone,
                     onChanged: (v) {
