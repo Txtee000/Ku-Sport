@@ -52,13 +52,12 @@ class _SportItemUsageHistoryState extends State<SportItemUsageHistory> {
                         iconSize: 40,
                         color: Colors.white,
                       ),
-                      Container(
-                        width: 280,
-                        // decoration: BoxDecoration(border: Border.all()),
+                      Expanded(
                         child: Text(
                           "${widget.sportItem.name}",
                           style: TextStyle(color: Colors.white, fontSize: 28),
                           overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
                         ),
                       ),
                     ],
