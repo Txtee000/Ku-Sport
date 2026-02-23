@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ku_sport/screens/admin/admin_home_page.dart';
 import 'package:ku_sport/screens/user/home_page.dart';
 import 'screens/welcome_page.dart';
 import 'test.dart';
@@ -15,8 +16,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-      home: WelcomePage(),
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.green)),
+      home: AdminHomePageNavBar(),
     );
   }
 }
