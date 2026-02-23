@@ -7,7 +7,9 @@ class Register {
   final String email;
   final String phone;
   final int gender;      // 1=ชาย 2=หญิง 3=อื่นๆ
-  final String profile;  // เช่น "man1.png"
+  final String imageType;  // upload, avatar
+  final String? imageAvatar;
+  final String? imageUrl;
   final bool status;
 
   const Register({
@@ -19,7 +21,9 @@ class Register {
     this.email = "",
     this.phone = "",
     this.gender = 1,
-    this.profile = "man1.png",
+    this.imageType = "",
+    this.imageAvatar = null,
+    this.imageUrl = null,
     this.status = false,
   });
 
@@ -32,7 +36,9 @@ class Register {
     String? email,
     String? phone,
     int? gender,
-    String? profile,
+    String? imageType,
+    String? imageAvatar,
+    String? imageUrl,
     bool? status,
   }) {
     return Register(
@@ -44,7 +50,9 @@ class Register {
       email: email ?? this.email,
       phone: phone ?? this.phone,
       gender: gender ?? this.gender,
-      profile: profile ?? this.profile,
+      imageType: imageType ?? this.imageType,
+      imageAvatar: imageAvatar ?? this.imageAvatar,
+      imageUrl: imageUrl ?? this.imageUrl,
       status: status ?? this.status,
     );
   }

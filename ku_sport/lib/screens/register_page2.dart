@@ -4,6 +4,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:ku_sport/service/account_service.dart';
 import '../providers/register_provider.dart';
 import '../controllers/register_controller.dart';
+import 'package:image_picker/image_picker.dart';
 
 class RegisterPage2 extends ConsumerWidget {
   RegisterPage2({super.key});
@@ -313,9 +314,7 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect> {
               viewportFraction: 0.5,
               onPageChanged: (index, reason) {
                 setState(() => selectedIndex = index);
-                ref
-                    .read(registerProvider.notifier)
-                    .setProfile("${images[index]}.png");
+                // ref.read(registerProvider.notifier).setProfile("${images[index]}.png");
               },
             ),
           ),

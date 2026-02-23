@@ -32,7 +32,9 @@ class FireStoreAccountService{
           'email': form.email.trim(),
           'phone': form.phone.trim(),
           'gender': form.gender,
-          'image': form.profile.trim(),
+          'imageType': form.imageType.trim(),
+          'imageAvatar': form.imageAvatar?.trim(),
+          'imageUrl': form.imageUrl?.trim(),
           'status': true, // false ระงับบัญชี
         });
 
@@ -77,8 +79,10 @@ class FireStoreAccountService{
         'email': userData["email"].trim(),
         'phone': userData["phone"].trim(),
         'gender': userData["gender"],
-        'image': userData["image"].trim(),
-        // 'profile': profile,
+        'imageType': userData["imageType"].trim(),
+        'imageAvatar': userData["imageAvatar"].trim(),
+        'imageUrl': userData["imageUrl"].trim(),
+        
       });
 
     }
