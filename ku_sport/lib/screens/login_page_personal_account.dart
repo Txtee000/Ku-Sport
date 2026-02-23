@@ -9,13 +9,13 @@ class LoginPagePersonal extends StatefulWidget {
 }
 
 class _LoginPagePersonalState extends State<LoginPagePersonal> {
-  final nameController = TextEditingController();
-  final passwordControlller = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
   @override
   void dispose() {
-    nameController.dispose();
-    passwordControlller.dispose();
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -55,13 +55,22 @@ class _LoginPagePersonalState extends State<LoginPagePersonal> {
 
               // name input
               CustomTextField(
-                label: "Username",
-                controller: nameController,
-                textType: TextInputType.text,
+                label: "Email",
+                controller: emailController,
+                textType: TextInputType.emailAddress,
                 validator: (v) {
                   final s = (v ?? '').trim();
                   if (s.isEmpty) {
-                    return "Please fill in your username";
+                    return "Please fill in your email";
+                  }
+                  final match = RegExp(
+                    r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                  ).hasMatch(s);
+                  if (!match) {
+                    return "Format is incorrect";
+                  }
+                  if (s.endsWith('@ku.th')) {
+                    return "For KU account, use @ku.th only";
                   }
                   return null;
                 },
@@ -69,7 +78,7 @@ class _LoginPagePersonalState extends State<LoginPagePersonal> {
               // name input
               CustomTextField(
                 label: "Password",
-                controller: passwordControlller,
+                controller: passwordController,
                 textType: TextInputType.visiblePassword,
                 validator: (v) {
                   final s = (v ?? '');
@@ -86,10 +95,10 @@ class _LoginPagePersonalState extends State<LoginPagePersonal> {
 
               // confirm button
               GestureDetector(
-                onTap: () => onCheckedErrorLogin(
+                onTap: () => onLoginPressed(
                   context,
-                  nameController,
-                  passwordControlller,
+                  emailController,
+                  passwordController,
                 ),
                 child: Container(
                   height: 60,

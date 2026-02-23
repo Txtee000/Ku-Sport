@@ -50,11 +50,16 @@ class RegisterPage2 extends ConsumerWidget {
                       if (!match) {
                         return "Format is incorrect";
                       }
-                      return null;
+                      if (s.endsWith('@gmail.com') ) {
+                        return null; 
+                      }
+                      else {
+                        return "For Sign in, use @gmail.com only";
+                      }
                     },
                   ),
                   CustomTextField(
-                    label: "Phone number",
+                    label: "Phone",
                     initialValue: form.phone,
                     textType: TextInputType.phone,
                     onChanged: (v) {
@@ -144,7 +149,7 @@ class RegisterPage2 extends ConsumerWidget {
                       ),
                       SizedBox(width: 20),
                       GestureDetector(
-                        onTap: () => fireStoreAccountService.addAccount(ref),
+                        onTap: () { onRegisterPressed(context, ref);},
                         child: Container(
                           height: 60,
                           width: 160,

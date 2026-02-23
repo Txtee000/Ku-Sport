@@ -1,17 +1,384 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:ku_sport/service/account_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../welcome_page.dart';
+import '../../controllers/setting_controller.dart';
 
 class SettingPage extends StatelessWidget {
-  const SettingPage({super.key});
+  final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+
+  SettingPage({super.key});
+  
 
   @override
   Widget build(BuildContext context) {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Settings'),
+      body: StreamBuilder<DocumentSnapshot>(
+        stream: fireStoreAccountService.getAccountStream(uid),
+        builder: (context, snapshot){
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            // ขณะกำลังโหลดข้อมูล
+            return CircularProgressIndicator();
+          }
+          if (snapshot.hasError) {
+            // ถ้ามีข้อผิดพลาด
+            return Text('Error: ${snapshot.error}');
+          }
+          if (!snapshot.hasData || !snapshot.data!.exists) {
+            // ถ้าไม่พบข้อมูลผู้ใช้
+            return Container(
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('No user data found'),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const WelcomePage()),
+                      (route) => false,
+                    ), 
+                    child: Text("Sign in")
+                  )
+                ],
+              )
+            );
+          }
+
+
+          var userData = snapshot.data!.data() as Map<String, dynamic>;
+
+          return Stack(
+            children: [
+              // Green Section
+              Container(
+                height: 200, // Adjust this as per your design
+                color: Colors.green,
+              ),
+              
+              Transform.translate(
+                offset: Offset(0, 140),
+                child: Container(
+
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    color: Colors.white,
+                  ),
+                  child: Container(
+                    margin: EdgeInsets.only(left: 32, right: 32, bottom: 32, top: 100),
+                    child: Column(
+                      children: [
+                        CustomTextField(
+                          header: "Username", 
+                          userData: userData,
+                          validator: (v) {
+                            final s = (v ?? '').trim();
+                            if (s.isEmpty) {
+                              return "Please fill in your username";
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: 20,),
+                        CustomTextField(
+                          header: "Firstname", 
+                          userData: userData,
+                          validator: (v) {
+                            if ((v ?? '').trim().isEmpty) {
+                              return "Please fill in your firstname";
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: 20,),
+                        CustomTextField(
+                          header: "Lastname", 
+                          userData: userData,
+                          validator: (v) {
+                            if ((v ?? '').trim().isEmpty) {
+                              return "Please fill in your lastname";
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: 20,),
+                        CustomTextField(
+                          header: "Password", 
+                          userData: null,
+                          validator: (v) {
+                            final s = (v ?? '');
+                            if (s.isEmpty) {
+                              return "Please fill in your password";
+                            }
+                            if (s.length < 6) {
+                              return "Password must be at least 6 digits";
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: 20,),
+                        CustomTextField(
+                          header: "Phone", 
+                          userData: userData,
+                          validator: (v) {
+                            final s = (v ?? '').trim();
+                            if (s.isEmpty) {
+                              return "Please fill in your phone number";
+                            }
+                            if (!RegExp(r'^\d+$').hasMatch(s)) {
+                              return "Please fill only number";
+                            }
+                            if (s.length != 10) {
+                              return "Phone number must be 10 digits";
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: 28,),
+
+                        GestureDetector(
+                          onTap: () async { 
+                            await FirebaseAuth.instance.signOut();
+                            Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (_) => WelcomePage()),
+                              (route) => false, // ลบหน้าก่อนหน้าออกจาก stack
+                            );
+                          },
+                          child: Row(
+                            children: [
+                              Icon(Icons.exit_to_app, color: Colors.green, size: 20,),
+                              SizedBox(width: 4,),
+                              Text("Sign out", style: TextStyle(color: Colors.green, fontSize: 20),),
+                            ],
+                          )
+                        ),
+                      ],
+                    ),
+                  )
+                )
+              ),
+              Transform.translate(
+                offset: Offset(0, 60),
+                child: Column(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(100),
+                          color: const Color.fromARGB(255, 180, 101, 101)
+                        ),
+                      ),
+                    ),
+                    Text("Edit Image Profile", style: TextStyle(color: Colors.green, fontSize: 16),),
+                  ],
+                )
+              ),
+            ],
+          );  
+        }
+      )
+    );
+  }
+}
+
+class CustomTextField extends StatefulWidget{
+  CustomTextField({super.key, required this.header, required this.userData, required this.validator});
+  final String uId = FirebaseAuth.instance.currentUser!.uid;
+  final String header;
+  final Map<String, dynamic>? userData;
+  final TextEditingController textController = TextEditingController();
+  final String? Function(String?)? validator;
+  
+  
+
+  @override
+  State<CustomTextField> createState() => _CustomTextFieldState();
+}
+class _CustomTextFieldState extends State<CustomTextField>{
+  FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+    
+  
+  void openBox(BuildContext context, {String? text}) {
+    widget.textController.text = text ?? '';
+
+    final formKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Edit"),
+        content: Form(
+          key: formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                controller: widget.textController,
+                decoration: InputDecoration(hintText: widget.header),
+                validator: widget.validator,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () async{
+              if (!(formKey.currentState?.validate() ?? false)) return;
+
+              widget.userData!["${widget.header.toLowerCase()}"] = widget.textController.text.trim();
+              await fireStoreAccountService.updateAccount(
+                uid: widget.uId,
+                userData: widget.userData!,
+              );
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text("Update"),
+          ),
+        ],
       ),
-      body: Center(
-        child: Text('Settings Page'),
+    );
+  }
+  void openBoxPassword(BuildContext context) {
+    final formKey = GlobalKey<FormState>();
+
+    final currentPasswordController = TextEditingController();
+    final newPasswordController = TextEditingController();
+    final confirmNewPasswordController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Change Password"),
+        content: Form(
+          key: formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Current
+              TextFormField(
+                controller: currentPasswordController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                obscureText: true,
+                decoration: const InputDecoration(hintText: "Current Password"),
+                validator: (v) {
+                  final s = (v ?? '').trim();
+                  if (s.isEmpty) return "Please fill in your current password";
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // New
+              TextFormField(
+                controller: newPasswordController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                obscureText: true,
+                decoration: const InputDecoration(hintText: "New Password"),
+                validator: (v) {
+                  final s = (v ?? '');
+                  if (s.isEmpty) return "Please fill in your new password";
+                  if (s.length < 6) return "Password must be at least 6 digits";
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // Confirm
+              TextFormField(
+                controller: confirmNewPasswordController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                obscureText: true,
+                decoration: const InputDecoration(hintText: "Confirm New Password"),
+                validator: (v) {
+                  final s = (v ?? '');
+                  if (s.isEmpty) return "Please confirm your new password";
+                  if (s != newPasswordController.text) {
+                    return "Passwords do not match";
+                  }
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+
+              final msg = await changePassword(
+                currentPassword: currentPasswordController.text,
+                newPassword: newPasswordController.text,
+              );
+
+              if (!context.mounted) return;
+
+              if (msg == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Password updated successfully"), backgroundColor: Colors.green,),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(msg), backgroundColor: Colors.red,),
+                );
+              }
+
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text("Update"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context){
+    final String textLabel = (widget.userData != null) ? widget.userData!["${widget.header.toLowerCase()}"].toString() : "";
+
+    return GestureDetector(
+      onTap: () { (widget.header == "Password") ? openBoxPassword(context) : openBox(context,text: textLabel);},
+      child: Container(
+        padding: EdgeInsets.only(left: 12, right: 20),
+        width: double.infinity,
+        height: 64,
+        decoration: BoxDecoration(
+          border: Border.all(
+              color: Color.fromRGBO(135, 135, 135, 1),
+              width: 3.0, 
+            ),
+            borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text("${widget.header}", style: TextStyle(color: Color.fromRGBO(135, 135, 135, 1), fontSize: 12),),
+                (widget.header == "Password") ? 
+                  Text("********", style: TextStyle(color: Colors.black, fontSize: 18),) :
+                  Text("${textLabel}", style: TextStyle(color: Colors.black, fontSize: 18),)    
+              ],
+            ),
+            Icon(Icons.edit)
+          ],
+        )
       ),
     );
   }
 }
+

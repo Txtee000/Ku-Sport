@@ -7,7 +7,7 @@ import 'package:ku_sport/models/sport_category.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../providers/booking_provider.dart';
 import '../../service/sport_item_service.dart';
-import '../booking_page/booking_page.dart';
+import 'booking_page/booking_page.dart';
 
 class InfoSportPage extends ConsumerWidget {
   const InfoSportPage({super.key, required this.sportCategory});
