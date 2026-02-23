@@ -268,15 +268,33 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect> {
   List<String> imagesByGender(int gender) {
     if (gender == 1) return ["man1", "man2"];
     if (gender == 2) return ["woman1", "woman2"];
-    return ["man1", "woman1"]; // ตัวอย่างอื่นๆ
+    return ["man1", "woman1"];
   }
 
   int selectedIndex = 0;
+  final _picker = ImagePicker();
+
+  Future<void> _pickImage() async {
+    final XFile? file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+    if (file == null) return;
+
+    // TODO: เก็บ state ว่าผู้ใช้เลือก "upload"
+    // ตัวอย่าง:
+    // ref.read(registerProvider.notifier).setAvatarUpload(file.path);
+
+    // ถ้าอยากให้ UI โชว์ preview ทันที คุณต้องมี state เก็บ path แล้ว build แสดง FileImage
+    // (เดี๋ยวผมสรุปให้ด้านล่าง)
+  }
 
   @override
   Widget build(BuildContext context) {
     final form = ref.watch(registerProvider);
-    final images = imagesByGender(form.gender);
+
+    // เพิ่มการ์ดสุดท้ายเป็นอัปโหลด
+    final images = [...imagesByGender(form.gender), "upload"];
 
     if (selectedIndex >= images.length) selectedIndex = 0;
 
@@ -284,41 +302,78 @@ class _ProfileSelectState extends ConsumerState<ProfileSelect> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: 20),
-          Text(
+          const SizedBox(height: 20),
+          const Text(
             "โปรไฟล์",
             style: TextStyle(
               fontSize: 20,
-              color: const Color.fromRGBO(0, 152, 102, 1),
+              color: Color.fromRGBO(0, 152, 102, 1),
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           CarouselSlider.builder(
             itemCount: images.length,
             itemBuilder: (context, index, realIndex) {
               final item = images[index];
-               return Container(
+
+              // ✅ การ์ดอัปโหลด (อันสุดท้าย)
+              if (item == "upload") {
+                return GestureDetector(
+                  onTap: _pickImage,
+                  child: Container(
+                    margin: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(color: Colors.grey.shade400),
+                    ),
+                    child: const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.add_a_photo, size: 40),
+                          SizedBox(height: 8,),
+                          Text("Upload Image")
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              // ✅ avatar ปกติ
+              return Container(
                 margin: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
                   image: DecorationImage(
                     image: AssetImage("assets/images/profile/$item.png"),
+                    fit: BoxFit.cover,
                   ),
                 ),
               );
             },
             options: CarouselOptions(
-              height: 200, // affect toheight image
-              enlargeCenterPage: true, // center ขนาดใหญ่กว่า
+              height: 180,
+              enlargeCenterPage: true,
               enlargeFactor: 0.5,
               viewportFraction: 0.5,
-              onPageChanged: (index, reason) {
+              onPageChanged: (index, reason) async {
                 setState(() => selectedIndex = index);
-                // ref.read(registerProvider.notifier).setProfile("${images[index]}.png");
+
+                // ถ้าอยาก "เลื่อนไปสุดท้ายแล้วเด้ง picker ทันที"
+                if (images[index] == "upload") {
+                  // กันเด้งรัว ๆ เวลาลาก
+                  await _pickImage();
+                } else {
+                  // TODO: set เป็น preset
+                  // ref.read(registerProvider.notifier).setAvatarPreset(images[index]);
+                }
               },
             ),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
         ],
       ),
     );
