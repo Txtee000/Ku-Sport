@@ -2,6 +2,9 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../service/account_service.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 Future<String?> changePassword({
   required String currentPassword,
@@ -42,3 +45,57 @@ Future<String?> changePassword({
   }
 }
 
+
+
+//  void _showImageSourceActionSheet(BuildContext context, String uid){
+//   showModalBottomSheet(
+//     context: context, 
+//     builder: (_) => SafeArea(
+//       child: Column(
+//         mainAxisSize: MainAxisSize.min,
+//         children: [
+//           ListTile(
+//             leading: const Icon(Icons.photo),
+//             title: const Text("Image for Gallary"),
+//             onTap: (){
+//               Navigator.pop(context);
+//               _pickImage(ImageSource.gallery);  
+//             },
+//           ),
+//           ListTile(
+//             leading: const Icon(Icons.camera_alt),
+//             title: const Text("Camera"),
+//             onTap: (){
+//               Navigator.pop(context);
+//               _pickImage(ImageSource.camera);  
+//             },
+//           )
+//         ],
+//       )
+//     )
+//   );
+// }
+
+
+// Future<void> _pickImage(ImageSource source) async {
+
+//   final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+//   final snapshot = fireStoreAccountService.getAccountStream(FirebaseAuth.instance.currentUser!.uid);
+//   var userData = snapshot.data() as Map<String, dynamic>;
+
+//   final ImagePicker _picker = ImagePicker();
+//   File? _image;
+//   XFile? file = await _picker.pickImage(
+//     source: source,
+//     imageQuality: 80,
+//     maxWidth: 1024,
+//   );
+//   if (file == null) return;
+//   else{
+//     _image = File(file!.path);
+    
+
+
+
+//   }
+// }

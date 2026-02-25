@@ -82,10 +82,11 @@ bool isFormValid(WidgetRef ref) {
   return true;
 }
 
-void createAccount(BuildContext context, WidgetRef ref) {
+void createAccount(BuildContext context, WidgetRef ref) async {
   final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
-
-  fireStoreAccountService.addAccount(ref);
+  
+  await fireStoreAccountService.addAccount(ref);
+  final form = ref.read(registerProvider);
   ref.read(registerProvider.notifier).reset();
 
   Navigator.of(context).pushAndRemoveUntil(

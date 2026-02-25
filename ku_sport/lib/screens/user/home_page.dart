@@ -152,16 +152,6 @@ class _HomePageState extends State<HomePage> {
           fit: BoxFit.contain,
         ),
         actionsPadding: EdgeInsets.only(right: 12),
-        actions: [
-          // profile picture part
-          ClipOval(
-            child: Image.asset(
-              'assets/images/profile/profilePlaceholder.png',
-              height: 42,
-              fit: BoxFit.contain,
-            ),
-          ),
-        ],
       ),
       body: Padding(
         padding: EdgeInsetsGeometry.only(left: 20, right: 20, top: 20),

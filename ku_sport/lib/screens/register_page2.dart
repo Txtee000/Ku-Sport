@@ -1,14 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:ku_sport/service/account_service.dart';
 import '../providers/register_provider.dart';
 import '../controllers/register_controller.dart';
 import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class RegisterPage2 extends ConsumerWidget {
   RegisterPage2({super.key});
-  final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+
+  void printValue(WidgetRef ref){
+    final form = ref.read(registerProvider);
+    print(form.username);
+    print(form.firstname);
+    print(form.lastname);
+    print(form.password);
+    print(form.email);
+    print(form.phone);
+    print(form.gender);
+    print(form.imageUrl);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -112,7 +122,7 @@ class RegisterPage2 extends ConsumerWidget {
                           SizedBox(width: 12),
                           _genderOption(
                             ref,
-                            title: "other",
+                            title: "Other",
                             value: 3,
                             groupValue: form.gender,
                           ),
@@ -122,14 +132,17 @@ class RegisterPage2 extends ConsumerWidget {
                   ),
                   // profile
                   ProfileSelect(),
-
+                  SizedBox(height: 20),
                   // button
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () => onBackPressed(context),
+                        onTap: () { 
+                          ref.read(registerProvider.notifier).setImageUrl("");
+                          onBackPressed(context);  
+                        },
                         child: Container(
                           height: 60,
                           width: 160,
@@ -169,8 +182,30 @@ class RegisterPage2 extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      
                     ],
+                    
                   ),
+                  GestureDetector(
+                        onTap: () { printValue(ref);},
+                        child: Container(
+                          height: 60,
+                          width: 160,
+                          decoration: BoxDecoration(
+                            color: Colors.green,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Center(
+                            child: Text(
+                              "Debug button",
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                 ],
               ),
             ),
@@ -265,117 +300,89 @@ class ProfileSelect extends ConsumerStatefulWidget {
 }
 
 class _ProfileSelectState extends ConsumerState<ProfileSelect> {
-  List<String> imagesByGender(int gender) {
-    if (gender == 1) return ["man1", "man2"];
-    if (gender == 2) return ["woman1", "woman2"];
-    return ["man1", "woman1"];
-  }
+  final ImagePicker _picker = ImagePicker();
+  File? _image;
+  XFile? file;
 
-  int selectedIndex = 0;
-  final _picker = ImagePicker();
-
-  Future<void> _pickImage() async {
-    final XFile? file = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
+  Future<void> _pickImage(ImageSource source) async {
+    file = await _picker.pickImage(
+      source: source,
+      imageQuality: 80,
+      maxWidth: 1024,
     );
     if (file == null) return;
 
-    // TODO: เก็บ state ว่าผู้ใช้เลือก "upload"
-    // ตัวอย่าง:
-    // ref.read(registerProvider.notifier).setAvatarUpload(file.path);
+    setState(() {
+      _image = File(file!.path);
+    });
 
-    // ถ้าอยากให้ UI โชว์ preview ทันที คุณต้องมี state เก็บ path แล้ว build แสดง FileImage
-    // (เดี๋ยวผมสรุปให้ด้านล่าง)
+    // update registerProvider
+    ref.read(registerProvider.notifier).setImageUrl(file!.path);
+  }
+
+  void _showImageSourceActionSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo),
+              title: const Text("Image for Gallery"),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text("Camera"),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final form = ref.watch(registerProvider);
-
-    // เพิ่มการ์ดสุดท้ายเป็นอัปโหลด
-    final images = [...imagesByGender(form.gender), "upload"];
-
-    if (selectedIndex >= images.length) selectedIndex = 0;
-
-    return Center(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 20),
-          const Text(
-            "โปรไฟล์",
-            style: TextStyle(
-              fontSize: 20,
-              color: Color.fromRGBO(0, 152, 102, 1),
-              fontWeight: FontWeight.bold,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        const Text(
+          "Profile Image",
+          style: TextStyle(
+            fontSize: 20,
+            color: Color.fromRGBO(0, 152, 102, 1),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        GestureDetector(
+          onTap:  _showImageSourceActionSheet,
+          child: Center(
+            child: CircleAvatar(
+              radius: 68,
+              backgroundColor: const Color.fromARGB(255, 218, 217, 217),
+              backgroundImage: _image != null ? FileImage(_image!) : null,
+              child: _image == null
+                  ? const Icon(Icons.person, size: 80, color: Colors.white)
+                  : null,
             ),
           ),
-          const SizedBox(height: 10),
-          CarouselSlider.builder(
-            itemCount: images.length,
-            itemBuilder: (context, index, realIndex) {
-              final item = images[index];
-
-              // ✅ การ์ดอัปโหลด (อันสุดท้าย)
-              if (item == "upload") {
-                return GestureDetector(
-                  onTap: _pickImage,
-                  child: Container(
-                    margin: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(100),
-                      border: Border.all(color: Colors.grey.shade400),
-                    ),
-                    child: const Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.add_a_photo, size: 40),
-                          SizedBox(height: 8,),
-                          Text("Upload Image")
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }
-
-              // ✅ avatar ปกติ
-              return Container(
-                margin: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  image: DecorationImage(
-                    image: AssetImage("assets/images/profile/$item.png"),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              );
-            },
-            options: CarouselOptions(
-              height: 180,
-              enlargeCenterPage: true,
-              enlargeFactor: 0.5,
-              viewportFraction: 0.5,
-              onPageChanged: (index, reason) async {
-                setState(() => selectedIndex = index);
-
-                // ถ้าอยาก "เลื่อนไปสุดท้ายแล้วเด้ง picker ทันที"
-                if (images[index] == "upload") {
-                  // กันเด้งรัว ๆ เวลาลาก
-                  await _pickImage();
-                } else {
-                  // TODO: set เป็น preset
-                  // ref.read(registerProvider.notifier).setAvatarPreset(images[index]);
-                }
-              },
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
+        ),
+        
+        Center(
+          child:  Text("Choose Image", style: TextStyle(color: Colors.green),),
+          
+        ),
+      ],
     );
   }
 }

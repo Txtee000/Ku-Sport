@@ -6,15 +6,39 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../welcome_page.dart';
 import '../../controllers/setting_controller.dart';
 
-class SettingPage extends StatelessWidget {
-  final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+class SettingPage extends StatefulWidget {
 
   SettingPage({super.key});
-  
+
+  @override
+  State<SettingPage> createState() => _SettingPageState();
+}
+
+class _SettingPageState extends State<SettingPage>{
+  final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+  late String imgUrl;
+
+
+  Future<ImageProvider?> showImageProfile(Map<String, dynamic> userData) async {
+    final imageUrl = (userData["imageUrl"] ?? "").toString();
+    if (imageUrl.isNotEmpty) {
+      return NetworkImage(imageUrl);
+    }
+    else{
+      return Image.asset("assets/images/profilePlaceholder.png").image;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final user = FirebaseAuth.instance.currentUser;
+
+    if(user == null){
+       WidgetsBinding.instance.addPostFrameCallback((_){Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WelcomePage()),(route) => false);});
+    }
+    final uid = user!.uid;
+
+
     return Scaffold(
       body: StreamBuilder<DocumentSnapshot>(
         stream: fireStoreAccountService.getAccountStream(uid),
@@ -26,29 +50,8 @@ class SettingPage extends StatelessWidget {
           if (snapshot.hasError) {
             // ถ้ามีข้อผิดพลาด
             return Text('Error: ${snapshot.error}');
-          }
-          if (!snapshot.hasData || !snapshot.data!.exists) {
-            // ถ้าไม่พบข้อมูลผู้ใช้
-            return Container(
-              alignment: Alignment.center,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('No user data found'),
-                  ElevatedButton(
-                    onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const WelcomePage()),
-                      (route) => false,
-                    ), 
-                    child: Text("Sign in")
-                  )
-                ],
-              )
-            );
-          }
-
-
-          var userData = snapshot.data!.data() as Map<String, dynamic>;
+          } 
+         var userData = snapshot.data!.data() as Map<String, dynamic>;
 
           return Stack(
             children: [
@@ -163,21 +166,31 @@ class SettingPage extends StatelessWidget {
                 offset: Offset(0, 60),
                 child: Column(
                   children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      alignment: Alignment.topCenter,
-                      child: Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(100),
-                          color: const Color.fromARGB(255, 180, 101, 101)
-                        ),
+                    GestureDetector(
+                       onTap: () {},
+                       child: LayoutBuilder(
+                        builder: (context, constraints) {                                                    
+                          return Center(
+                            child: FutureBuilder<ImageProvider?>(
+                              future: showImageProfile(userData),
+                              builder: (context, snap) {
+                                final img = snap.data;
+                                return CircleAvatar(
+                                  radius: 60,
+                                  backgroundColor: Colors.grey,
+                                  backgroundImage: img, // ✅ ตอนนี้เป็น ImageProvider? แล้ว
+                                  child: (img == null)
+                                    ? const Icon(Icons.person, size: 80, color: Colors.white)
+                                    : null,
+                                );
+                              },
+                            ),
+                          );
+                        },
                       ),
                     ),
-                    Text("Edit Image Profile", style: TextStyle(color: Colors.green, fontSize: 16),),
+                    SizedBox(height: 4,),
+                    Text("Edi Profile Image", style: TextStyle(color: Colors.green, fontSize: 16),),
                   ],
                 )
               ),
