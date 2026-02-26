@@ -16,7 +16,8 @@ class RegisterNotifier extends Notifier<Register> {
   void setGender(int v) {state = state.copyWith(gender: v);}
   void setStatus(bool v) {state = state.copyWith(status: v);}
 
-  void setProfile(String v) => state = state.copyWith(profile: v);
+  void setImageUrl(String v) => state = state.copyWith(imageUrl: v);
+
 
   void reset() => state = const Register();
 }
@@ -25,5 +26,7 @@ final registerProvider =
     NotifierProvider<RegisterNotifier, Register>(
   RegisterNotifier.new,
 );
+
+
 
 

@@ -2,21 +2,23 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/providers/register_provider.dart';
 import 'package:ku_sport/providers/user_provider.dart';
+import 'dart:io';
+
 
 
 class FireStoreAccountService{
-    final CollectionReference _account_db = FirebaseFirestore.instance.collection("account");
+    final FirebaseFirestore _db = FirebaseFirestore.instance;
     final _auth = FirebaseAuth.instance;
 
 
     // Create
     Future<void> addAccount(WidgetRef ref) async {
       final form = ref.read(registerProvider);
-
       try {
         final auth = await _auth.createUserWithEmailAndPassword(
           email: form.email,
@@ -24,15 +26,22 @@ class FireStoreAccountService{
         );
         final uid = auth.user!.uid;
 
-        await _account_db.doc(uid).set({
+        if(form.imageUrl != ""){
+          final String downloadUrl = await uploadProfileImageToStorage(form.imageUrl);
+          ref.read(registerProvider.notifier).setImageUrl(downloadUrl);
+        }
+        final updateForm = ref.read(registerProvider); 
+  
+
+        await _db.collection("account").doc(uid).set({
           'uid': uid,
-          'username': form.username.trim(),
-          'firstname': form.firstname.trim(),
-          'lastname': form.lastname.trim(),
-          'email': form.email.trim(),
-          'phone': form.phone.trim(),
-          'gender': form.gender,
-          'image': form.profile.trim(),
+          'username': updateForm.username.trim(),
+          'firstname': updateForm.firstname.trim(),
+          'lastname': updateForm.lastname.trim(),
+          'email': updateForm.email.trim(),
+          'phone': updateForm.phone.trim(),
+          'gender': updateForm.gender,
+          'imageUrl': updateForm.imageUrl.trim(),
           'status': true, // false ระงับบัญชี
         });
 
@@ -41,11 +50,32 @@ class FireStoreAccountService{
         print("Error creating account: $e");
       }
     }
+    Future<String> uploadProfileImageToStorage(String localPath) async {
+      final file = File(localPath);
+
+      final uid = _auth.currentUser?.uid;
+      final fileName = 'profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+      final ref = FirebaseStorage.instance.ref().child('users/$uid/profile/$fileName');
+
+      print("Loading...");
+      final task = await ref.putFile(
+        file,SettableMetadata(contentType: 'image/jpeg'),
+      );
+
+      final url = await task.ref.getDownloadURL();
+      print("Finish");
+      return url;
+    }
+
+
+
+
 
 
     // Read
     Future<String> getuid(String email, String password) async{
-      final auth = await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final auth = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
@@ -53,40 +83,67 @@ class FireStoreAccountService{
       return uid;
     }
     Future<DocumentSnapshot> getAccount(String uid) async{
-      final accountSnapshot = await _account_db.doc(uid).get();
+      final accountSnapshot = await _db.collection("account").doc(uid).get();
       return accountSnapshot;
     }
     Stream<DocumentSnapshot> getAccountStream(String uid) {
-      final accountStream = _account_db.doc(uid).snapshots();
+      final accountStream = _db.collection("account").doc(uid).snapshots();
       return accountStream;
     }
-    
+
+
+
+
 
     // Update
+    Map<String, dynamic> _sanitizeUpdateFields(Map<String, dynamic> data) {
+      const allowedFields = <String>{
+        'username',
+        'firstname',
+        'lastname',
+        'email',
+        'phone',
+        'gender',
+        'imageType',
+        'imageAvatar',
+        'imageUrl',
+        'status',
+      };
+
+      final cleaned = <String, dynamic>{};
+      data.forEach((key, value) {
+        if (!allowedFields.contains(key) || value == null) return;
+        cleaned[key] = value is String ? value.trim() : value;
+      });
+      return cleaned;
+    }
+
+    Future<void> updateAccountFields({
+      required String uid,
+      required Map<String, dynamic> data,
+    }) {
+      final cleaned = _sanitizeUpdateFields(data);
+      if (cleaned.isEmpty) return Future.value();
+      return _db.collection("account").doc(uid).update(cleaned);
+    }
+
     Future<void> updateAccount({
       required String uid,
       required Map<String, dynamic> userData,
       // required String img
     }){
-
-
-      return _account_db.doc(uid).update({ 
-        'username': userData["username"].trim(),
-        'firstname': userData["firstname"].trim(),
-        'lastname': userData["lastname"].trim(),
-        'email': userData["email"].trim(),
-        'phone': userData["phone"].trim(),
-        'gender': userData["gender"],
-        'image': userData["image"].trim(),
-        // 'profile': profile,
-      });
-
+      return updateAccountFields(uid: uid, data: userData);
     }
+
+
+
+
+
 
 
     // Delete
     Future<void> deleteAccount(WidgetRef ref){
       final form = ref.read(userProvider);
-      return _account_db.doc(form.id).delete();
+      return _db.collection("account").doc(form.id).delete();
     }
 }

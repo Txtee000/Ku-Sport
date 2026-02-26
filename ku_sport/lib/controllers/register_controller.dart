@@ -82,27 +82,55 @@ bool isFormValid(WidgetRef ref) {
   return true;
 }
 
-void createAccount(BuildContext context, WidgetRef ref) {
-  final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
 
-  fireStoreAccountService.addAccount(ref);
+Future<void> createAccount(WidgetRef ref) async {
+  final fireStoreAccountService = FireStoreAccountService();
+  await fireStoreAccountService.addAccount(ref);
   ref.read(registerProvider.notifier).reset();
-
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const HomePageNavBar()),
-    (route) => false, // ลบทุกรูทก่อนหน้า
-  );
 }
 
-void onRegisterPressed(BuildContext context, WidgetRef ref) {
+Future<void> onRegisterPressed(BuildContext context, WidgetRef ref) async {
   if (!isFormValid(ref)) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text('Please fill in the form completely'),
         backgroundColor: Colors.red,
       ),
     );
-  } else {
-    createAccount(context, ref);
+    return;
+  }
+
+  // เปิดโหลดดิ้ง
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  );
+
+  try {
+    await createAccount(ref);
+
+    if (!context.mounted) return;
+
+    // ปิด dialog ก่อน
+    Navigator.of(context, rootNavigator: true).pop();
+
+    // แล้วค่อยไป Home
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HomePageNavBar()),
+      (route) => false,
+    );
+  } catch (e) {
+    if (!context.mounted) return;
+
+    // ปิด dialog
+    Navigator.of(context, rootNavigator: true).pop();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Register failed: $e'),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
 }
