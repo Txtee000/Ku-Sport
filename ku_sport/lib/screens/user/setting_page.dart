@@ -167,7 +167,7 @@ class _SettingPageState extends State<SettingPage>{
                 child: Column(
                   children: [
                     GestureDetector(
-                       onTap: () {},
+                       onTap: () {showImageSourceActionSheet(context);},
                        child: LayoutBuilder(
                         builder: (context, constraints) {                                                    
                           return Center(
@@ -394,4 +394,3 @@ class _CustomTextFieldState extends State<CustomTextField>{
     );
   }
 }
-

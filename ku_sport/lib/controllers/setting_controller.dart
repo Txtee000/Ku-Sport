@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../service/account_service.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 
 Future<String?> changePassword({
   required String currentPassword,
@@ -44,58 +43,82 @@ Future<String?> changePassword({
     return "An unknown error occurred.";
   }
 }
+void showImageSourceActionSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    builder: (_) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo),
+            title: const Text("Image from Gallery"),
+            onTap: () async {
+              Navigator.pop(context);
+              await _pickImage(context, ImageSource.gallery);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: const Text("Camera"),
+            onTap: () async {
+              Navigator.pop(context);
+              await _pickImage(context, ImageSource.camera);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
+final ImagePicker _picker = ImagePicker();
+final FireStoreAccountService _fireStoreAccountService = FireStoreAccountService();
 
+Future<void> _pickImage(BuildContext context, ImageSource source) async {
+  final uid = FirebaseAuth.instance.currentUser?.uid;
+  if (uid == null) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Please sign in again")));
+    }
+    return;
+  }
 
-//  void _showImageSourceActionSheet(BuildContext context, String uid){
-//   showModalBottomSheet(
-//     context: context, 
-//     builder: (_) => SafeArea(
-//       child: Column(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           ListTile(
-//             leading: const Icon(Icons.photo),
-//             title: const Text("Image for Gallary"),
-//             onTap: (){
-//               Navigator.pop(context);
-//               _pickImage(ImageSource.gallery);  
-//             },
-//           ),
-//           ListTile(
-//             leading: const Icon(Icons.camera_alt),
-//             title: const Text("Camera"),
-//             onTap: (){
-//               Navigator.pop(context);
-//               _pickImage(ImageSource.camera);  
-//             },
-//           )
-//         ],
-//       )
-//     )
-//   );
-// }
+  final XFile? file = await _picker.pickImage(
+    source: source,
+    imageQuality: 80,
+    maxWidth: 1024,
+  );
 
+  if (file == null) return;
 
-// Future<void> _pickImage(ImageSource source) async {
+  try {
+    final downloadUrl = await _fireStoreAccountService.uploadProfileImageToStorage(
+      file.path,
+    );
+    await _fireStoreAccountService.updateAccountFields(
+      uid: uid,
+      data: {"imageUrl": downloadUrl},
+    );
 
-//   final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
-//   final snapshot = fireStoreAccountService.getAccountStream(FirebaseAuth.instance.currentUser!.uid);
-//   var userData = snapshot.data() as Map<String, dynamic>;
-
-//   final ImagePicker _picker = ImagePicker();
-//   File? _image;
-//   XFile? file = await _picker.pickImage(
-//     source: source,
-//     imageQuality: 80,
-//     maxWidth: 1024,
-//   );
-//   if (file == null) return;
-//   else{
-//     _image = File(file!.path);
-    
-
-
-
-//   }
-// }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Profile image updated"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to update profile image"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+}

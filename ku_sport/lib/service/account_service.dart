@@ -19,7 +19,6 @@ class FireStoreAccountService{
     // Create
     Future<void> addAccount(WidgetRef ref) async {
       final form = ref.read(registerProvider);
-
       try {
         final auth = await _auth.createUserWithEmailAndPassword(
           email: form.email,
@@ -27,12 +26,12 @@ class FireStoreAccountService{
         );
         final uid = auth.user!.uid;
 
-        if(form.imageType == "upload"){
+        if(form.imageUrl != ""){
           final String downloadUrl = await uploadProfileImageToStorage(form.imageUrl);
           ref.read(registerProvider.notifier).setImageUrl(downloadUrl);
         }
         final updateForm = ref.read(registerProvider); 
-        
+  
 
         await _db.collection("account").doc(uid).set({
           'uid': uid,
@@ -97,26 +96,43 @@ class FireStoreAccountService{
 
 
     // Update
+    Map<String, dynamic> _sanitizeUpdateFields(Map<String, dynamic> data) {
+      const allowedFields = <String>{
+        'username',
+        'firstname',
+        'lastname',
+        'email',
+        'phone',
+        'gender',
+        'imageType',
+        'imageAvatar',
+        'imageUrl',
+        'status',
+      };
+
+      final cleaned = <String, dynamic>{};
+      data.forEach((key, value) {
+        if (!allowedFields.contains(key) || value == null) return;
+        cleaned[key] = value is String ? value.trim() : value;
+      });
+      return cleaned;
+    }
+
+    Future<void> updateAccountFields({
+      required String uid,
+      required Map<String, dynamic> data,
+    }) {
+      final cleaned = _sanitizeUpdateFields(data);
+      if (cleaned.isEmpty) return Future.value();
+      return _db.collection("account").doc(uid).update(cleaned);
+    }
+
     Future<void> updateAccount({
       required String uid,
       required Map<String, dynamic> userData,
       // required String img
     }){
-
-
-      return _db.collection("account").doc(uid).update({ 
-        'username': userData["username"].trim(),
-        'firstname': userData["firstname"].trim(),
-        'lastname': userData["lastname"].trim(),
-        'email': userData["email"].trim(),
-        'phone': userData["phone"].trim(),
-        'gender': userData["gender"],
-        'imageType': userData["imageType"].trim(),
-        'imageAvatar': userData["imageAvatar"].trim(),
-        'imageUrl': userData["imageUrl"].trim(),
-        
-      });
-
+      return updateAccountFields(uid: uid, data: userData);
     }
 
 
