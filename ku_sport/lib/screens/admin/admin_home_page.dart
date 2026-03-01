@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ku_sport/models/sport_category.dart';
 import 'package:ku_sport/screens/admin/admin_info_sport_page.dart';
 import 'package:ku_sport/screens/admin/qr_code_scanner.dart';
+import 'package:ku_sport/screens/welcome_page.dart';
 import '../../data/sport_category_data.dart';
 
 class AdminHomePageNavBar extends StatefulWidget {
@@ -23,7 +25,7 @@ class _AdminHomePageNavBarState extends State<AdminHomePageNavBar> {
       bottomNavigationBar: NavigationBar(
         // height: 60,
         selectedIndex: indexBottomNav,
-        onDestinationSelected: (int index) {
+        onDestinationSelected: (int index) async {
           if (index == 1) {
             Navigator.push(
               context,
@@ -32,6 +34,13 @@ class _AdminHomePageNavBarState extends State<AdminHomePageNavBar> {
                   return QrCodeScanner();
                 },
               ),
+            );
+          } else if (index == 2) {
+            await FirebaseAuth.instance.signOut();
+            if (!context.mounted) return;
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const WelcomePage()),
+              (route) => false,
             );
           } else {
             setState(() {
@@ -49,12 +58,12 @@ class _AdminHomePageNavBarState extends State<AdminHomePageNavBar> {
           NavigationDestination(
             icon: Icon(Icons.photo_camera_outlined, size: 32),
             selectedIcon: Icon(Icons.photo_camera, size: 32),
-            label: 'History',
+            label: 'Camera',
           ),
           NavigationDestination(
             icon: Icon(Icons.exit_to_app_outlined, size: 32),
             selectedIcon: Icon(Icons.exit_to_app, size: 32),
-            label: 'Profile',
+            label: 'Logout',
           ),
         ],
       ),

@@ -151,6 +151,16 @@ class _HomePageState extends State<HomePage> {
           height: 32,
           fit: BoxFit.contain,
         ),
+        actions: [
+          // profile picture part
+          ClipOval(
+            child: Image.asset(
+              'assets/images/profilePlaceholder.png',
+              height: 42,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ],
         actionsPadding: EdgeInsets.only(right: 12),
       ),
       body: Padding(
