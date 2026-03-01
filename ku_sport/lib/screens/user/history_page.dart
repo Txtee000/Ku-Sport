@@ -15,9 +15,6 @@ class HistoryPage extends StatelessWidget {
         child: Column(
           children: [
             Text('History Page'),
-            IconButton(onPressed: (){print(FirebaseAuth.instance.currentUser);}, icon: Icon(Icons.settings)),
-            IconButton(onPressed: (){FirebaseAuth.instance.signOut();}, icon: Icon(Icons.exit_to_app))
-
           ],
         )
       ),
