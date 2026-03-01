@@ -186,26 +186,6 @@ class RegisterPage2 extends ConsumerWidget {
                     ],
                     
                   ),
-                  GestureDetector(
-                        onTap: () { printValue(ref);},
-                        child: Container(
-                          height: 60,
-                          width: 160,
-                          decoration: BoxDecoration(
-                            color: Colors.green,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Center(
-                            child: Text(
-                              "Debug button",
-                              style: TextStyle(
-                                fontSize: 20,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                 ],
               ),
             ),
