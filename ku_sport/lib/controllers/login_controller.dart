@@ -1,14 +1,27 @@
 import 'package:flutter/material.dart';
 import '../screens/user/home_page.dart';
-import 'dart:async';
 import 'package:ku_sport/service/account_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../screens/admin/admin_home_page.dart';
 
 
 
 void onBackPressed(BuildContext context){
   Navigator.pop(context);
+}
+
+void _showLoadingDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  );
+}
+
+void _hideLoadingDialog(BuildContext context) {
+  if (Navigator.of(context, rootNavigator: true).canPop()) {
+    Navigator.of(context, rootNavigator: true).pop();
+  }
 }
 
 bool isFormValid(TextEditingController nameController, TextEditingController passwordController){
@@ -28,43 +41,69 @@ bool isFormValid(TextEditingController nameController, TextEditingController pas
 }
 
 
-void fetchData(BuildContext context, TextEditingController emailController, TextEditingController passwordController) async{
+Future<void> fetchData(BuildContext context, TextEditingController emailController, TextEditingController passwordController) async{
   final FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+  _showLoadingDialog(context);
 
-  String uid = await fireStoreAccountService.getuid(emailController.text, passwordController.text);
-  DocumentSnapshot userSnapshot = await fireStoreAccountService.getAccount(uid);
+  try {
+    String uid = await fireStoreAccountService.getuid(emailController.text, passwordController.text);
+    DocumentSnapshot userSnapshot = await fireStoreAccountService.getAccount(uid);
 
-  if (userSnapshot.exists) {
-    // ข้อมูลผู้ใช้สำเร็จ
-    print("Successful}");
+    if (!context.mounted) return;
 
-    // นำทางไปหน้า HomePage
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const HomePageNavBar()),
-      (route) => false, // ลบทุกรูทก่อนหน้า
-    );
-  } else {
-    // ถ้าข้อมูลผู้ใช้ไม่พบใน Firestore
+    if (userSnapshot.exists) {
+      // ข้อมูลผู้ใช้สำเร็จ
+      
+      final accountData = userSnapshot.data() as Map<String, dynamic>;
+      print("Successful ${accountData["admin"]}");
+      
+      // นำทางไปหน้า HomePage
+      if(accountData["admin"] == 1){
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const AdminHomePageNavBar()),
+          (route) => false, // ลบทุกรูทก่อนหน้า
+        );
+      }
+      else{
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const HomePageNavBar()),
+          (route) => false, // ลบทุกรูทก่อนหน้า
+        );
+      }
+    } else {
+      // ถ้าข้อมูลผู้ใช้ไม่พบใน Firestore
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account not found'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  } catch(e) {
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Account not found'),
+      const SnackBar(
+        content: Text('Login failed'),
         backgroundColor: Colors.red,
       ),
     );
+  } finally {
+    if (context.mounted) {
+      _hideLoadingDialog(context);
+    }
   }
-
 }
 
 
-void onLoginPressed(BuildContext context, TextEditingController nameController, TextEditingController passwordController){
+Future<void> onLoginPressed(BuildContext context, TextEditingController nameController, TextEditingController passwordController) async{
   if(!isFormValid(nameController, passwordController)){ 
     ScaffoldMessenger.of(context).showSnackBar( 
-      SnackBar( 
+      const SnackBar(
         content: Text('Please fill in the form completely'), 
         backgroundColor: Colors.red, ), 
       ); 
     } 
     else{ 
-      fetchData(context, nameController, passwordController);
+      await fetchData(context, nameController, passwordController);
     }
 }

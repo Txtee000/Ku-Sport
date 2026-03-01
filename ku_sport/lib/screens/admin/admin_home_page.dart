@@ -166,7 +166,7 @@ class _AdminHomePageState extends State<AdminHomePage> {
           // profile picture part
           ClipOval(
             child: Image.asset(
-              'assets/images/profile/profilePlaceholder.png',
+              'assets/images/profilePlaceholder.png',
               height: 42,
               fit: BoxFit.contain,
             ),
