@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ku_sport/models/sport_category.dart';
 import 'history_page.dart';
 import 'setting_page.dart';
@@ -61,6 +63,54 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   List<SportCategory> filteredCategory = [];
+
+  Widget _buildProfileAvatar() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return ClipOval(
+        child: Image.asset(
+          'assets/images/profilePlaceholder.png',
+          height: 42,
+          width: 42,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('account')
+          .doc(user.uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        final data = snapshot.data?.data();
+        final imageUrl = (data?['imageUrl'] ?? '').toString().trim();
+        final hasImage = imageUrl.isNotEmpty;
+
+        return ClipOval(
+          child: hasImage
+              ? Image.network(
+                  imageUrl,
+                  height: 42,
+                  width: 42,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Image.asset(
+                    'assets/images/profilePlaceholder.png',
+                    height: 42,
+                    width: 42,
+                    fit: BoxFit.cover,
+                  ),
+                )
+              : Image.asset(
+                  'assets/images/profilePlaceholder.png',
+                  height: 42,
+                  width: 42,
+                  fit: BoxFit.cover,
+                ),
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -153,13 +203,7 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           // profile picture part
-          ClipOval(
-            child: Image.asset(
-              'assets/images/profilePlaceholder.png',
-              height: 42,
-              fit: BoxFit.contain,
-            ),
-          ),
+          _buildProfileAvatar(),
         ],
         actionsPadding: EdgeInsets.only(right: 12),
       ),
