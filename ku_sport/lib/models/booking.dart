@@ -1,20 +1,18 @@
-
-class Booking implements Comparable<Booking>{
+class Booking implements Comparable<Booking> {
   final String type;
   final String? itemId;
-  final DateTime? date;
-  final int? startTime;
-  final int? endTime;
+  final DateTime? date; // booking date
+  final int? startTime; // เวลาที่เริ่ม เช่น 13 (คือ 13.00)
+  final int? endTime; // เวลาที่สิ้นสุดการจอง เหมือนเวลาเริ่ม
   final int quantity; // ใช้กับ equipment, place อาจเป็น 1 ตลอด
 
   Booking({
-    this.type = "", 
+    this.type = "",
     this.itemId = "",
     this.date = null,
     this.startTime = null,
     this.endTime = null,
     this.quantity = 1,
-
   });
   Booking copyWith({
     String? type,
@@ -23,7 +21,7 @@ class Booking implements Comparable<Booking>{
     int? startTime,
     int? endTime,
     int? quantity,
-  }){
+  }) {
     return Booking(
       type: type ?? this.type,
       itemId: itemId ?? this.itemId,
@@ -33,7 +31,6 @@ class Booking implements Comparable<Booking>{
       quantity: quantity ?? this.quantity,
     );
   }
-
 
   @override
   int compareTo(Booking other) {

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/sport_category.dart';
+import '../../providers/sport_category_provider.dart';
 import 'history_page.dart';
 import 'setting_page.dart';
 import '../../data/sport_category_data.dart';
 import 'info_sport_page.dart';
-
 
 class HomePageNavBar extends StatefulWidget {
   const HomePageNavBar({super.key});
@@ -18,7 +19,7 @@ class HomePageNavBar extends StatefulWidget {
 class _HomePageNavBarState extends State<HomePageNavBar> {
   int indexBottomNav = 0;
 
-  List pages =  [HomePage(), HistoryPage(), SettingPage()];
+  List pages = [HomePage(), HistoryPage(), SettingPage()];
 
   @override
   Widget build(BuildContext context) {
@@ -54,15 +55,15 @@ class _HomePageNavBarState extends State<HomePageNavBar> {
   }
 }
 
-class HomePage extends StatefulWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
-  List<SportCategory> filteredCategory = [];
+class _HomePageState extends ConsumerState<HomePage> {
+  String _search = '';
 
   Widget _buildProfileAvatar() {
     final user = FirebaseAuth.instance.currentUser;
@@ -112,53 +113,31 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    filteredCategory = sportCategoryData;
-  }
-
-  void filteredList(String search) {
-    setState(() {
-      if (search.isEmpty) {
-        filteredCategory = sportCategoryData;
-      } else {
-        filteredCategory = sportCategoryData
-            .where(
-              (item) => item.categoryName.toLowerCase().contains(
-                search.toLowerCase(),
-              ),
-            )
-            .toList();
-      }
-    });
-  }
-
-  Widget _categoryCard(int index) {
+  Widget _categoryCard(SportCategory category) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) {
-              return InfoSportPage(sportCategory: filteredCategory[index]);
+              return InfoSportPage(sportCategory: category);
             },
           ),
         );
       },
       child: Card(
-        color: Color.fromRGBO(217, 217, 217, 1),
+        color: const Color.fromRGBO(217, 217, 217, 1),
         elevation: 0,
         child: Container(
-          padding: EdgeInsets.all(6),
+          padding: const EdgeInsets.all(6),
           height: 100,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                filteredCategory[index].categoryName.toUpperCase(),
-                style: TextStyle(fontWeight: FontWeight.bold),
+                category.categoryName.toUpperCase(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               ShaderMask(
                 shaderCallback: (rect) {
@@ -175,10 +154,12 @@ class _HomePageState extends State<HomePage> {
                   child: SizedBox(
                     height: 60,
                     width: double.infinity,
-                    child: Image.asset(
-                      'assets/images/categorySports/${filteredCategory[index].image}',
-                      fit: BoxFit.cover,
-                    ),
+                    child: category.image.isEmpty
+                        ? Image.asset(
+                            'assets/images/categoryPlaceholder.png',
+                            fit: BoxFit.cover,
+                          )
+                        : Image.network(category.image, fit: BoxFit.cover),
                   ),
                 ),
               ),
@@ -191,46 +172,77 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final asyncCategories = ref.watch(sportCategoryNotifier);
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        backgroundColor: Color.fromRGBO(232, 232, 232, 1),
+        backgroundColor: const Color.fromRGBO(232, 232, 232, 1),
         toolbarHeight: 60,
         title: Image.asset(
           'assets/images/logoBar.png',
           height: 32,
           fit: BoxFit.contain,
         ),
+        actionsPadding: const EdgeInsets.only(right: 12),
         actions: [
           // profile picture part
           _buildProfileAvatar(),
         ],
-        actionsPadding: EdgeInsets.only(right: 12),
       ),
       body: Padding(
-        padding: EdgeInsetsGeometry.only(left: 20, right: 20, top: 20),
+        padding: const EdgeInsets.only(left: 20, right: 20, top: 20),
         child: Column(
           spacing: 15,
           children: [
             SearchBar(
-              elevation: WidgetStatePropertyAll(0),
-              constraints: BoxConstraints(minHeight: 48),
+              elevation: const WidgetStatePropertyAll(0),
+              constraints: const BoxConstraints(minHeight: 48),
               hintText: 'Search...',
               side: WidgetStateProperty.all(
-                BorderSide(color: Color.fromRGBO(0, 105, 102, 1), width: 2.0),
+                const BorderSide(
+                  color: Color.fromRGBO(0, 105, 102, 1),
+                  width: 2.0,
+                ),
               ),
-              onChanged: filteredList,
+              onChanged: (value) {
+                // 5. Use standard setState to update the local search variable
+                setState(() {
+                  _search = value;
+                });
+              },
             ),
             Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverList.builder(
-                    itemCount: filteredCategory.length,
-                    itemBuilder: (context, index) {
-                      return _categoryCard(index);
-                    },
-                  ),
-                ],
+              child: asyncCategories.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) =>
+                    Center(child: Text('An error occurred: $error')),
+                data: (categories) {
+                  final filteredCategory = _search.isEmpty
+                      ? categories
+                      : categories
+                            .where(
+                              (item) => item.categoryName
+                                  .toLowerCase()
+                                  .contains(_search.toLowerCase()),
+                            )
+                            .toList();
+
+                  if (filteredCategory.isEmpty) {
+                    return const Center(child: Text('No categories found.'));
+                  }
+
+                  return CustomScrollView(
+                    slivers: [
+                      SliverList.builder(
+                        itemCount: filteredCategory.length,
+                        itemBuilder: (context, index) {
+                          return _categoryCard(filteredCategory[index]);
+                        },
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
