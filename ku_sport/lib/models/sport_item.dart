@@ -1,6 +1,6 @@
 abstract class SportItem {
   String get itemId;
-  String get sportId;
+  String get category;
   String get name;
   String get image;
   String get location;

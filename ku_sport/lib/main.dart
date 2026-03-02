@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ku_sport/screens/admin/admin_home_page.dart';
 import 'package:ku_sport/screens/user/home_page.dart';
 import 'package:ku_sport/service/firebase_options.dart';
 import 'screens/welcome_page.dart';
@@ -25,7 +26,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.green)),
-      home: user == null ? WelcomePage() : HomePageNavBar(),
+      // home: user == null ? WelcomePage() : HomePageNavBar(),
+      home: WelcomePage(),
     );
   }
 }

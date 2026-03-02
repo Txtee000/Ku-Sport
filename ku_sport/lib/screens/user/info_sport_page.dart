@@ -6,6 +6,7 @@ import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/models/sport_category.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../providers/booking_provider.dart';
+import '../../providers/sport_item_provider.dart';
 import '../../service/sport_item_service.dart';
 import 'booking_page/booking_page.dart';
 
@@ -26,7 +27,9 @@ class InfoSportPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<SportItem> items = getSportItemsByCategory(sportCategory);
+    final asyncFilteredItems = ref.watch(
+      sportItemFilterProvider(sportCategory.categoryName),
+    );
 
     return Scaffold(
       body: Column(
@@ -36,12 +39,19 @@ class InfoSportPage extends ConsumerWidget {
             width: double.infinity,
             child: Stack(
               children: [
-                Image.asset(
-                  "assets/images/categorySports/${sportCategory.image}",
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+                sportCategory.image.isEmpty
+                    ? Image.asset(
+                        'assets/images/categoryPlaceholder.png',
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                      )
+                    : Image.network(
+                        sportCategory.image,
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
                 Container(
                   // ทำให้ภาพมืิดลง
                   color: const Color.fromARGB(160, 0, 0, 0),
@@ -73,11 +83,25 @@ class InfoSportPage extends ConsumerWidget {
           ),
 
           Expanded(
-            child: ListView.builder(
-              padding: EdgeInsets.all(16),
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                return _itemCard(context, items[index], ref);
+            child: asyncFilteredItems.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) =>
+                  Center(child: Text('An error occurred: $error')),
+              data: (items) {
+                if (items.isEmpty) {
+                  return const Center(
+                    child: Text("No items available in this category."),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.only(top: 16, bottom: 30),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    // Pass the context alongside the item
+                    return _itemCard(context, items[index], ref);
+                  },
+                );
               },
             ),
           ),
