@@ -6,7 +6,7 @@ import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/sport_category.dart';
 import 'package:ku_sport/models/sport_item.dart';
-import 'package:ku_sport/screens/admin/edit_sport_item_info.dart';
+import 'package:ku_sport/screens/admin/edit_sport_item_info/edit_sport_item_info.dart';
 import 'package:ku_sport/screens/admin/sport_item_usage_history.dart';
 import 'package:ku_sport/service/sport_item_service.dart';
 
@@ -60,7 +60,7 @@ class AdminInfoSportPage extends ConsumerWidget {
                       context,
                       MaterialPageRoute(
                         builder: (context) {
-                          return EditSportItemInfo(sportItem: item);
+                          return EditSportItemInfo(docId: item.docId);
                         },
                       ),
                     ),
