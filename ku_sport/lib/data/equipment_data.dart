@@ -1,41 +1,229 @@
-// import '../models/equipment.dart';
-//
-// List<Equipment> equipmentData = [
-//   // id SportId name image stock noun location
-//   // ### Football Equipment ### //
-//   Equipment("fb_ball01", "football", "ลูกฟุตบอล", '', 10 , "ลูก"),
-//   Equipment("fb_cone01", "football", "กรวยซ้อม", '', 20 , "อัน"),
-//   Equipment("fb_bib01", "football", "เสื้อกั๊กซ้อม (ไซส์ S)", '', 10 , "ตัว"),
-//   Equipment("fb_bib02", "football", "เสื้อกั๊กซ้อม (ไซส์ M)", '', 10 , "ตัว"),
-//   Equipment("fb_bib03", "football", "เสื้อกั๊กซ้อม (ไซส์ L)", '', 15 , "ตัว"),
-//   Equipment("fb_bib04", "football", "เสื้อกั๊กซ้อม (ไซส์ XL)", '', 20 , "ตัว"),
-//   Equipment("fb_glove01", "football", "ถุงมือผู้รักษาประตู", '', 6 , "คู่"),
-//   Equipment("fb_shinguard01", "football", "สนับแข้ง", 'assets/images/football.png', 10 , "คู่"),
-//
-//
-//   // ### Basketball Equipment ### //
-//   Equipment("bb_ball01", "basketball", "ลูกบาสเกตบอล (ไซส์ 5)", '', 6 , "ลูก"),
-//   Equipment("bb_ball02", "basketball", "ลูกบาสเกตบอล (ไซส์ 6)", '', 6 , "ลูก"),
-//   Equipment("bb_ball03", "basketball", "ลูกบาสเกตบอล (ไซส์ 7)", '', 8 , "ลูก"),
-//   Equipment("bb_cone01", "basketball", "กรวยซ้อม", '', 20, "อัน"),
-//   Equipment("bb_bib01", "basketball", "เสื้อกั๊กซ้อม (ไซส์ S)", '', 10 , "ตัว"),
-//   Equipment("bb_bib02", "basketball", "เสื้อกั๊กซ้อม (ไซส์ M)", '', 10 , "ตัว"),
-//   Equipment("bb_bib03", "basketball", "เสื้อกั๊กซ้อม (ไซส์ L)", '', 15 , "ตัว"),
-//   Equipment("bb_bib04", "basketball", "เสื้อกั๊กซ้อม (ไซส์ XL)", '', 20 , "ตัว"),
-//
-//   // ### Volleyball Equipment ### //
-//   Equipment("vb_ball01", "volleyball", "ลูกวอลเลย์บอล", '', 10, "ลูก"),
-//   Equipment("vb_kneepad01", "volleyball", "สนับเข่า", '', 16, "คู่"),
-//   Equipment("vb_cone01", "volleyball", "กรวยซ้อม", '', 20, "อัน"),
-//
-//   // ### Tennis Equipment ### //
-//   Equipment("tn_racket01", "tennis", "ไม้เทนนิส", '', 10, "อัน"),
-//   Equipment("tn_ball01", "tennis", "ลูกเทนนิส (กระป๋อง)", '', 20, "ลูก"),
-//   Equipment("tn_cone01", "tennis", "กรวยซ้อม", '', 20, "อัน"),
-//
-//   // ### Badminton Equipment ### //
-//   Equipment("bd_racket01", "badminton", "ไม้แบดมินตัน", '', 25, "อัน"),
-//   Equipment("bd_shuttle01", "badminton", "ลูกขนไก่ (พลาสติก)", '', 20, "ลูก"),
-//
-//
-// ];
+import '../models/equipment.dart';
+
+List<Equipment> equipmentData = [
+  // ### Football Equipment ### //
+  Equipment(
+    docId: 'xP9vL2kR5mN8qW4zY7bJ',
+    category: 'football',
+    name: 'ลูกฟุตบอล',
+    image: '',
+    description: '',
+    quantity: 10,
+    noun: 'ลูก',
+  ),
+  Equipment(
+    docId: 'aM3cT6hF1oD9jV8uE5gX',
+    category: 'football',
+    name: 'กรวยซ้อม',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'อัน',
+  ),
+  Equipment(
+    docId: 'rB7yI4sA2eK0lP6wN3fC',
+    category: 'football',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ S)',
+    image: '',
+    description: '',
+    quantity: 10,
+    noun: 'ตัว',
+  ),
+  Equipment(
+    docId: 'tH1qO8zX5vU9mG4dY2jL',
+    category: 'football',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ M)',
+    image: '',
+    description: '',
+    quantity: 10,
+    noun: 'ตัว',
+  ),
+  Equipment(
+    docId: 'wN5pF2kE7bJ0cV4mX8hR',
+    category: 'football',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ L)',
+    image: '',
+    description: '',
+    quantity: 15,
+    noun: 'ตัว',
+  ),
+  Equipment(
+    docId: 'gD9jV3uI6sA1eK8lP4wC',
+    category: 'football',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ XL)',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'ตัว',
+  ),
+  Equipment(
+    docId: 'zY2bL7qO0zX5vU3mG1dT',
+    category: 'football',
+    name: 'ถุงมือผู้รักษาประตู',
+    image: '',
+    description: '',
+    quantity: 6,
+    noun: 'คู่',
+  ),
+  Equipment(
+    docId: 'fC4rB9yI1sA6eK2lP8wN',
+    category: 'football',
+    name: 'สนับแข้ง',
+    image: 'assets/images/football.png',
+    description: '',
+    quantity: 10,
+    noun: 'คู่',
+  ),
+
+  // ### Basketball Equipment ### //
+  Equipment(
+    docId: 'mX5hR0wN8pF3kE7bJ1cV',
+    category: 'basketball',
+    name: 'ลูกบาสเกตบอล (ไซส์ 5)',
+    image: '',
+    description: '',
+    quantity: 6,
+    noun: 'ลูก',
+  ),
+  Equipment(
+    docId: 'lP2wC6gD4jV9uI1sA7eK',
+    category: 'basketball',
+    name: 'ลูกบาสเกตบอล (ไซส์ 6)',
+    image: '',
+    description: '',
+    quantity: 6,
+    noun: 'ลูก',
+  ),
+  Equipment(
+    docId: 'vU8mG5dT1zY9bL3qO0zX',
+    category: 'basketball',
+    name: 'ลูกบาสเกตบอล (ไซส์ 7)',
+    image: '',
+    description: '',
+    quantity: 8,
+    noun: 'ลูก',
+  ),
+  Equipment(
+    docId: 'eK1lP4wN7fC2rB8yI5sA',
+    category: 'basketball',
+    name: 'กรวยซ้อม',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'อัน',
+  ),
+  Equipment(
+    docId: 'bJ6cV2mX9hR4wN0pF5kE',
+    category: 'basketball',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ S)',
+    image: '',
+    description: '',
+    quantity: 10,
+    noun: 'ตัว',
+  ),
+  Equipment(
+    docId: 'uI1sA8eK3lP6wC9gD2jV',
+    category: 'basketball',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ M)',
+    image: '',
+    description: '',
+    quantity: 10,
+    noun: 'ตัว',
+  ),
+  Equipment(
+    docId: 'qO7zX2vU5mG0dT8zY4bL',
+    category: 'basketball',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ L)',
+    image: '',
+    description: '',
+    quantity: 15,
+    noun: 'ตัว',
+  ),
+  Equipment(
+    docId: 'yI5sA0eK4lP9wN2fC7rB',
+    category: 'basketball',
+    name: 'เสื้อกั๊กซ้อม (ไซส์ XL)',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'ตัว',
+  ),
+
+  // ### Volleyball Equipment ### //
+  Equipment(
+    docId: 'kE3bJ8cV1mX6hR9wN4pF',
+    category: 'volleyball',
+    name: 'ลูกวอลเลย์บอล',
+    image: '',
+    description: '',
+    quantity: 10,
+    noun: 'ลูก',
+  ),
+  Equipment(
+    docId: 'jV9uI4sA7eK2lP5wC0gD',
+    category: 'volleyball',
+    name: 'สนับเข่า',
+    image: '',
+    description: '',
+    quantity: 16,
+    noun: 'คู่',
+  ),
+  Equipment(
+    docId: 'dT5zY1bL6qO9zX2vU8mG',
+    category: 'volleyball',
+    name: 'กรวยซ้อม',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'อัน',
+  ),
+
+  // ### Tennis Equipment ### //
+  Equipment(
+    docId: 'rB2yI7sA0eK5lP8wN3fC',
+    category: 'tennis',
+    name: 'ไม้เทนนิส',
+    image: '',
+    description: '',
+    quantity: 10,
+    noun: 'อัน',
+  ),
+  Equipment(
+    docId: 'pF8kE1bJ4cV9mX2hR7wN',
+    category: 'tennis',
+    name: 'ลูกเทนนิส (กระป๋อง)',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'ลูก',
+  ),
+  Equipment(
+    docId: 'gD0jV5uI8sA3eK6lP1wC',
+    category: 'tennis',
+    name: 'กรวยซ้อม',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'อัน',
+  ),
+
+  // ### Badminton Equipment ### //
+  Equipment(
+    docId: 'mG8dT3zY6bL1qO4zX9vU',
+    category: 'badminton',
+    name: 'ไม้แบดมินตัน',
+    image: '',
+    description: '',
+    quantity: 25,
+    noun: 'อัน',
+  ),
+  Equipment(
+    docId: 'fC9rB4yI1sA6eK3lP0wN',
+    category: 'badminton',
+    name: 'ลูกขนไก่ (พลาสติก)',
+    image: '',
+    description: '',
+    quantity: 20,
+    noun: 'ลูก',
+  ),
+];
