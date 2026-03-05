@@ -4,7 +4,7 @@ List<Booking> bookingMockData = [
   // ===== Facility bookings =====
   Booking(
     type: "facility",
-    itemId: "fb_field2",
+    docId: "fb_field2",
     date: DateTime(2026, 3, 3),
     startTime: 14,
     endTime: 16,
@@ -12,7 +12,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "facility",
-    itemId: "fb_field2",
+    docId: "fb_field2",
     date: DateTime(2026, 2, 19),
     startTime: 13,
     endTime: 14,
@@ -20,7 +20,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "facility",
-    itemId: "fb_field2",
+    docId: "fb_field2",
     date: DateTime(2026, 2, 19),
     startTime: 9,
     endTime: 12,
@@ -28,7 +28,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "facility",
-    itemId: "fb_field2",
+    docId: "fb_field2",
     date: DateTime(2026, 2, 20),
     startTime: 14,
     endTime: 16,
@@ -36,7 +36,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "facility",
-    itemId: "bb_field1",
+    docId: "bb_field1",
     date: DateTime(2026, 2, 17),
     startTime: 18,
     endTime: 20,
@@ -44,7 +44,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "facility",
-    itemId: "vb_field1",
+    docId: "vb_field1",
     date: DateTime(2026, 2, 18),
     startTime: 9,
     endTime: 11,
@@ -52,7 +52,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "facility",
-    itemId: "tn_field1",
+    docId: "tn_field1",
     date: DateTime(2026, 2, 18),
     startTime: 15,
     endTime: 17,
@@ -60,7 +60,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "facility",
-    itemId: "bd_field3",
+    docId: "bd_field3",
     date: DateTime(2026, 2, 19),
     startTime: 11,
     endTime: 14,
@@ -70,7 +70,7 @@ List<Booking> bookingMockData = [
   // ===== Equipment bookings =====
   Booking(
     type: "equipment",
-    itemId: "fb_ball01",
+    docId: "fb_ball01",
     date: DateTime(2026, 3, 3),
     startTime: 9,
     endTime: 11,
@@ -78,7 +78,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "equipment",
-    itemId: "fb_bib04",
+    docId: "fb_bib04",
     date: DateTime(2026, 2, 16),
     startTime: 9,
     endTime: 12,
@@ -86,7 +86,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "equipment",
-    itemId: "bb_ball03",
+    docId: "bb_ball03",
     date: DateTime(2026, 2, 17),
     startTime: 17,
     endTime: 19,
@@ -94,7 +94,7 @@ List<Booking> bookingMockData = [
   ),
   Booking(
     type: "equipment",
-    itemId: "bd_racket01",
+    docId: "bd_racket01",
     date: DateTime(2026, 2, 19),
     startTime: 11,
     endTime: 13,

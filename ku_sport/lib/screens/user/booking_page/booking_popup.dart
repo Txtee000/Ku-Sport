@@ -32,7 +32,7 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
     List<int> timeSlot = getAvailableTimeSlots(
       start,
       end,
-      form.itemId!,
+      form.docId!,
       form.date!,
       onPressedSectionTime,
       firstTimeSelected,
@@ -187,7 +187,7 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
   @override
   Widget build(BuildContext context) {
     final form = ref.watch(bookingProvider);
-    final item = ref.watch(sportItemSingleProvider(form.itemId!));
+    final item = ref.watch(sportItemSingleProvider(form.docId!));
     // SportItem? item = getItemByItemId(itemId: form.itemId!);
     final closeTime = item!.closeTime; //เวลาปิด
     final openTime = item.openTime; //เวลาเปิด

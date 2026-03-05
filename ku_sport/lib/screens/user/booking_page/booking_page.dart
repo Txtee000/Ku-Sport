@@ -114,12 +114,12 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
     final form = ref.watch(bookingProvider);
     // final bookingList = getBookingList(form.itemId!, form.date!);
 
-    if (form.itemId == null || form.date == null) {
+    if (form.docId == null || form.date == null) {
       return const Center(child: CircularProgressIndicator());
       // Or return const SizedBox.shrink(); if you prefer no loading spinner
     }
 
-    final bookingList = getBookingList(form.itemId!, form.date!);
+    final bookingList = getBookingList(form.docId!, form.date!);
 
     return Container(
       margin: EdgeInsets.only(top: 16),
@@ -191,10 +191,10 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
 
   Widget _equipmentSection(WidgetRef ref) {
     final form = ref.watch(bookingProvider);
-    final item = ref.watch(sportItemSingleProvider(form.itemId!)) as Equipment;
+    final item = ref.watch(sportItemSingleProvider(form.docId!)) as Equipment;
     int count = form.quantity;
     // Equipment item = getItemByItemId(itemId: form.itemId!) as Equipment;
-    if (form.itemId == null || form.date == null) {
+    if (form.docId == null || form.date == null) {
       return const Center(child: CircularProgressIndicator());
       // Or return const SizedBox.shrink(); if you prefer no loading spinner
     }
@@ -275,7 +275,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
   @override
   Widget build(BuildContext context) {
     final form = ref.watch(bookingProvider);
-    final item = ref.watch(sportItemSingleProvider(form.itemId!));
+    final item = ref.watch(sportItemSingleProvider(form.docId!));
     // SportItem? item = getItemByItemId(itemId: form.itemId!);
 
     if (form.date == null) {

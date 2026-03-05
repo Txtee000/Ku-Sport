@@ -14,7 +14,7 @@ bool isMatchDay(DateTime a, DateTime b) {
 // -------------- booking -------------- //
 void increaseCount(WidgetRef ref, int count) {
   final form = ref.read(bookingProvider);
-  Equipment item = ref.read(sportItemSingleProvider(form.itemId!)) as Equipment;
+  Equipment item = ref.read(sportItemSingleProvider(form.docId!)) as Equipment;
   // Equipment item = getItemByItemId(itemId: form.itemId!) as Equipment;
 
   // ตรวจสอบจำนวนอุปกรณ์ที่เหลือ
@@ -46,7 +46,7 @@ void printValue(WidgetRef ref, int firstTimeSelected, int lastTimeSelected) {
   ref.read(bookingProvider.notifier).setEndTime(lastTimeSelected);
   final form = ref.watch(bookingProvider);
 
-  print("Item: ${form.itemId}");
+  print("Item: ${form.docId}");
   print("Date: ${form.date}");
   print("Start time: ${form.startTime}");
   print("End time: ${form.endTime}");

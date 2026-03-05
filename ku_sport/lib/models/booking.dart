@@ -1,6 +1,6 @@
 class Booking implements Comparable<Booking> {
   final String type;
-  final String? itemId;
+  final String? docId;
   final DateTime? date; // booking date
   final int? startTime; // เวลาที่เริ่ม เช่น 13 (คือ 13.00)
   final int? endTime; // เวลาที่สิ้นสุดการจอง เหมือนเวลาเริ่ม
@@ -8,7 +8,7 @@ class Booking implements Comparable<Booking> {
 
   Booking({
     this.type = "",
-    this.itemId = "",
+    this.docId = "",
     this.date = null,
     this.startTime = null,
     this.endTime = null,
@@ -24,7 +24,7 @@ class Booking implements Comparable<Booking> {
   }) {
     return Booking(
       type: type ?? this.type,
-      itemId: itemId ?? this.itemId,
+      docId: itemId ?? this.docId,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       date: date ?? this.date,

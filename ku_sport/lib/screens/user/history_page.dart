@@ -4,14 +4,11 @@ import 'package:ku_sport/data/facility_data.dart';
 import 'package:ku_sport/data/mock_booking.dart';
 import 'package:ku_sport/models/booking.dart';
 
-
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
 
   State<HistoryPage> createState() => _HistoryPageState();
 }
-
-
 
 class _HistoryPageState extends State<HistoryPage> {
   int sectionStatus = 0;
@@ -43,8 +40,7 @@ class _HistoryPageState extends State<HistoryPage> {
     return _historyList('equipment');
   }
 
-
-  // เรียงข้อมูล  
+  // เรียงข้อมูล
   List<Booking> _bookingsByType(String type) {
     final list = bookingMockData.where((item) => item.type == type).toList();
     list.sort((a, b) {
@@ -58,15 +54,15 @@ class _HistoryPageState extends State<HistoryPage> {
   String _resolveItemName(Booking booking) {
     if (booking.type == 'facility') {
       for (final item in facilityData) {
-        if (item.itemId == booking.itemId) return item.name;
+        if (item.docId == booking.docId) return item.name;
       }
-      return booking.itemId ?? '-';
+      return booking.docId ?? '-';
     }
 
     for (final item in equipmentData) {
-      if (item.itemId == booking.itemId) return item.name;
+      if (item.docId == booking.docId) return item.name;
     }
-    return booking.itemId ?? '-';
+    return booking.docId ?? '-';
   }
 
   String _resolveQuantityText(Booking booking) {
@@ -75,7 +71,7 @@ class _HistoryPageState extends State<HistoryPage> {
     }
 
     for (final item in equipmentData) {
-      if (item.itemId == booking.itemId) {
+      if (item.docId == booking.docId) {
         return '${booking.quantity} ${item.noun}';
       }
     }
@@ -85,13 +81,13 @@ class _HistoryPageState extends State<HistoryPage> {
   // เเสดงหน่วย อุปกรณ์
   String _resolveEquipmentNoun(Booking booking) {
     for (final item in equipmentData) {
-      if (item.itemId == booking.itemId) {
+      if (item.docId == booking.docId) {
         return item.noun;
       }
     }
     return 'ชิ้น';
   }
-  
+
   // show status อุปกรณ์
   ({String text, Color textColor, Color bgColor}) _equipmentStatusView(
     Booking booking,
@@ -121,7 +117,6 @@ class _HistoryPageState extends State<HistoryPage> {
       bgColor: const Color.fromRGBO(209, 209, 209, 1),
     );
   }
-
 
   // pop up
   void _showQrPlaceholderPopup(Booking booking) {
@@ -170,8 +165,6 @@ class _HistoryPageState extends State<HistoryPage> {
       },
     );
   }
-
-
 
   Widget _itemCard(Booking booking) {
     final status = _equipmentStatusView(booking);
@@ -342,7 +335,10 @@ class _HistoryPageState extends State<HistoryPage> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset("assets/images/background-small.png", fit: BoxFit.cover),
+                Image.asset(
+                  "assets/images/background-small.png",
+                  fit: BoxFit.cover,
+                ),
                 Container(color: const Color.fromARGB(88, 0, 0, 0)),
                 Container(
                   margin: const EdgeInsets.only(top: 24),
