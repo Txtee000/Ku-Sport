@@ -199,7 +199,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
       // Or return const SizedBox.shrink(); if you prefer no loading spinner
     }
 
-    int borrowed = getAvailableStock(item.itemId, form.date!);
+    int borrowed = getAvailableStock(item.docId, form.date!);
     return Container(
       child: Column(
         children: [

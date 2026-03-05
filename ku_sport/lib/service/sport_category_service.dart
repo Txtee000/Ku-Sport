@@ -5,13 +5,10 @@ class SportCategoryService {
   final database = FirebaseFirestore.instance;
 
   Stream<List<SportCategory>> fetchStreamSportCategory() {
-    return database
-        .collection('category')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => SportCategory.fromMap(doc.data(), doc.id))
-              .toList(),
-        );
+    return database.collection('category').snapshots().map((snapshot) {
+      return snapshot.docs
+          .map((doc) => SportCategory.fromMap(doc.data(), doc.id))
+          .toList();
+    });
   }
 }

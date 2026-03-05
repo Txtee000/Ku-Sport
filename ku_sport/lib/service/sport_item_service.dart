@@ -1,26 +1,47 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/sport_item.dart';
-import 'package:ku_sport/models/sport_category.dart';
-import '../data/facility_data.dart';
-import '../data/equipment_data.dart';
-import 'package:async/async.dart';
 
 class SportItemService {
   final database = FirebaseFirestore.instance;
+  final storage = FirebaseStorage.instance;
 
   Stream<List<SportItem>> fetchAllSportItems() {
-    final facilities = database.collection('facilities').snapshots();
-
-    final equipment = database.collection('equipment').snapshots();
-
-    return StreamZip([facilities, equipment]).map((snapshotList) {
-      return [
-        ...snapshotList[0].docs.map((doc) => Facility.fromMap(doc.data())),
-        ...snapshotList[1].docs.map((doc) => Equipment.fromMap(doc.data())),
-      ];
+    return database.collection('sport_item').snapshots().map((snapshot) {
+      return snapshot.docs
+          .map((doc) => SportItem.fromMap(doc.data(), doc.id))
+          .toList();
     });
+  }
+
+  Future<void> updateSportItemFields(
+    String docId,
+    Map<String, dynamic> updates,
+  ) async {
+    try {
+      final documentReference = database.collection('sport_item').doc(docId);
+      await documentReference.update(updates);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> updateSportItemImage(File file, String docId) async {
+    try {
+      final fileName = 'sportItem_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final ref = storage.ref().child('sportItem/$fileName');
+      final task = await ref.putFile(
+        file,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      await updateSportItemFields(docId, {'image': task.ref.getDownloadURL()});
+    } catch (e) {
+      rethrow;
+    }
   }
 }
 

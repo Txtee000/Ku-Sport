@@ -1,53 +1,44 @@
 import 'package:ku_sport/models/sport_item.dart';
 
 class Equipment extends SportItem {
-  final String _itemId;
-  final String _category;
-  final String _name;
-  final String _image;
-  final int _quantity;
-  final String _noun;
+  final String noun;
 
-  final String _location = "กองกีฬาศิลปะและวัฒนธรรม KU";
-  final int _openTime = 9;
-  final int _closeTime = 20;
+  Equipment({
+    required super.docId,
+    required super.category,
+    required super.name,
+    required super.image,
+    required super.description,
+    required super.quantity,
+    required this.noun,
+  }) : super(
+         location: "กองกีฬาศิลปะและวัฒนธรรม KU",
+         openTime: 9,
+         closeTime: 20,
+       );
 
-  Equipment(
-    this._itemId,
-    this._category,
-    this._name,
-    this._image,
-    this._quantity,
-    this._noun,
-  );
-
-  @override
-  String get itemId => _itemId;
-  @override
-  String get category => _category;
-  @override
-  String get name => _name;
-  @override
-  String get image => _image;
-  @override
-  String get location => _location;
-  @override
-  int get openTime => _openTime;
-  @override
-  int get closeTime => _closeTime;
-  @override
-  int get quantity => _quantity;
-
-  String get noun => _noun;
-
-  factory Equipment.fromMap(Map<String, dynamic> data) {
+  factory Equipment.fromMap(Map<String, dynamic> data, String documentId) {
     return Equipment(
-      data['item_id'] ?? '',
-      data['category'] ?? '',
-      data['name'] ?? '',
-      data['image'] ?? '',
-      data['quantity']?.toInt() ?? 0,
-      data['noun'] ?? '',
+      docId: documentId,
+      category: data['category'] ?? '',
+      name: data['name'] ?? '',
+      image: data['image'] ?? '',
+      quantity: data['quantity']?.toInt() ?? 0,
+      noun: data['noun'] ?? '',
+      description: data['description'] ?? '',
     );
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      'type': 'equipment',
+      'category': category,
+      'name': name,
+      'image': image,
+      'quantity': quantity,
+      'noun': noun,
+      'description': description,
+    };
   }
 }

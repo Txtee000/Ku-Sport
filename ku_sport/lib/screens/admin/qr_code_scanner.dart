@@ -76,7 +76,7 @@ class _QrCodeScannerState extends State<QrCodeScanner> {
                         children: [
                           Expanded(
                             child: ElevatedButton(
-                              onPressed: () async {
+                              onPressed: () {
                                 // await Future.delayed(const Duration(milliseconds: 200));
                                 // await cameraController.start();
                                 Navigator.pop(context);

@@ -162,7 +162,7 @@ class InfoSportPage extends ConsumerWidget {
                         ),
                       );
                       ref.read(bookingProvider.notifier).reset();
-                      ref.read(bookingProvider.notifier).setItemId(item.itemId);
+                      ref.read(bookingProvider.notifier).setItemId(item.docId);
                       ref.read(bookingProvider.notifier).setType(type);
                     },
                     child: Container(

@@ -1,10 +1,42 @@
+import 'equipment.dart';
+import 'facility.dart';
+
 abstract class SportItem {
-  String get itemId;
-  String get category;
-  String get name;
-  String get image;
-  String get location;
-  int get openTime;
-  int get closeTime;
-  int get quantity;
+  final String docId;
+  final String category;
+  final String name;
+  final String image;
+  final String location;
+  final String description;
+  final int openTime;
+  final int closeTime;
+  final int quantity;
+
+  SportItem({
+    required this.docId,
+    required this.category,
+    required this.name,
+    required this.image,
+    required this.location,
+    required this.description,
+    required this.openTime,
+    required this.closeTime,
+    required this.quantity,
+  });
+
+  // THE ROUTER: Looks at the database document and builds the correct subclass!
+  factory SportItem.fromMap(Map<String, dynamic> data, String documentId) {
+    final type = data['type'] as String?;
+
+    if (type == 'facility') {
+      return Facility.fromMap(data, documentId);
+    } else if (type == 'equipment') {
+      return Equipment.fromMap(data, documentId);
+    } else {
+      throw Exception('Unknown or missing SportItem type: $type');
+    }
+  }
+
+  // Force subclasses to implement how they save themselves to the database
+  Map<String, dynamic> toMap();
 }
