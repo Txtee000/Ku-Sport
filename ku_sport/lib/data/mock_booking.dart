@@ -5,7 +5,7 @@ List<Booking> bookingMockData = [
   Booking(
     type: "facility",
     itemId: "fb_field2",
-    date: DateTime(2026, 2, 19),
+    date: DateTime(2026, 3, 3),
     startTime: 14,
     endTime: 16,
     quantity: 1,
@@ -71,7 +71,7 @@ List<Booking> bookingMockData = [
   Booking(
     type: "equipment",
     itemId: "fb_ball01",
-    date: DateTime(2026, 2, 19),
+    date: DateTime(2026, 3, 3),
     startTime: 9,
     endTime: 11,
     quantity: 2,
