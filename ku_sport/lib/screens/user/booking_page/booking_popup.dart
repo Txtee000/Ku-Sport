@@ -268,7 +268,7 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
               SizedBox(width: 20),
               GestureDetector(
                 onTap: () => {
-                  printValue(ref, firstTimeSelected!, lastTimeSelected!),
+                  onBookingPressed(context,ref),
                 },
                 child: Container(
                   width: 160,
@@ -279,12 +279,7 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color.fromARGB(
-                          255,
-                          255,
-                          255,
-                          255,
-                        ).withOpacity(0.35), // สีเงา
+                        color: const Color.fromARGB(255,255,255,255,).withOpacity(0.35), // สีเงา
                         offset: const Offset(0, 4), // เงาลงด้านล่าง
                         blurRadius: 4, // ความฟุ้ง
                         spreadRadius: 1, // การกระจายเงา
