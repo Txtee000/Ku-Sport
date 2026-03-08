@@ -50,13 +50,18 @@ final sportItemFilterProvider =
     });
 
 // get single sport item
-final sportItemSingleProvider = Provider.family<SportItem, String>((
+final sportItemSingleProvider = Provider.family<SportItem?, String>((
   ref,
   docId,
 ) {
   final asyncItems = ref.watch(sportItemNotifierProvider);
   final realList = asyncItems.value ?? [];
-  return realList.where((item) => item.docId == docId).first;
+  for (final item in realList) {
+    if (item.docId == docId) {
+      return item;
+    }
+  }
+  return null;
 });
 
 final sportItemSingleProvider2 = Provider.family<AsyncValue<SportItem>, String>(

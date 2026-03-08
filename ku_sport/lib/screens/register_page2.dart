@@ -8,18 +8,6 @@ import 'dart:io';
 class RegisterPage2 extends ConsumerWidget {
   RegisterPage2({super.key});
 
-  void printValue(WidgetRef ref){
-    final form = ref.read(registerProvider);
-    print(form.username);
-    print(form.firstname);
-    print(form.lastname);
-    print(form.password);
-    print(form.email);
-    print(form.phone);
-    print(form.gender);
-    print(form.imageUrl);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final form = ref.watch(registerProvider);

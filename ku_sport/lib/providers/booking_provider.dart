@@ -18,3 +18,5 @@ class BookingNotifier extends Notifier<Booking> {
 }
 
 final bookingProvider = NotifierProvider<BookingNotifier, Booking>(BookingNotifier.new);
+
+

@@ -82,17 +82,16 @@ class FireStoreAccountService{
       final uid = auth.user!.uid;
       return uid;
     }
+    // ดึงข้อมูลมาครั้งเดียว
     Future<DocumentSnapshot> getAccount(String uid) async{
       final accountSnapshot = await _db.collection("account").doc(uid).get();
       return accountSnapshot;
     }
+    // อัพเดตข้อมูลเเบบ realtime
     Stream<DocumentSnapshot> getAccountStream(String uid) {
       final accountStream = _db.collection("account").doc(uid).snapshots();
       return accountStream;
     }
-
-
-
 
 
     // Update

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 class Booking implements Comparable<Booking> {
   final String type;
   final String? docId;
@@ -14,6 +15,7 @@ class Booking implements Comparable<Booking> {
     this.endTime = null,
     this.quantity = 1,
   });
+
   Booking copyWith({
     String? type,
     String? itemId,
@@ -31,6 +33,21 @@ class Booking implements Comparable<Booking> {
       quantity: quantity ?? this.quantity,
     );
   }
+
+  factory Booking.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+
+    return Booking(
+      docId: doc.id, // ใช้ ID ของ Document เอง
+      type: data['type'] ?? "",
+      // จัดการเรื่องวันที่: แปลงจาก Timestamp เป็น DateTime
+      date: data['date'] != null ? (data['date'] as Timestamp).toDate() : null,
+      startTime: data['startTime'],
+      endTime: data['endTime'],
+      quantity: data['quantity'] ?? 1,
+    );
+  }
+  
 
   @override
   int compareTo(Booking other) {

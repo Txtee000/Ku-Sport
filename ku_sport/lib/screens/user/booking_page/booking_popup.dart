@@ -15,75 +15,82 @@ class TimeSelectedPopup extends ConsumerStatefulWidget {
 }
 
 class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
-  int onPressedSectionTime =
-      0; // เก็บว่าเลือก section ซ้ายหรือขวา (0 = left, 1 = right)
-  int onPressedTimeSlotStatus =
-      0; // เก็บสถานะการเลือกช่วงเวลา (0 = ยังไม่ได้เลือก, 1 = เลือกแล้ว)
+  int onPressedSectionTime =0; // เก็บว่าเลือก section ซ้ายหรือขวา (0 = left, 1 = right)
+  int onPressedTimeSlotStatus =0; // เก็บสถานะการเลือกช่วงเวลา (0 = ยังไม่ได้เลือก, 1 = เลือกแล้ว)
 
   int onPressedTimeSlotValue = 0; // เก็บค่าช่วงเวลาที่เลือก
 
   int? firstTimeSelected; // เก็บค่าเวลาเริ่มต้นจอง
   int? lastTimeSelected; // เก็บค่าเวลาสิ้นสุดจอง
 
-  // ช่วงเวลาในการจอง
-  Widget _buildTimeSlotGrid(int start, int end, WidgetRef ref) {
-    final form = ref.watch(bookingProvider);
+  Widget _buildTimeSlotGrid(int start, int end, WidgetRef ref, ) {
+  final form = ref.watch(bookingProvider);
 
-    List<int> timeSlot = getAvailableTimeSlots(
+  return FutureBuilder<List<int>>(
+    // 1. เรียกฟังก์ชันที่เป็น Future
+    future: getAvailableTimeSlots(
       start,
       end,
       form.docId!,
       form.date!,
+      form.type,
       onPressedSectionTime,
       firstTimeSelected,
       lastTimeSelected,
-    ); // ช่วงเวลาที่เลือกได้ (กรองเวลาที่ถูกจองออกแล้ว)
-    // list time slot
-    return Container(
-      alignment: Alignment.center,
-      padding: EdgeInsets.all(8),
-      color: Color.fromARGB(255, 224, 224, 224),
-      child: (timeSlot.length == 0)
-          ? Container(child: Text("Dont have time booking"))
-          : GridView.builder(
-              physics: NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                mainAxisExtent: 52,
-              ),
-              itemCount: timeSlot.length,
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () {
-                    _onPressedTimeSlot(timeSlot[index]);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: (timeSlot[index] == onPressedTimeSlotValue)
-                          ? Colors.green
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    alignment: Alignment.center,
-                    child: SizedBox(
+    ),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (snapshot.hasError) {
+        return Center(child: Text("Error: ${snapshot.error}"));
+      }
+      final List<int> timeSlot = snapshot.data ?? [];
+
+
+
+      return Container(
+        padding: const EdgeInsets.all(8),
+        color: const Color.fromARGB(255, 224, 224, 224),
+        child: (timeSlot.isEmpty)
+            ? const Center(child: Text("Dont have time booking"))
+            : GridView.builder(
+                shrinkWrap: true, // เพิ่มเผื่อไว้กรณีอยู่ใน Column
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  mainAxisExtent: 52,
+                ),
+                itemCount: timeSlot.length,
+                itemBuilder: (context, index) {
+                  final int slotTime = timeSlot[index];
+                  final bool isSelected = slotTime == onPressedTimeSlotValue;
+
+                  return GestureDetector(
+                    onTap: () => _onPressedTimeSlot(slotTime),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.green : Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      alignment: Alignment.center,
                       child: Text(
-                        '${timeSlot[index]}:00',
+                        '$slotTime:00',
                         style: TextStyle(
-                          color: (timeSlot[index] == onPressedTimeSlotValue)
-                              ? Colors.white
-                              : Colors.black,
+                          color: isSelected ? Colors.white : Colors.black,
                           fontSize: 16,
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-    );
-  }
+                  );
+                },
+              ),
+      );
+    },
+  );
+}
 
   // การเลือก section เวลาซ้ายขวา
   Widget _buildTimeSelector(Color colorSelected, String section) {
@@ -187,9 +194,22 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
   @override
   Widget build(BuildContext context) {
     final form = ref.watch(bookingProvider);
+    if (form.docId == null || form.date == null) {
+      return const SizedBox(
+        height: 220,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final item = ref.watch(sportItemSingleProvider(form.docId!));
-    // SportItem? item = getItemByItemId(itemId: form.itemId!);
-    final closeTime = item!.closeTime; //เวลาปิด
+    if (item == null) {
+      return const SizedBox(
+        height: 220,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final closeTime = item.closeTime; //เวลาปิด
     final openTime = item.openTime; //เวลาเปิด
 
     return Container(
@@ -268,7 +288,11 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
               SizedBox(width: 20),
               GestureDetector(
                 onTap: () => {
-                  printValue(ref, firstTimeSelected!, lastTimeSelected!),
+                  
+                  ref.read(bookingProvider.notifier).setStartTime(firstTimeSelected),
+                  ref.read(bookingProvider.notifier).setEndTime(lastTimeSelected),
+
+                  onBookingPressed(context,ref),
                 },
                 child: Container(
                   width: 160,
@@ -279,12 +303,7 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color.fromARGB(
-                          255,
-                          255,
-                          255,
-                          255,
-                        ).withOpacity(0.35), // สีเงา
+                        color: const Color.fromARGB(255,255,255,255,).withOpacity(0.35), // สีเงา
                         offset: const Offset(0, 4), // เงาลงด้านล่าง
                         blurRadius: 4, // ความฟุ้ง
                         spreadRadius: 1, // การกระจายเงา
