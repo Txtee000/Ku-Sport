@@ -202,6 +202,36 @@ class FireStoreBookingService{
     return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
   }
 
+  Stream<List<Booking>> getBookingsForUserStream({
+    required String userId,
+    String? type,
+  }) {
+    Query<Map<String, dynamic>> query = _db
+        .collection("booking")
+        .where("userId", isEqualTo: userId);
+
+    if (type != null && type.isNotEmpty) {
+      query = query.where("type", isEqualTo: type);
+    }
+
+    return query.snapshots().map((snapshot) {
+      final list = snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList();
+      list.sort((a, b) {
+        if (a.date == null && b.date == null) return 0;
+        if (a.date == null) return 1;
+        if (b.date == null) return -1;
+
+        final dateCmp = b.date!.compareTo(a.date!);
+        if (dateCmp != 0) return dateCmp;
+
+        final aStart = a.startTime ?? -1;
+        final bStart = b.startTime ?? -1;
+        return bStart.compareTo(aStart);
+      });
+      return list;
+    });
+  }
+
 
   Future<List<int>> getRangeBookedTime(String itemId, DateTime date) async{
     final List<int> bookedTimeList = [];
