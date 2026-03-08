@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/models/equipment.dart';
@@ -18,31 +17,29 @@ import 'package:ku_sport/providers/register_provider.dart';
 import 'package:ku_sport/providers/user_provider.dart';
 import 'dart:io';
 
-
-
-List<Booking> bookings = bookingMockData;
-
-List<Booking> getBookingList(String itemId, DateTime date) {
-  final List<Booking> bookedTime = [];
-  for (final b in bookings) {
-    if (itemId == b.docId && date == b.date) {
-      bookedTime.add(b);
-    }
-  }
-  bookedTime.sort();
-  return bookedTime;
-}
-
-// use for equipment
-int getAvailableStock(String itemId, DateTime date) {
-  int borrowed = 0;
-  for (final b in bookings) {
-    if (itemId == b.docId && date == b.date) {
-      borrowed += b.quantity;
-    }
-  }
-  return borrowed;
-}
+// List<Booking> bookings = bookingMockData;
+//
+// List<Booking> getBookingList(String itemId, DateTime date) {
+//   final List<Booking> bookedTime = [];
+//   for (final b in bookings) {
+//     if (itemId == b.docId && date == b.date) {
+//       bookedTime.add(b);
+//     }
+//   }
+//   bookedTime.sort();
+//   return bookedTime;
+// }
+//
+// // use for equipment
+// int getAvailableStock(String itemId, DateTime date) {
+//   int borrowed = 0;
+//   for (final b in bookings) {
+//     if (itemId == b.docId && date == b.date) {
+//       borrowed += b.quantity;
+//     }
+//   }
+//   return borrowed;
+// }
 
 Future<List<int>> getAvailableTimeSlots(
   int start,
@@ -149,15 +146,13 @@ Future<List<int>> getAvailableTimeSlots(
   }
 }
 
-
-class FireStoreBookingService{
+class FireStoreBookingService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
-
 
   // create
   Future<void> addBooking(WidgetRef ref) async {
     final form = ref.read(bookingProvider);
-    try{
+    try {
       await _db.collection("booking").add({
         "itemId": form.docId,
         "date": form.date,
@@ -166,11 +161,9 @@ class FireStoreBookingService{
         "quantity": form.quantity,
         "userId": FirebaseAuth.instance.currentUser!.uid,
         "type": form.type,
-        
       });
       print("Booking create successfully");
-    }
-    catch (e){
+    } catch (e) {
       print("error add booking");
     }
   }
@@ -178,28 +171,62 @@ class FireStoreBookingService{
   // read
   // list booking เเบบ realtime
   Stream<List<Booking>> getBookingsStream(String docId, DateTime date) {
-    final bookingStream =  _db.collection("booking").where("itemId", isEqualTo: docId).where("date", isEqualTo: date).snapshots();
-    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+    final bookingStream = _db
+        .collection("booking")
+        .where("itemId", isEqualTo: docId)
+        .where("date", isEqualTo: date)
+        .snapshots();
+    return bookingStream.map(
+      (snapshot) =>
+          snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList(),
+    );
   }
 
   // list booking for userAccount เเบบ realtime
-  Stream<List<Booking>> getBookingsFacilityForAccountStream(String itemId, DateTime date, String userId) {
-    final bookingStream =  _db.collection("booking")
-    .where("type", isEqualTo: "facility")
-    .where("userId", isEqualTo: userId)
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .snapshots();
-    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+  Stream<List<Booking>> getBookingsFacilityForAccountStream(
+    String itemId,
+    DateTime date,
+    String userId,
+  ) {
+    final bookingStream = _db
+        .collection("booking")
+        .where("type", isEqualTo: "facility")
+        .where("userId", isEqualTo: userId)
+        .where("itemId", isEqualTo: itemId)
+        .where(
+          "date",
+          isEqualTo: Timestamp.fromDate(
+            DateTime(date.year, date.month, date.day),
+          ),
+        )
+        .snapshots();
+    return bookingStream.map(
+      (snapshot) =>
+          snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList(),
+    );
   }
-  Stream<List<Booking>> getBookingsEquipmentForAccountStream(String itemId, DateTime date, String userId) {
-    final bookingStream =  _db.collection("booking")
-    .where("type", isEqualTo: "equipment")
-    .where("userId", isEqualTo: userId)
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .snapshots();
-    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+
+  Stream<List<Booking>> getBookingsEquipmentForAccountStream(
+    String itemId,
+    DateTime date,
+    String userId,
+  ) {
+    final bookingStream = _db
+        .collection("booking")
+        .where("type", isEqualTo: "equipment")
+        .where("userId", isEqualTo: userId)
+        .where("itemId", isEqualTo: itemId)
+        .where(
+          "date",
+          isEqualTo: Timestamp.fromDate(
+            DateTime(date.year, date.month, date.day),
+          ),
+        )
+        .snapshots();
+    return bookingStream.map(
+      (snapshot) =>
+          snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList(),
+    );
   }
 
   Stream<List<Booking>> getBookingsForUserStream({
@@ -215,7 +242,9 @@ class FireStoreBookingService{
     }
 
     return query.snapshots().map((snapshot) {
-      final list = snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList();
+      final list = snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc))
+          .toList();
       list.sort((a, b) {
         if (a.date == null && b.date == null) return 0;
         if (a.date == null) return 1;
@@ -232,13 +261,18 @@ class FireStoreBookingService{
     });
   }
 
-
-  Future<List<int>> getRangeBookedTime(String itemId, DateTime date) async{
+  Future<List<int>> getRangeBookedTime(String itemId, DateTime date) async {
     final List<int> bookedTimeList = [];
-    var bookingList = await _db.collection("booking")
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .get();
+    var bookingList = await _db
+        .collection("booking")
+        .where("itemId", isEqualTo: itemId)
+        .where(
+          "date",
+          isEqualTo: Timestamp.fromDate(
+            DateTime(date.year, date.month, date.day),
+          ),
+        )
+        .get();
 
     for (var doc in bookingList.docs) {
       final b = Booking.fromFirestore(doc);
@@ -246,7 +280,7 @@ class FireStoreBookingService{
       if (b.startTime == null || b.endTime == null) continue;
 
       final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
-      
+
       for (final h in slots) {
         if (!bookedTimeList.contains(h)) {
           bookedTimeList.add(h);
@@ -257,16 +291,21 @@ class FireStoreBookingService{
     return bookedTimeList;
   }
 
-
-  Future<int> getBorrowedQuantity(String itemId, DateTime date) async{
+  Future<int> getBorrowedQuantity(String itemId, DateTime date) async {
     int borrowed = 0;
-    var bookingList = await _db.collection("booking")
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .get();
+    var bookingList = await _db
+        .collection("booking")
+        .where("itemId", isEqualTo: itemId)
+        .where(
+          "date",
+          isEqualTo: Timestamp.fromDate(
+            DateTime(date.year, date.month, date.day),
+          ),
+        )
+        .get();
 
     for (var doc in bookingList.docs) {
-      final b = Booking.fromFirestore(doc); 
+      final b = Booking.fromFirestore(doc);
       if (b.quantity != null) {
         borrowed += b.quantity;
       }

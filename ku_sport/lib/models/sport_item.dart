@@ -1,7 +1,7 @@
 import 'equipment.dart';
 import 'facility.dart';
 
-abstract class SportItem {
+abstract class SportItem implements Comparable<SportItem> {
   final String docId;
   final String category;
   final String name;
@@ -37,6 +37,12 @@ abstract class SportItem {
     }
   }
 
-  // Force subclasses to implement how they save themselves to the database
   Map<String, dynamic> toMap();
+
+  @override
+  int compareTo(SportItem other) {
+    if (this is Facility && other is Equipment) return -1;
+    if (this is Equipment && other is Facility) return 1;
+    return name.toLowerCase().compareTo(other.name.toLowerCase());
+  }
 }
