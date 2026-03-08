@@ -1,5 +1,5 @@
 
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
@@ -33,20 +33,6 @@ List<Booking> getBookingList(String itemId, DateTime date) {
   return bookedTime;
 }
 
-List<int> getRangeBookedTime(String itemId, DateTime date) {
-  final List<int> bookedTime = [];
-  for (final b in bookings) {
-    if (b.startTime == null || b.endTime == null || itemId != b.docId) continue;
-    if (itemId == b.docId && date != b.date) continue;
-
-    for (final h in rangeToSlots(b.startTime!, b.endTime!)) {
-      if (!bookedTime.contains(h)) bookedTime.add(h);
-    }
-  }
-  bookedTime.sort();
-  return bookedTime;
-}
-
 // use for equipment
 int getAvailableStock(String itemId, DateTime date) {
   int borrowed = 0;
@@ -58,30 +44,36 @@ int getAvailableStock(String itemId, DateTime date) {
   return borrowed;
 }
 
-List<int> getAvailableTimeSlots(
+Future<List<int>> getAvailableTimeSlots(
   int start,
   int end,
   String itemId,
   DateTime date,
+  String bookingType,
   int onPressedSectionTime,
   int? firstTimeSelected,
   int? lastTimeSelected,
-) {
+) async {
+  final fireStoreBookingService = FireStoreBookingService();
   final allTimeSlots = rangeToSlots(start, end);
-  final bookedTime = getRangeBookedTime(itemId, date);
+  final isEquipment = bookingType == "equipment";
+  final bookedTime = isEquipment
+      ? <int>[]
+      : await fireStoreBookingService.getRangeBookedTime(itemId, date);
 
   // ถ้ากำลังเลือกเวลาเริ่มต้น
   if (onPressedSectionTime == 0) {
-    // กรองเวลาที่ถูกจองออก (ห้ามเป็นเวลาเริ่ม)
-    final notBookedSlots = allTimeSlots
-        .where((time) => !bookedTime.contains(time))
+    // กรองเวลาที่ถูกจองออก และตัด slot สุดท้าย (ใช้เป็น endTime เท่านั้น)
+    final notBookedStartSlots = allTimeSlots
+        .where((time) => !bookedTime.contains(time) && time < end - 1)
         .toList();
 
     // ถ้ามีเวลาสิ้นสุดแล้ว
     if (lastTimeSelected != null) {
       // กรองเฉพาะเวลาที่ < เวลาสิ้นสุด
       final candidateSlots =
-          notBookedSlots.where((t) => t < lastTimeSelected!).toList()..sort();
+          notBookedStartSlots.where((t) => t < lastTimeSelected!).toList()
+            ..sort();
 
       // หาเวลาที่ติดกับเวลาสิ้นสุด
       final availableSlots = <int>[];
@@ -102,7 +94,7 @@ List<int> getAvailableTimeSlots(
       return availableSlots;
     }
 
-    return notBookedSlots;
+    return notBookedStartSlots;
   }
   // ถ้ากำลังเลือกเวลาสิ้นสุด
   else {
@@ -158,3 +150,97 @@ List<int> getAvailableTimeSlots(
 }
 
 
+class FireStoreBookingService{
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+
+  // create
+  Future<void> addBooking(WidgetRef ref) async {
+    final form = ref.read(bookingProvider);
+    try{
+      await _db.collection("booking").add({
+        "itemId": form.docId,
+        "date": form.date,
+        "startTime": form.startTime,
+        "endTime": form.endTime,
+        "quantity": form.quantity,
+        "userId": FirebaseAuth.instance.currentUser!.uid,
+        "type": form.type,
+        
+      });
+      print("Booking create successfully");
+    }
+    catch (e){
+      print("error add booking");
+    }
+  }
+
+  // read
+  // list booking เเบบ realtime
+  Stream<List<Booking>> getBookingsStream(String docId, DateTime date) {
+    final bookingStream =  _db.collection("booking").where("itemId", isEqualTo: docId).where("date", isEqualTo: date).snapshots();
+    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+  }
+
+  // list booking for userAccount เเบบ realtime
+  Stream<List<Booking>> getBookingsFacilityForAccountStream(String itemId, DateTime date, String userId) {
+    final bookingStream =  _db.collection("booking")
+    .where("type", isEqualTo: "facility")
+    .where("userId", isEqualTo: userId)
+    .where("itemId", isEqualTo: itemId)
+    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
+    .snapshots();
+    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+  }
+  Stream<List<Booking>> getBookingsEquipmentForAccountStream(String itemId, DateTime date, String userId) {
+    final bookingStream =  _db.collection("booking")
+    .where("type", isEqualTo: "equipment")
+    .where("userId", isEqualTo: userId)
+    .where("itemId", isEqualTo: itemId)
+    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
+    .snapshots();
+    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+  }
+
+
+  Future<List<int>> getRangeBookedTime(String itemId, DateTime date) async{
+    final List<int> bookedTimeList = [];
+    var bookingList = await _db.collection("booking")
+    .where("itemId", isEqualTo: itemId)
+    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
+    .get();
+
+    for (var doc in bookingList.docs) {
+      final b = Booking.fromFirestore(doc);
+
+      if (b.startTime == null || b.endTime == null) continue;
+
+      final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
+      
+      for (final h in slots) {
+        if (!bookedTimeList.contains(h)) {
+          bookedTimeList.add(h);
+        }
+      }
+    }
+    bookedTimeList.sort();
+    return bookedTimeList;
+  }
+
+
+  Future<int> getBorrowedQuantity(String itemId, DateTime date) async{
+    int borrowed = 0;
+    var bookingList = await _db.collection("booking")
+    .where("itemId", isEqualTo: itemId)
+    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
+    .get();
+
+    for (var doc in bookingList.docs) {
+      final b = Booking.fromFirestore(doc); 
+      if (b.quantity != null) {
+        borrowed += b.quantity;
+      }
+    }
+    return borrowed;
+  }
+}

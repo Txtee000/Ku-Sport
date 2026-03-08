@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
 import '../providers/booking_provider.dart';
@@ -16,8 +17,9 @@ bool isMatchDay(DateTime a, DateTime b) {
 // -------------- booking -------------- //
 void increaseCount(WidgetRef ref, int count) {
   final form = ref.read(bookingProvider);
-  Equipment item = ref.read(sportItemSingleProvider(form.docId!)) as Equipment;
-  // Equipment item = getItemByItemId(itemId: form.itemId!) as Equipment;
+  if (form.docId == null) return;
+  final item = ref.read(sportItemSingleProvider(form.docId!));
+  if (item is! Equipment) return;
 
   // ตรวจสอบจำนวนอุปกรณ์ที่เหลือ
   if (count >= item.quantity) return; // ถ้ามากกว่าหรือเท่ากับ stock
@@ -32,6 +34,7 @@ void decreaseCount(WidgetRef ref, int count) {
 
 // -------------- booking pop up -------------- //
 void openBookingPopup(BuildContext context, WidgetRef ref) {
+  
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -43,10 +46,9 @@ void openBookingPopup(BuildContext context, WidgetRef ref) {
 }
 
 // change later
-void printValue(WidgetRef ref, int firstTimeSelected, int lastTimeSelected) {
-  ref.read(bookingProvider.notifier).setStartTime(firstTimeSelected);
-  ref.read(bookingProvider.notifier).setEndTime(lastTimeSelected);
+void printValue(WidgetRef ref) {
   final form = ref.watch(bookingProvider);
+  print(FirebaseAuth.instance.currentUser!);
 
   print("Item: ${form.docId}");
   print("Date: ${form.date}");
@@ -59,15 +61,18 @@ void printValue(WidgetRef ref, int firstTimeSelected, int lastTimeSelected) {
 
 Future<void> createBooking(WidgetRef ref) async {
   final fireStoreBookingService = FireStoreBookingService();
-  await fireStoreBookingService.addBooking(ref);
+  await fireStoreBookingService.addBooking(ref);  
   ref.read(bookingProvider.notifier).reset();
 }
 
 Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
-  if (!isFormValid(ref)) {
+  print("Waiting for add booking...");
+  if (!isFormValid(ref) || ref.read(bookingProvider).startTime == null || ref.read(bookingProvider).endTime == null) {
+    print("Error");
+    Navigator.pop(context);    
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Please fill in the form completely'),
+        content: Text('Error: Please fill in all required fields.'),
         backgroundColor: Colors.red,
       ),
     );
@@ -76,7 +81,10 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const PopScope( // ใช้ PopScope กัน User กด Back บน Android
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
   );
   try {
     await createBooking(ref);
@@ -86,7 +94,11 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
     // ปิด dialog ก่อน
     Navigator.of(context, rootNavigator: true).pop();
 
-    // แล้วค่อยไป Home
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Booking Success!'), backgroundColor: Colors.green),
+    );
+
+    Navigator.pop(context);
     Navigator.pop(context);
 
   } catch (e) {
@@ -106,10 +118,10 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
 
 
 bool isFormValid(WidgetRef ref){
-  if(ref.watch(bookingProvider).itemId == null) return false;
-  if(ref.watch(bookingProvider).date == null) return false;
-  if(ref.watch(bookingProvider).startTime == null) return false;
-  if(ref.watch(bookingProvider).endTime == null) return false;
-  if(ref.watch(bookingProvider).quantity == 0) return false;
+  if(ref.read(bookingProvider).docId == null) return false;
+  if(ref.read(bookingProvider).date == null) return false;
+  if(ref.read(bookingProvider).startTime == null) return false;
+  if(ref.read(bookingProvider).endTime == null) return false;
+  if(ref.read(bookingProvider).quantity == 0) return false;
   return true;
 }

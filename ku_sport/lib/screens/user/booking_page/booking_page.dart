@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/equipment.dart';
-import 'package:ku_sport/models/facility.dart';
-import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
-
 import 'package:ku_sport/service/booking_service.dart';
 import '../../../providers/booking_provider.dart';
-import '../../../service/sport_item_service.dart';
 import '../../../controllers/booking_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -112,23 +108,27 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
 
   Widget _facilitySection(WidgetRef ref) {
     final form = ref.watch(bookingProvider);
-    // final bookingList = getBookingList(form.itemId!, form.date!);
+    final FireStoreBookingService fireStoreBookingService = FireStoreBookingService();
+
 
     if (form.docId == null || form.date == null) {
       return const Center(child: CircularProgressIndicator());
-      // Or return const SizedBox.shrink(); if you prefer no loading spinner
     }
 
-    final bookingList = getBookingList(form.docId!, form.date!);
+    return StreamBuilder<List<Booking>>(
+      stream: fireStoreBookingService.getBookingsStream(form.docId!, form.date!),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return Text('เกิดข้อผิดพลาด');
+        if (snapshot.connectionState == ConnectionState.waiting) return CircularProgressIndicator();
 
-    return Container(
-      margin: EdgeInsets.only(top: 16),
-      child: ListView.builder(
-        itemCount: bookingList.length,
-        itemBuilder: (context, index) {
-          return _itemCard(context, bookingList[index], ref);
-        },
-      ),
+        List<Booking> bookingList = snapshot.data ?? [];
+        return ListView.builder(
+          itemCount: bookingList.length,
+          itemBuilder: (context, index) {
+            return _itemCard(context, bookingList[index], ref);
+          },
+        );
+      },
     );
   }
 
@@ -191,92 +191,100 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
 
   Widget _equipmentSection(WidgetRef ref) {
     final form = ref.watch(bookingProvider);
-    final item = ref.watch(sportItemSingleProvider(form.docId!)) as Equipment;
-    int count = form.quantity;
-    // Equipment item = getItemByItemId(itemId: form.itemId!) as Equipment;
+    final fireStoreBookingService = FireStoreBookingService();
     if (form.docId == null || form.date == null) {
       return const Center(child: CircularProgressIndicator());
-      // Or return const SizedBox.shrink(); if you prefer no loading spinner
     }
 
-    int borrowed = getAvailableStock(item.docId, form.date!);
-    return Container(
-      child: Column(
-        children: [
-          SizedBox(height: 16),
-          Container(
-            height: 64,
-            width: 300,
-            decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 221, 221, 221),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Text("Total Equipment: ", style: TextStyle(fontSize: 18)),
-                Text(
-                  "${item.quantity - borrowed} / ${item.quantity}",
-                  style: TextStyle(fontSize: 18),
+    final item = ref.watch(sportItemSingleProvider(form.docId!));
+    if (item == null || item is! Equipment) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final count = form.quantity;
+    return FutureBuilder<int>(
+      future: fireStoreBookingService.getBorrowedQuantity(item.docId, form.date!),
+      builder: (context, snapshot) {
+        final borrowed = snapshot.data ?? 0;
+        final available = item.quantity - borrowed;
+
+        return Container(
+          child: Column(
+            children: [
+              SizedBox(height: 16),
+              Container(
+                height: 64,
+                width: 300,
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 221, 221, 221),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Container(
-              alignment: Alignment.bottomCenter,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    "Count",
-                    style: TextStyle(color: Colors.white, fontSize: 20),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Text("Total Equipment: ", style: TextStyle(fontSize: 18)),
+                    Text(
+                      "${available < 0 ? 0 : available} / ${item.quantity}",
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  alignment: Alignment.bottomCenter,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      IconButton(
-                        onPressed: () {
-                          decreaseCount(ref, count);
-                        },
-                        icon: Icon(
-                          Icons.remove_circle_outline,
-                          size: 40,
-                          color: Colors.white,
-                        ),
-                      ),
-                      SizedBox(width: 12),
                       Text(
-                        "${count}",
-                        style: TextStyle(fontSize: 32, color: Colors.white),
+                        "Count",
+                        style: TextStyle(color: Colors.white, fontSize: 20),
                       ),
-                      SizedBox(width: 12),
-                      IconButton(
-                        onPressed: () {
-                          increaseCount(ref, count);
-                        },
-                        icon: Icon(
-                          Icons.add_circle_outline_sharp,
-                          size: 40,
-                          color: Colors.white,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            onPressed: () {
+                              decreaseCount(ref, count);
+                            },
+                            icon: Icon(
+                              Icons.remove_circle_outline,
+                              size: 40,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(width: 12),
+                          Text(
+                            "${count}",
+                            style: TextStyle(fontSize: 32, color: Colors.white),
+                          ),
+                          SizedBox(width: 12),
+                          IconButton(
+                            onPressed: () {
+                              increaseCount(ref, count);
+                            },
+                            icon: Icon(
+                              Icons.add_circle_outline_sharp,
+                              size: 40,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final form = ref.watch(bookingProvider);
-    final item = ref.watch(sportItemSingleProvider(form.docId!));
-    // SportItem? item = getItemByItemId(itemId: form.itemId!);
 
     if (form.date == null) {
       Future.delayed(Duration.zero, () {
@@ -330,15 +338,32 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
                 child: Column(
                   children: [
                     Center(
-                      child: Text(
-                        "${item!.name}",
-                        style: TextStyle(fontSize: 20, color: Colors.black),
-                      ),
+                      child: (form.docId == null)
+                          ? const CircularProgressIndicator()
+                          : Builder(
+                              builder: (context) {
+                                final item = ref.watch(
+                                  sportItemSingleProvider(form.docId!),
+                                );
+                                if (item == null) {
+                                  return const CircularProgressIndicator();
+                                }
+                                return Text(
+                                  item.name,
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    color: Colors.black,
+                                  ),
+                                );
+                              },
+                            ),
                     ),
                     Expanded(child: _section(ref)),
                     SizedBox(height: 20),
                     GestureDetector(
-                      onTap: () => openBookingPopup(context, ref),
+                      onTap: () {
+                         openBookingPopup(context, ref);
+                      },
                       child: Container(
                         width: 240,
                         height: 60,
