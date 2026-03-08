@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:ku_sport/data/equipment_data.dart';
-import 'package:ku_sport/data/facility_data.dart';
-import 'package:ku_sport/data/mock_booking.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ku_sport/models/booking.dart';
+import 'package:ku_sport/models/equipment.dart';
+import 'package:ku_sport/models/sport_item.dart';
+import 'package:ku_sport/service/booking_service.dart';
+import 'package:ku_sport/service/sport_item_service.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -12,6 +14,18 @@ class HistoryPage extends StatefulWidget {
 
 class _HistoryPageState extends State<HistoryPage> {
   int sectionStatus = 0;
+  bool sortDateAscending = false;
+  int statusFilterIndex = 0; // 0: ทั้งหมด, 1: อนุมัติ, 2: กำลังใช้งานอยู่, 3: หมดอายุ
+  String searchQuery = '';
+  final TextEditingController searchController = TextEditingController();
+  final fireStoreBookingService = FireStoreBookingService();
+  final sportItemService = SportItemService();
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 
   Widget _sectionButton(String header, int section) {
     return Container(
@@ -40,56 +54,35 @@ class _HistoryPageState extends State<HistoryPage> {
     return _historyList('equipment');
   }
 
-  // เรียงข้อมูล
-  List<Booking> _bookingsByType(String type) {
-    final list = bookingMockData.where((item) => item.type == type).toList();
-    list.sort((a, b) {
-      final dateCmp = b.date!.compareTo(a.date!);
-      if (dateCmp != 0) return dateCmp;
-      return b.startTime!.compareTo(a.startTime!);
-    });
-    return list;
+  String _resolveItemName(Booking booking, Map<String, SportItem> itemById) {
+    final item = itemById[booking.docId];
+    return item?.name ?? booking.docId ?? '-';
   }
 
-  String _resolveItemName(Booking booking) {
-    if (booking.type == 'facility') {
-      for (final item in facilityData) {
-        if (item.docId == booking.docId) return item.name;
-      }
-      return booking.docId ?? '-';
-    }
-
-    for (final item in equipmentData) {
-      if (item.docId == booking.docId) return item.name;
-    }
-    return booking.docId ?? '-';
-  }
-
-  String _resolveQuantityText(Booking booking) {
+  String _resolveQuantityText(Booking booking, Map<String, SportItem> itemById) {
     if (booking.type == 'facility') {
       return '${booking.quantity} สนาม';
     }
 
-    for (final item in equipmentData) {
-      if (item.docId == booking.docId) {
-        return '${booking.quantity} ${item.noun}';
-      }
+    final item = itemById[booking.docId];
+    if (item is Equipment) {
+      return '${booking.quantity} ${item.noun}';
     }
     return '${booking.quantity} ชิ้น';
   }
 
   // เเสดงหน่วย อุปกรณ์
-  String _resolveEquipmentNoun(Booking booking) {
-    for (final item in equipmentData) {
-      if (item.docId == booking.docId) {
-        return item.noun;
-      }
-    }
+  String _resolveEquipmentNoun(
+    Booking booking,
+    Map<String, SportItem> itemById,
+  ) {
+    final item = itemById[booking.docId];
+    if (item is Equipment) return item.noun;
     return 'ชิ้น';
   }
 
-  // show status อุปกรณ์
-  ({String text, Color textColor, Color bgColor}) _equipmentStatusView(
+  // show status
+  ({String text, Color textColor, Color bgColor}) _bookingStatusView(
     Booking booking,
   ) {
     final now = DateTime.now();
@@ -118,10 +111,182 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 
+  ({String text, Color textColor, Color bgColor}) _statusFilterView() {
+    if (statusFilterIndex == 1) {
+      return (
+        text: 'อนุมัติ',
+        textColor: const Color.fromRGBO(0, 109, 73, 1),
+        bgColor: const Color.fromRGBO(138, 191, 153, 1),
+      );
+    }
+    if (statusFilterIndex == 2) {
+      return (
+        text: 'กำลังใช้งานอยู่',
+        textColor: const Color.fromRGBO(29, 100, 203, 1),
+        bgColor: const Color.fromRGBO(146, 198, 236, 1),
+      );
+    }
+    if (statusFilterIndex == 3) {
+      return (
+        text: 'หมดอายุ',
+        textColor: const Color.fromRGBO(65, 65, 65, 1),
+        bgColor: const Color.fromRGBO(209, 209, 209, 1),
+      );
+    }
+    return (
+      text: 'ทั้งหมด',
+      textColor: const Color.fromRGBO(70, 70, 70, 1),
+      bgColor: const Color.fromRGBO(220, 220, 220, 1),
+    );
+  }
+
+  bool _matchStatusFilter(Booking booking) {
+    if (statusFilterIndex == 0) return true;
+    final status = _bookingStatusView(booking).text;
+    return status == _statusFilterView().text;
+  }
+
+  bool _matchSearch(
+    Booking booking,
+    String itemName,
+  ) {
+    final q = searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return true;
+
+    final d = booking.date;
+    final date1 = d == null ? '' : '${d.day}/${d.month}/${d.year}';
+    final date2 = d == null
+        ? ''
+        : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+    return itemName.toLowerCase().contains(q) ||
+        date1.toLowerCase().contains(q) ||
+        date2.toLowerCase().contains(q);
+  }
+
+  List<Booking> _applyFiltersAndSort(
+    List<Booking> source,
+    Map<String, SportItem> itemById,
+  ) {
+    final filtered = source.where((booking) {
+      final itemName = _resolveItemName(booking, itemById);
+      return _matchStatusFilter(booking) && _matchSearch(booking, itemName);
+    }).toList();
+
+    filtered.sort((a, b) {
+      if (a.date == null && b.date == null) return 0;
+      if (a.date == null) return 1;
+      if (b.date == null) return -1;
+
+      final dateCmp = a.date!.compareTo(b.date!);
+      if (dateCmp != 0) return sortDateAscending ? dateCmp : -dateCmp;
+
+      final aStart = a.startTime ?? -1;
+      final bStart = b.startTime ?? -1;
+      final timeCmp = aStart.compareTo(bStart);
+      return sortDateAscending ? timeCmp : -timeCmp;
+    });
+
+    return filtered;
+  }
+
+  Widget _filterBar() {
+    final statusView = _statusFilterView();
+    return Container(
+      color: const Color.fromRGBO(232, 232, 232, 1),
+      padding: const EdgeInsets.only(left: 16, top: 8, right: 16, bottom: 4),
+      child: Column(
+        children: [
+          TextField(
+            controller: searchController,
+            onChanged: (value) {
+              setState(() {
+                searchQuery = value;
+              });
+            },
+            decoration: InputDecoration(
+              hintText: 'Search for the date or name',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Colors.white,
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      sortDateAscending = !sortDateAscending;
+                    });
+                  },
+                  child: Container(
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color.fromRGBO(255, 255, 255, 1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color.fromRGBO(175, 175, 175, 1),
+                      ),
+                    ),
+                    child: Text(
+                      sortDateAscending
+                          ? 'Newest'
+                          : 'Oldest',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Color.fromRGBO(60, 60, 60, 1),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      statusFilterIndex = (statusFilterIndex + 1) % 4;
+                    });
+                  },
+                  child: Container(
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: statusView.bgColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      'Status: ${statusView.text}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: statusView.textColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   // pop up
-  void _showQrPlaceholderPopup(Booking booking) {
-    final itemName = _resolveItemName(booking);
-    final qtyText = _resolveQuantityText(booking);
+  void _showQrPlaceholderPopup(
+    Booking booking,
+    Map<String, SportItem> itemById,
+  ) {
+    final itemName = _resolveItemName(booking, itemById);
+    final qtyText = _resolveQuantityText(booking, itemById);
     showDialog(
       context: context,
       builder: (context) {
@@ -166,24 +331,26 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 
-  Widget _itemCard(Booking booking) {
-    final status = _equipmentStatusView(booking);
+  Widget _itemCard(Booking booking, Map<String, SportItem> itemById) {
+    final status = _bookingStatusView(booking);
     final isEquipment = booking.type == 'equipment';
     final title = isEquipment
-        ? '${_resolveItemName(booking)} x${booking.quantity} ${_resolveEquipmentNoun(booking)}'
-        : '${_resolveItemName(booking)}';
+        ? '${_resolveItemName(booking, itemById)} x${booking.quantity} ${_resolveEquipmentNoun(booking, itemById)}'
+        : '${_resolveItemName(booking, itemById)}';
     final date = booking.date!;
-    final start = '${booking.startTime!.toString().padLeft(2, '0')}:00';
-    final end = '${booking.endTime!.toString().padLeft(2, '0')}:00';
+    final startHour = booking.startTime ?? 0;
+    final endHour = booking.endTime ?? 0;
+    final start = '${startHour.toString().padLeft(2, '0')}:00';
+    final end = '${endHour.toString().padLeft(2, '0')}:00';
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(28),
         child: InkWell(
           borderRadius: BorderRadius.circular(28),
-          onTap: () => _showQrPlaceholderPopup(booking),
+          onTap: () => _showQrPlaceholderPopup(booking, itemById),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Column(
@@ -306,11 +473,11 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _historyList(String type) {
-    final bookingList = _bookingsByType(type);
-    if (bookingList.isEmpty) {
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId == null) {
       return const Center(
         child: Text(
-          'ไม่พบประวัติการจอง',
+          'User not found.',
           style: TextStyle(fontSize: 18, color: Color.fromRGBO(80, 80, 80, 1)),
         ),
       );
@@ -318,9 +485,79 @@ class _HistoryPageState extends State<HistoryPage> {
 
     return Container(
       color: const Color.fromRGBO(232, 232, 232, 1),
-      child: ListView.builder(
-        itemCount: bookingList.length,
-        itemBuilder: (context, index) => _itemCard(bookingList[index]),
+      child: StreamBuilder<List<SportItem>>(
+        stream: sportItemService.fetchAllSportItems(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                'Error: ${snapshot.error}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Color.fromRGBO(120, 30, 30, 1),
+                ),
+              ),
+            );
+          }
+
+          final itemById = <String, SportItem>{
+            for (final item in (snapshot.data ?? [])) item.docId: item,
+          };
+
+          return StreamBuilder<List<Booking>>(
+            stream: fireStoreBookingService.getBookingsForUserStream(
+              userId: userId,
+              type: type,
+            ),
+            builder: (context, bookingSnapshot) {
+              if (bookingSnapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (bookingSnapshot.hasError) {
+                return Center(
+                  child: Text(
+                    'Error: ${bookingSnapshot.error}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Color.fromRGBO(120, 30, 30, 1),
+                    ),
+                  ),
+                );
+              }
+
+              final bookingList = bookingSnapshot.data ?? [];
+              final filteredList = _applyFiltersAndSort(bookingList, itemById);
+
+              if (filteredList.isEmpty) {
+                return const Center(
+                  child: Text(
+                    'No information was found.',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Color.fromRGBO(80, 80, 80, 1),
+                    ),
+                  ),
+                );
+              }
+
+              return MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: ListView.builder(
+                  padding: const EdgeInsets.only(top: 4, bottom: 10),
+                  itemCount: filteredList.length,
+                  itemBuilder: (context, index) =>
+                      _itemCard(filteredList[index], itemById),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -369,6 +606,7 @@ class _HistoryPageState extends State<HistoryPage> {
               ],
             ),
           ),
+          _filterBar(),
           Expanded(child: _sectionType()),
         ],
       ),

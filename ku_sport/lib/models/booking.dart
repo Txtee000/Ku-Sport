@@ -38,7 +38,7 @@ class Booking implements Comparable<Booking> {
     final data = doc.data() as Map<String, dynamic>;
 
     return Booking(
-      docId: doc.id, // ใช้ ID ของ Document เอง
+      docId: data['itemId'] ?? doc.id,
       type: data['type'] ?? "",
       // จัดการเรื่องวันที่: แปลงจาก Timestamp เป็น DateTime
       date: data['date'] != null ? (data['date'] as Timestamp).toDate() : null,
