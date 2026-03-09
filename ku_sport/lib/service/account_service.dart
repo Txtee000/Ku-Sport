@@ -14,17 +14,22 @@ import 'dart:io';
 class FireStoreAccountService{
     final FirebaseFirestore _db = FirebaseFirestore.instance;
     final _auth = FirebaseAuth.instance;
+    static const Duration _requestTimeout = Duration(seconds: 12);
 
 
     // Create
     Future<void> addAccount(WidgetRef ref) async {
       final form = ref.read(registerProvider);
+      User? createdUser;
       try {
-        final auth = await _auth.createUserWithEmailAndPassword(
-          email: form.email,
-          password: form.password,
-        );
-        final uid = auth.user!.uid;
+        final auth = await _auth
+            .createUserWithEmailAndPassword(
+              email: form.email,
+              password: form.password,
+            )
+            .timeout(_requestTimeout);
+        createdUser = auth.user;
+        final uid = createdUser!.uid;
 
         if(form.imageUrl != ""){
           final String downloadUrl = await uploadProfileImageToStorage(form.imageUrl);
@@ -33,17 +38,25 @@ class FireStoreAccountService{
         final updateForm = ref.read(registerProvider); 
   
 
-        await _db.collection("account").doc(uid).set({
-          'uid': uid,
-          'username': updateForm.username.trim(),
-          'firstname': updateForm.firstname.trim(),
-          'lastname': updateForm.lastname.trim(),
-          'email': updateForm.email.trim(),
-          'phone': updateForm.phone.trim(),
-          'gender': updateForm.gender,
-          'imageUrl': updateForm.imageUrl.trim(),
-          'status': true, // false ระงับบัญชี
-        });
+        try {
+          await _db.collection("account").doc(uid).set({
+            'uid': uid,
+            'username': updateForm.username.trim(),
+            'firstname': updateForm.firstname.trim(),
+            'lastname': updateForm.lastname.trim(),
+            'email': updateForm.email.trim(),
+            'phone': updateForm.phone.trim(),
+            'gender': updateForm.gender,
+            'imageUrl': updateForm.imageUrl.trim(),
+            'status': true, // false ระงับบัญชี
+          }).timeout(_requestTimeout);
+        } catch (e) {
+          // Compensation: rollback Firebase Auth account if Firestore write failed.
+          try {
+            await createdUser?.delete().timeout(_requestTimeout);
+          } catch (_) {}
+          rethrow;
+        }
 
         print("Account created and saved successfully");
       } catch (e) {
@@ -63,9 +76,9 @@ class FireStoreAccountService{
         print("Loading...");
         final task = await ref.putFile(
           file,SettableMetadata(contentType: 'image/jpeg'),
-        );
+        ).timeout(_requestTimeout);
 
-        final url = await task.ref.getDownloadURL();
+        final url = await task.ref.getDownloadURL().timeout(_requestTimeout);
         print("Finish");
         return url;
       } catch (e) {
@@ -82,10 +95,12 @@ class FireStoreAccountService{
     // Read
     Future<String> getuid(String email, String password) async{
       try {
-        final auth = await _auth.signInWithEmailAndPassword(
-          email: email.trim(),
-          password: password,
-        );
+        final auth = await _auth
+            .signInWithEmailAndPassword(
+              email: email.trim(),
+              password: password,
+            )
+            .timeout(_requestTimeout);
         final uid = auth.user!.uid;
         return uid;
       } catch (e) {
@@ -96,7 +111,8 @@ class FireStoreAccountService{
     // ดึงข้อมูลมาครั้งเดียว
     Future<DocumentSnapshot> getAccount(String uid) async{
       try {
-        final accountSnapshot = await _db.collection("account").doc(uid).get();
+        final accountSnapshot =
+            await _db.collection("account").doc(uid).get().timeout(_requestTimeout);
         return accountSnapshot;
       } catch (e) {
         print("Error getAccount: $e");
@@ -140,7 +156,11 @@ class FireStoreAccountService{
       try {
         final cleaned = _sanitizeUpdateFields(data);
         if (cleaned.isEmpty) return;
-        await _db.collection("account").doc(uid).update(cleaned);
+        await _db
+            .collection("account")
+            .doc(uid)
+            .update(cleaned)
+            .timeout(_requestTimeout);
       } catch (e) {
         print("Error updateAccountFields: $e");
         rethrow;
@@ -165,7 +185,7 @@ class FireStoreAccountService{
     Future<void> deleteAccount(WidgetRef ref) async{
       try {
         final form = ref.read(userProvider);
-        await _db.collection("account").doc(form.id).delete();
+        await _db.collection("account").doc(form.id).delete().timeout(_requestTimeout);
       } catch (e) {
         print("Error deleteAccount: $e");
         rethrow;
