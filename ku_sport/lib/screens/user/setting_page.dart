@@ -217,6 +217,12 @@ class CustomTextField extends StatefulWidget{
 }
 class _CustomTextFieldState extends State<CustomTextField>{
   FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+
+  @override
+  void dispose() {
+    widget.textController.dispose();
+    super.dispose();
+  }
     
   
   void openBox(BuildContext context, {String? text}) {
