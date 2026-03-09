@@ -24,6 +24,16 @@ class _HistoryPageState extends State<HistoryPage> {
   final sportItemService = SportItemService();
 
   @override
+  void initState() {
+    super.initState();
+
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId != null) {
+      fireStoreBookingService.clearUserExpiredBookings(userId);
+    }
+  }
+
+  @override
   void dispose() {
     searchController.dispose();
     super.dispose();

@@ -115,6 +115,8 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
+    fireStoreBookingService.clearExpiredBookings(form.date!);
+
     return StreamBuilder<List<Booking>>(
       stream: fireStoreBookingService.getBookingsStream(
         form.itemId!,

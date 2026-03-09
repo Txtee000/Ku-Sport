@@ -154,16 +154,36 @@ class FireStoreBookingService {
     final form = ref.read(bookingProvider);
 
     try {
-      DocumentReference docRef = await _db.collection("booking").add({
-        "itemId": form.itemId,
-        "date": form.date,
-        "startTime": form.startTime,
-        "endTime": form.endTime,
-        "quantity": form.quantity,
-        "userId": FirebaseAuth.instance.currentUser!.uid,
-        "type": form.type,
-        "status": status,
-      });
+      DocumentReference docRef;
+
+      DateTime now = DateTime.now();
+      DateTime expirationTime = now.add(const Duration(minutes: 10));
+      Timestamp paymentExpiresAt = Timestamp.fromDate(expirationTime);
+
+      if (status == 'pending_payment') {
+        docRef = await _db.collection("booking").add({
+          "itemId": form.itemId,
+          "date": form.date,
+          "startTime": form.startTime,
+          "endTime": form.endTime,
+          "quantity": form.quantity,
+          "userId": FirebaseAuth.instance.currentUser!.uid,
+          "type": form.type,
+          "status": status,
+          "paymentExpiresAt": paymentExpiresAt,
+        });
+      } else {
+        docRef = await _db.collection("booking").add({
+          "itemId": form.itemId,
+          "date": form.date,
+          "startTime": form.startTime,
+          "endTime": form.endTime,
+          "quantity": form.quantity,
+          "userId": FirebaseAuth.instance.currentUser!.uid,
+          "type": form.type,
+          "status": status,
+        });
+      }
 
       return docRef.id;
     } catch (e) {
@@ -331,7 +351,79 @@ class FireStoreBookingService {
       final documentReference = _db.collection('booking').doc(docId);
       await documentReference.update(updates);
     } catch (e) {
+      print(e.toString());
+    }
+  }
+
+  Future<Booking?> getSingleBooking(String docId) async {
+    try {
+      DocumentSnapshot doc = await _db.collection('booking').doc(docId).get();
+      if (doc.exists) {
+        return Booking.fromFirestore(doc, doc.id);
+      }
+
+      return null;
+    } catch (e) {
       rethrow;
+    }
+  }
+
+  Future<void> clearExpiredBookings(DateTime currentTime) async {
+    try {
+      Timestamp currentTimestamp = Timestamp.fromDate(currentTime);
+
+      QuerySnapshot expiredQuery = await _db
+          .collection('booking')
+          .where(
+            'status',
+            isEqualTo: 'pending_payment',
+          ) // Only look at pending ones
+          .where(
+            'paymentExpiresAt',
+            isLessThan: currentTimestamp,
+          ) // Where time is up
+          .get();
+
+      if (expiredQuery.docs.isEmpty) {
+        return;
+      }
+
+      WriteBatch batch = _db.batch();
+
+      for (var doc in expiredQuery.docs) {
+        batch.update(doc.reference, {'status': 'expired'});
+      }
+
+      await batch.commit();
+    } catch (e) {
+      print('Error clearing expired bookings: $e');
+    }
+  }
+
+  Future<void> clearUserExpiredBookings(String userId) async {
+    try {
+      Timestamp currentTimestamp = Timestamp.now();
+
+      QuerySnapshot expiredQuery = await _db
+          .collection('booking')
+          .where('userId', isEqualTo: userId)
+          .where('status', isEqualTo: 'pending_payment')
+          .where('paymentExpiresAt', isLessThan: currentTimestamp)
+          .get();
+
+      if (expiredQuery.docs.isEmpty) {
+        return;
+      }
+
+      WriteBatch batch = _db.batch();
+
+      for (var doc in expiredQuery.docs) {
+        batch.update(doc.reference, {'status': 'expired'});
+      }
+
+      await batch.commit();
+    } catch (e) {
+      print('Error clearing expired bookings for user $userId: $e');
     }
   }
 }

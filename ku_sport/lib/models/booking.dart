@@ -10,6 +10,7 @@ class Booking implements Comparable<Booking> {
   final int quantity; // ใช้กับ equipment, place อาจเป็น 1 ตลอด
   final String?
   status; // pending_payment, expired, confirmed, cancelled, checked_in, complete
+  final Timestamp? paymentExpiresAt;
 
   Booking({
     this.type = "",
@@ -20,6 +21,7 @@ class Booking implements Comparable<Booking> {
     this.quantity = 1,
     this.status = "",
     this.docId = "",
+    this.paymentExpiresAt = null,
   });
 
   Booking copyWith({
@@ -31,6 +33,7 @@ class Booking implements Comparable<Booking> {
     int? quantity,
     String? status,
     String? docId,
+    Timestamp? paymentExpiresAt,
   }) {
     return Booking(
       type: type ?? this.type,
@@ -41,6 +44,7 @@ class Booking implements Comparable<Booking> {
       quantity: quantity ?? this.quantity,
       status: status ?? this.status,
       docId: docId ?? this.docId,
+      paymentExpiresAt: paymentExpiresAt ?? this.paymentExpiresAt,
     );
   }
 
@@ -57,6 +61,7 @@ class Booking implements Comparable<Booking> {
       endTime: data['endTime'],
       quantity: data['quantity'] ?? 1,
       status: data['status'] ?? "",
+      paymentExpiresAt: data['paymentExpiresAt'],
     );
   }
 
