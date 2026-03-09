@@ -48,24 +48,30 @@ class FireStoreAccountService{
         print("Account created and saved successfully");
       } catch (e) {
         print("Error creating account: $e");
+        rethrow;
       }
     }
     Future<String> uploadProfileImageToStorage(String localPath) async {
-      final file = File(localPath);
+      try {
+        final file = File(localPath);
 
-      final uid = _auth.currentUser?.uid;
-      final fileName = 'profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        final uid = _auth.currentUser?.uid;
+        final fileName = 'profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-      final ref = FirebaseStorage.instance.ref().child('users/$uid/profile/$fileName');
+        final ref = FirebaseStorage.instance.ref().child('users/$uid/profile/$fileName');
 
-      print("Loading...");
-      final task = await ref.putFile(
-        file,SettableMetadata(contentType: 'image/jpeg'),
-      );
+        print("Loading...");
+        final task = await ref.putFile(
+          file,SettableMetadata(contentType: 'image/jpeg'),
+        );
 
-      final url = await task.ref.getDownloadURL();
-      print("Finish");
-      return url;
+        final url = await task.ref.getDownloadURL();
+        print("Finish");
+        return url;
+      } catch (e) {
+        print("Error uploadProfileImageToStorage: $e");
+        rethrow;
+      }
     }
 
 
@@ -75,17 +81,27 @@ class FireStoreAccountService{
 
     // Read
     Future<String> getuid(String email, String password) async{
-      final auth = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-      final uid = auth.user!.uid;
-      return uid;
+      try {
+        final auth = await _auth.signInWithEmailAndPassword(
+          email: email.trim(),
+          password: password,
+        );
+        final uid = auth.user!.uid;
+        return uid;
+      } catch (e) {
+        print("Error getuid: $e");
+        rethrow;
+      }
     }
     // ดึงข้อมูลมาครั้งเดียว
     Future<DocumentSnapshot> getAccount(String uid) async{
-      final accountSnapshot = await _db.collection("account").doc(uid).get();
-      return accountSnapshot;
+      try {
+        final accountSnapshot = await _db.collection("account").doc(uid).get();
+        return accountSnapshot;
+      } catch (e) {
+        print("Error getAccount: $e");
+        rethrow;
+      }
     }
     // อัพเดตข้อมูลเเบบ realtime
     Stream<DocumentSnapshot> getAccountStream(String uid) {
@@ -120,10 +136,15 @@ class FireStoreAccountService{
     Future<void> updateAccountFields({
       required String uid,
       required Map<String, dynamic> data,
-    }) {
-      final cleaned = _sanitizeUpdateFields(data);
-      if (cleaned.isEmpty) return Future.value();
-      return _db.collection("account").doc(uid).update(cleaned);
+    }) async {
+      try {
+        final cleaned = _sanitizeUpdateFields(data);
+        if (cleaned.isEmpty) return;
+        await _db.collection("account").doc(uid).update(cleaned);
+      } catch (e) {
+        print("Error updateAccountFields: $e");
+        rethrow;
+      }
     }
 
     Future<void> updateAccount({
@@ -141,8 +162,13 @@ class FireStoreAccountService{
 
 
     // Delete
-    Future<void> deleteAccount(WidgetRef ref){
-      final form = ref.read(userProvider);
-      return _db.collection("account").doc(form.id).delete();
+    Future<void> deleteAccount(WidgetRef ref) async{
+      try {
+        final form = ref.read(userProvider);
+        await _db.collection("account").doc(form.id).delete();
+      } catch (e) {
+        print("Error deleteAccount: $e");
+        rethrow;
+      }
     }
 }
