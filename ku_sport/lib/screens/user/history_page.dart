@@ -5,6 +5,7 @@ import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/service/booking_service.dart';
 import 'package:ku_sport/service/sport_item_service.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -15,7 +16,8 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   int sectionStatus = 0;
   bool sortDateAscending = false;
-  int statusFilterIndex = 0; // 0: ทั้งหมด, 1: อนุมัติ, 2: กำลังใช้งานอยู่, 3: หมดอายุ
+  int statusFilterIndex =
+      0; // 0: ทั้งหมด, 1: อนุมัติ, 2: กำลังใช้งานอยู่, 3: หมดอายุ
   String searchQuery = '';
   final TextEditingController searchController = TextEditingController();
   final fireStoreBookingService = FireStoreBookingService();
@@ -55,16 +57,19 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   String _resolveItemName(Booking booking, Map<String, SportItem> itemById) {
-    final item = itemById[booking.docId];
-    return item?.name ?? booking.docId ?? '-';
+    final item = itemById[booking.itemId];
+    return item?.name ?? booking.itemId ?? '-';
   }
 
-  String _resolveQuantityText(Booking booking, Map<String, SportItem> itemById) {
+  String _resolveQuantityText(
+    Booking booking,
+    Map<String, SportItem> itemById,
+  ) {
     if (booking.type == 'facility') {
       return '${booking.quantity} สนาม';
     }
 
-    final item = itemById[booking.docId];
+    final item = itemById[booking.itemId];
     if (item is Equipment) {
       return '${booking.quantity} ${item.noun}';
     }
@@ -76,7 +81,7 @@ class _HistoryPageState extends State<HistoryPage> {
     Booking booking,
     Map<String, SportItem> itemById,
   ) {
-    final item = itemById[booking.docId];
+    final item = itemById[booking.itemId];
     if (item is Equipment) return item.noun;
     return 'ชิ้น';
   }
@@ -142,14 +147,11 @@ class _HistoryPageState extends State<HistoryPage> {
 
   bool _matchStatusFilter(Booking booking) {
     if (statusFilterIndex == 0) return true;
-    final status = _bookingStatusView(booking).text;
+    final status = booking.status;
     return status == _statusFilterView().text;
   }
 
-  bool _matchSearch(
-    Booking booking,
-    String itemName,
-  ) {
+  bool _matchSearch(Booking booking, String itemName) {
     final q = searchQuery.trim().toLowerCase();
     if (q.isEmpty) return true;
 
@@ -237,9 +239,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       ),
                     ),
                     child: Text(
-                      sortDateAscending
-                          ? 'Newest'
-                          : 'Oldest',
+                      sortDateAscending ? 'Newest' : 'Oldest',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         color: Color.fromRGBO(60, 60, 60, 1),
@@ -309,14 +309,24 @@ class _HistoryPageState extends State<HistoryPage> {
                   borderRadius: BorderRadius.circular(8),
                   color: const Color.fromRGBO(245, 245, 245, 1),
                 ),
-                child: const Text(
-                  'QR',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.bold,
-                    color: Color.fromRGBO(80, 80, 80, 1),
-                  ),
-                ),
+                child:
+                    (booking.status == 'confirmed' ||
+                        booking.status == 'checked_in' ||
+                        booking.status == 'completed')
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: QrImageView(
+                          data: 'ku-sport-booking-${booking.docId}',
+                        ),
+                      )
+                    : const Text(
+                        'QR',
+                        style: TextStyle(
+                          fontSize: 40,
+                          fontWeight: FontWeight.bold,
+                          color: Color.fromRGBO(80, 80, 80, 1),
+                        ),
+                      ),
               ),
             ],
           ),

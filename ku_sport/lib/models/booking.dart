@@ -1,19 +1,25 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Booking implements Comparable<Booking> {
-  final String type;
   final String? docId;
+  final String type;
+  final String? itemId;
   final DateTime? date; // booking date
   final int? startTime; // เวลาที่เริ่ม เช่น 13 (คือ 13.00)
   final int? endTime; // เวลาที่สิ้นสุดการจอง เหมือนเวลาเริ่ม
   final int quantity; // ใช้กับ equipment, place อาจเป็น 1 ตลอด
+  final String?
+  status; // pending_payment, expired, confirmed, cancelled, checked_in, complete
 
   Booking({
     this.type = "",
-    this.docId = "",
+    this.itemId = "",
     this.date = null,
     this.startTime = null,
     this.endTime = null,
     this.quantity = 1,
+    this.status = "",
+    this.docId = "",
   });
 
   Booking copyWith({
@@ -23,31 +29,36 @@ class Booking implements Comparable<Booking> {
     int? startTime,
     int? endTime,
     int? quantity,
+    String? status,
+    String? docId,
   }) {
     return Booking(
       type: type ?? this.type,
-      docId: itemId ?? this.docId,
+      itemId: itemId ?? this.itemId,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       date: date ?? this.date,
       quantity: quantity ?? this.quantity,
+      status: status ?? this.status,
+      docId: docId ?? this.docId,
     );
   }
 
-  factory Booking.fromFirestore(DocumentSnapshot doc) {
+  factory Booking.fromFirestore(DocumentSnapshot doc, String docId) {
     final data = doc.data() as Map<String, dynamic>;
 
     return Booking(
-      docId: data['itemId'] ?? doc.id,
+      docId: docId,
+      itemId: data['itemId'] ?? "",
       type: data['type'] ?? "",
       // จัดการเรื่องวันที่: แปลงจาก Timestamp เป็น DateTime
       date: data['date'] != null ? (data['date'] as Timestamp).toDate() : null,
       startTime: data['startTime'],
       endTime: data['endTime'],
       quantity: data['quantity'] ?? 1,
+      status: data['status'] ?? "",
     );
   }
-  
 
   @override
   int compareTo(Booking other) {

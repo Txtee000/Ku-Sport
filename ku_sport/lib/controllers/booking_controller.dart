@@ -1,13 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
+import 'package:ku_sport/screens/user/payment.dart';
 import '../providers/booking_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../screens/user/booking_page/booking_popup.dart';
 import '../models/equipment.dart';
 import '../service/sport_item_service.dart';
 import '../service/booking_service.dart';
-
 
 // -------------- calendar -------------- //
 bool isMatchDay(DateTime a, DateTime b) {
@@ -17,8 +18,8 @@ bool isMatchDay(DateTime a, DateTime b) {
 // -------------- booking -------------- //
 void increaseCount(WidgetRef ref, int count) {
   final form = ref.read(bookingProvider);
-  if (form.docId == null) return;
-  final item = ref.read(sportItemSingleProvider(form.docId!));
+  if (form.itemId == null) return;
+  final item = ref.read(sportItemSingleProvider(form.itemId!));
   if (item is! Equipment) return;
 
   // ตรวจสอบจำนวนอุปกรณ์ที่เหลือ
@@ -34,7 +35,6 @@ void decreaseCount(WidgetRef ref, int count) {
 
 // -------------- booking pop up -------------- //
 void openBookingPopup(BuildContext context, WidgetRef ref) {
-  
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -50,7 +50,7 @@ void printValue(WidgetRef ref) {
   final form = ref.watch(bookingProvider);
   print(FirebaseAuth.instance.currentUser!);
 
-  print("Item: ${form.docId}");
+  print("Item: ${form.itemId}");
   print("Date: ${form.date}");
   print("Start time: ${form.startTime}");
   print("End time: ${form.endTime}");
@@ -58,18 +58,23 @@ void printValue(WidgetRef ref) {
   print("type: ${form.type}");
 }
 
-
-Future<void> createBooking(WidgetRef ref) async {
+Future<String> createBooking(WidgetRef ref, String status) async {
   final fireStoreBookingService = FireStoreBookingService();
-  await fireStoreBookingService.addBooking(ref);  
-  ref.read(bookingProvider.notifier).reset();
+  final bookingId = await fireStoreBookingService.addBooking(ref, status);
+  // ref.read(bookingProvider.notifier).reset();
+
+  return bookingId!;
 }
 
-Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
+Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
   print("Waiting for add booking...");
-  if (!isFormValid(ref) || ref.read(bookingProvider).startTime == null || ref.read(bookingProvider).endTime == null) {
+  final booking = ref.read(bookingProvider);
+
+  if (!isFormValid(ref) ||
+      booking.startTime == null ||
+      booking.endTime == null) {
     print("Error");
-    Navigator.pop(context);    
+    Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Error: Please fill in all required fields.'),
@@ -81,26 +86,48 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const PopScope( // ใช้ PopScope กัน User กด Back บน Android
+    builder: (_) => const PopScope(
+      // ใช้ PopScope กัน User กด Back บน Android
       canPop: false,
       child: Center(child: CircularProgressIndicator()),
     ),
   );
   try {
-    await createBooking(ref);
+    final String bookingId; // get booking id after create booking
+    if (booking.type == 'facility') {
+      bookingId = await createBooking(ref, 'pending_payment');
+    } else {
+      bookingId = await createBooking(ref, 'confirmed');
+    }
 
     if (!context.mounted) return;
 
     // ปิด dialog ก่อน
     Navigator.of(context, rootNavigator: true).pop();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Booking Success!'), backgroundColor: Colors.green),
-    );
+    if (booking.type == 'facility') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (builder) {
+            return Payment(bookingId: bookingId);
+          },
+        ),
+      );
+    } else {
+      // if this is equipment
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Booking Success!'),
+          backgroundColor: Colors.green,
+        ),
+      );
 
-    Navigator.pop(context);
-    Navigator.pop(context);
+      Navigator.pop(context);
+      Navigator.pop(context);
 
+      ref.read(bookingProvider.notifier).reset();
+    }
   } catch (e) {
     if (!context.mounted) return;
 
@@ -116,12 +143,11 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
   }
 }
 
-
-bool isFormValid(WidgetRef ref){
-  if(ref.read(bookingProvider).docId == null) return false;
-  if(ref.read(bookingProvider).date == null) return false;
-  if(ref.read(bookingProvider).startTime == null) return false;
-  if(ref.read(bookingProvider).endTime == null) return false;
-  if(ref.read(bookingProvider).quantity == 0) return false;
+bool isFormValid(WidgetRef ref) {
+  if (ref.read(bookingProvider).itemId == null) return false;
+  if (ref.read(bookingProvider).date == null) return false;
+  if (ref.read(bookingProvider).startTime == null) return false;
+  if (ref.read(bookingProvider).endTime == null) return false;
+  if (ref.read(bookingProvider).quantity == 0) return false;
   return true;
 }

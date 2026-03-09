@@ -150,21 +150,25 @@ class FireStoreBookingService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   // create
-  Future<void> addBooking(WidgetRef ref) async {
+  Future<String?> addBooking(WidgetRef ref, String status) async {
     final form = ref.read(bookingProvider);
+
     try {
-      await _db.collection("booking").add({
-        "itemId": form.docId,
+      DocumentReference docRef = await _db.collection("booking").add({
+        "itemId": form.itemId,
         "date": form.date,
         "startTime": form.startTime,
         "endTime": form.endTime,
         "quantity": form.quantity,
         "userId": FirebaseAuth.instance.currentUser!.uid,
         "type": form.type,
+        "status": status,
       });
-      print("Booking create successfully");
+
+      return docRef.id;
     } catch (e) {
-      print("error add booking");
+      print("Error adding booking: $e");
+      return null;
     }
   }
 
@@ -175,10 +179,15 @@ class FireStoreBookingService {
         .collection("booking")
         .where("itemId", isEqualTo: docId)
         .where("date", isEqualTo: date)
+        .where(
+          "status",
+          whereNotIn: ["expired", "cancelled"],
+        ) // not include expire and cancelled
         .snapshots();
     return bookingStream.map(
-      (snapshot) =>
-          snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList(),
+      (snapshot) => snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
+          .toList(),
     );
   }
 
@@ -201,8 +210,9 @@ class FireStoreBookingService {
         )
         .snapshots();
     return bookingStream.map(
-      (snapshot) =>
-          snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList(),
+      (snapshot) => snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
+          .toList(),
     );
   }
 
@@ -224,8 +234,9 @@ class FireStoreBookingService {
         )
         .snapshots();
     return bookingStream.map(
-      (snapshot) =>
-          snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList(),
+      (snapshot) => snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
+          .toList(),
     );
   }
 
@@ -243,7 +254,7 @@ class FireStoreBookingService {
 
     return query.snapshots().map((snapshot) {
       final list = snapshot.docs
-          .map((doc) => Booking.fromFirestore(doc))
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
           .toList();
       list.sort((a, b) {
         if (a.date == null && b.date == null) return 0;
@@ -275,9 +286,11 @@ class FireStoreBookingService {
         .get();
 
     for (var doc in bookingList.docs) {
-      final b = Booking.fromFirestore(doc);
+      final b = Booking.fromFirestore(doc, doc.id);
 
       if (b.startTime == null || b.endTime == null) continue;
+      if (b.status == 'expired' || b.status == 'cancelled')
+        continue; // not show time that cancel or expired
 
       final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
 
@@ -305,11 +318,20 @@ class FireStoreBookingService {
         .get();
 
     for (var doc in bookingList.docs) {
-      final b = Booking.fromFirestore(doc);
+      final b = Booking.fromFirestore(doc, doc.id);
       if (b.quantity != null) {
         borrowed += b.quantity;
       }
     }
     return borrowed;
+  }
+
+  Future<void> updateBooking(String docId, Map<String, dynamic> updates) async {
+    try {
+      final documentReference = _db.collection('booking').doc(docId);
+      await documentReference.update(updates);
+    } catch (e) {
+      rethrow;
+    }
   }
 }
