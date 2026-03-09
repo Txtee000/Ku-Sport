@@ -17,7 +17,7 @@ class HomePageNavBar extends StatefulWidget {
 }
 
 class _HomePageNavBarState extends State<HomePageNavBar> {
-  int indexBottomNav = 1;
+  int indexBottomNav = 0;
 
   List pages = [HomePage(), HistoryPage(), SettingPage()];
 
@@ -122,6 +122,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             builder: (context) {
               return InfoSportPage(sportCategory: category);
             },
+            settings: RouteSettings(name: '/info')
           ),
         );
       },

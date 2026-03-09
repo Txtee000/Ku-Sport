@@ -5,7 +5,6 @@ import '../providers/booking_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../screens/user/booking_page/booking_popup.dart';
 import '../models/equipment.dart';
-import '../service/sport_item_service.dart';
 import '../service/booking_service.dart';
 
 
@@ -62,7 +61,7 @@ void printValue(WidgetRef ref) {
 Future<void> createBooking(WidgetRef ref) async {
   final fireStoreBookingService = FireStoreBookingService();
   await fireStoreBookingService.addBooking(ref);  
-  ref.read(bookingProvider.notifier).reset();
+  // ref.read(bookingProvider.notifier).reset();
 }
 
 Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
