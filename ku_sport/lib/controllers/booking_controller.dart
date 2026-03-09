@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../screens/user/booking_page/booking_popup.dart';
 import '../models/equipment.dart';
 import '../service/booking_service.dart';
-import '../screens/user/payment_page.dart';
 
 
 // -------------- calendar -------------- //
@@ -98,9 +97,8 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
       const SnackBar(content: Text('Booking Success!'), backgroundColor: Colors.green),
     );
 
-    // Navigator.pop(context);
-    // Navigator.pop(context);
-    Navigator.push(context, MaterialPageRoute(builder: (context) => PaymentPage()));
+    Navigator.pop(context);
+    Navigator.pop(context);
 
   } catch (e) {
     if (!context.mounted) return;
