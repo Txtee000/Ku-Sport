@@ -157,7 +157,7 @@ class FireStoreBookingService{
   // create
   Future<void> addBooking(WidgetRef ref) async {
     final form = ref.read(bookingProvider);
-    try{
+    try {
       await _db.collection("booking").add({
         "itemId": form.docId,
         "date": form.date,
@@ -169,9 +169,9 @@ class FireStoreBookingService{
         
       });
       print("Booking create successfully");
-    }
-    catch (e){
-      print("error add booking");
+    } catch (e) {
+      print("Error add booking: $e");
+      rethrow;
     }
   }
 
@@ -234,43 +234,53 @@ class FireStoreBookingService{
 
 
   Future<List<int>> getRangeBookedTime(String itemId, DateTime date) async{
-    final List<int> bookedTimeList = [];
-    var bookingList = await _db.collection("booking")
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .get();
+    try {
+      final List<int> bookedTimeList = [];
+      var bookingList = await _db.collection("booking")
+      .where("itemId", isEqualTo: itemId)
+      .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
+      .get();
 
-    for (var doc in bookingList.docs) {
-      final b = Booking.fromFirestore(doc);
+      for (var doc in bookingList.docs) {
+        final b = Booking.fromFirestore(doc);
 
-      if (b.startTime == null || b.endTime == null) continue;
+        if (b.startTime == null || b.endTime == null) continue;
 
-      final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
-      
-      for (final h in slots) {
-        if (!bookedTimeList.contains(h)) {
-          bookedTimeList.add(h);
+        final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
+        
+        for (final h in slots) {
+          if (!bookedTimeList.contains(h)) {
+            bookedTimeList.add(h);
+          }
         }
       }
+      bookedTimeList.sort();
+      return bookedTimeList;
+    } catch (e) {
+      print("Error getRangeBookedTime: $e");
+      rethrow;
     }
-    bookedTimeList.sort();
-    return bookedTimeList;
   }
 
 
   Future<int> getBorrowedQuantity(String itemId, DateTime date) async{
-    int borrowed = 0;
-    var bookingList = await _db.collection("booking")
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .get();
+    try {
+      int borrowed = 0;
+      var bookingList = await _db.collection("booking")
+      .where("itemId", isEqualTo: itemId)
+      .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
+      .get();
 
-    for (var doc in bookingList.docs) {
-      final b = Booking.fromFirestore(doc); 
-      if (b.quantity != null) {
-        borrowed += b.quantity;
+      for (var doc in bookingList.docs) {
+        final b = Booking.fromFirestore(doc); 
+        if (b.quantity != null) {
+          borrowed += b.quantity;
+        }
       }
+      return borrowed;
+    } catch (e) {
+      print("Error getBorrowedQuantity: $e");
+      rethrow;
     }
-    return borrowed;
   }
 }

@@ -45,7 +45,7 @@ class _SettingPageState extends State<SettingPage>{
         builder: (context, snapshot){
           if (snapshot.connectionState == ConnectionState.waiting) {
             // ขณะกำลังโหลดข้อมูล
-            return CircularProgressIndicator();
+            return Center(child: CircularProgressIndicator(),);
           }
           if (snapshot.hasError) {
             // ถ้ามีข้อผิดพลาด
@@ -217,6 +217,12 @@ class CustomTextField extends StatefulWidget{
 }
 class _CustomTextFieldState extends State<CustomTextField>{
   FireStoreAccountService fireStoreAccountService = FireStoreAccountService();
+
+  @override
+  void dispose() {
+    widget.textController.dispose();
+    super.dispose();
+  }
     
   
   void openBox(BuildContext context, {String? text}) {
