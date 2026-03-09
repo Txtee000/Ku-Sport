@@ -166,6 +166,7 @@ class FireStoreBookingService{
         "quantity": form.quantity,
         "userId": FirebaseAuth.instance.currentUser!.uid,
         "type": form.type,
+        "status": form.type == "facility" ? "pending_payment" : "confirmed",
         
       });
       print("Booking create successfully");

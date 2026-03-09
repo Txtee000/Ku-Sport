@@ -5,6 +5,8 @@ import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/service/booking_service.dart';
 import 'package:ku_sport/service/sport_item_service.dart';
+import 'package:ku_sport/controllers/history_controller.dart';
+
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -15,7 +17,7 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   int sectionStatus = 0;
   bool sortDateAscending = false;
-  int statusFilterIndex = 0; // 0: ทั้งหมด, 1: อนุมัติ, 2: กำลังใช้งานอยู่, 3: หมดอายุ
+  int statusFilterIndex = 0; 
   String searchQuery = '';
   final TextEditingController searchController = TextEditingController();
   final fireStoreBookingService = FireStoreBookingService();
@@ -81,69 +83,22 @@ class _HistoryPageState extends State<HistoryPage> {
     return 'ชิ้น';
   }
 
-  // show status
-  ({String text, Color textColor, Color bgColor}) _bookingStatusView(
-    Booking booking,
-  ) {
-    final now = DateTime.now();
-    final d = booking.date!;
-    final start = DateTime(d.year, d.month, d.day, booking.startTime!);
-    final end = DateTime(d.year, d.month, d.day, booking.endTime!);
 
-    if (now.isBefore(start)) {
-      return (
-        text: 'อนุมัติ',
-        textColor: const Color.fromRGBO(0, 109, 73, 1),
-        bgColor: const Color.fromRGBO(138, 191, 153, 1),
-      );
-    }
-    if (now.isBefore(end)) {
-      return (
-        text: 'กำลังใช้งานอยู่',
-        textColor: const Color.fromRGBO(29, 100, 203, 1),
-        bgColor: const Color.fromRGBO(146, 198, 236, 1),
-      );
-    }
-    return (
-      text: 'หมดอายุ',
-      textColor: const Color.fromRGBO(65, 65, 65, 1),
-      bgColor: const Color.fromRGBO(209, 209, 209, 1),
-    );
+  String? _bookingStatusFromDb(Booking booking) {
+    return booking.status;
   }
+  
 
-  ({String text, Color textColor, Color bgColor}) _statusFilterView() {
-    if (statusFilterIndex == 1) {
-      return (
-        text: 'อนุมัติ',
-        textColor: const Color.fromRGBO(0, 109, 73, 1),
-        bgColor: const Color.fromRGBO(138, 191, 153, 1),
-      );
-    }
-    if (statusFilterIndex == 2) {
-      return (
-        text: 'กำลังใช้งานอยู่',
-        textColor: const Color.fromRGBO(29, 100, 203, 1),
-        bgColor: const Color.fromRGBO(146, 198, 236, 1),
-      );
-    }
-    if (statusFilterIndex == 3) {
-      return (
-        text: 'หมดอายุ',
-        textColor: const Color.fromRGBO(65, 65, 65, 1),
-        bgColor: const Color.fromRGBO(209, 209, 209, 1),
-      );
-    }
-    return (
-      text: 'ทั้งหมด',
-      textColor: const Color.fromRGBO(70, 70, 70, 1),
-      bgColor: const Color.fromRGBO(220, 220, 220, 1),
-    );
-  }
+  bool _matchStatusFilter(Booking booking, int statusFilterIndex) {
+    final status = (booking.status ?? '').toLowerCase();
+    const inactiveStatuses = {'expired', 'complete', 'cancelled'};
 
-  bool _matchStatusFilter(Booking booking) {
     if (statusFilterIndex == 0) return true;
-    final status = _bookingStatusView(booking).text;
-    return status == _statusFilterView().text;
+    if (statusFilterIndex == 1) return status == 'pending_payment';
+    if (statusFilterIndex == 2) return inactiveStatuses.contains(status);
+    if (statusFilterIndex == 3) return status == 'confirmed';
+    if (statusFilterIndex == 4) return status == 'checked_in';
+    return true;
   }
 
   bool _matchSearch(
@@ -170,7 +125,7 @@ class _HistoryPageState extends State<HistoryPage> {
   ) {
     final filtered = source.where((booking) {
       final itemName = _resolveItemName(booking, itemById);
-      return _matchStatusFilter(booking) && _matchSearch(booking, itemName);
+      return _matchStatusFilter(booking, statusFilterIndex) && _matchSearch(booking, itemName);
     }).toList();
 
     filtered.sort((a, b) {
@@ -191,7 +146,7 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _filterBar() {
-    final statusView = _statusFilterView();
+    final statusView = statusFilterView(statusFilterIndex);
     return Container(
       color: const Color.fromRGBO(232, 232, 232, 1),
       padding: const EdgeInsets.only(left: 16, top: 8, right: 16, bottom: 4),
@@ -253,7 +208,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 child: GestureDetector(
                   onTap: () {
                     setState(() {
-                      statusFilterIndex = (statusFilterIndex + 1) % 4;
+                      statusFilterIndex = (statusFilterIndex + 1) % 5;
                     });
                   },
                   child: Container(
@@ -332,7 +287,9 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _itemCard(Booking booking, Map<String, SportItem> itemById) {
-    final status = _bookingStatusView(booking);
+    final statusFromDb = _bookingStatusFromDb(booking) ?? '';
+    final isPendingPayment = statusFromDb == 'pending_payment';
+    final status = bookingStatusView(booking);
     final isEquipment = booking.type == 'equipment';
     final title = isEquipment
         ? '${_resolveItemName(booking, itemById)} x${booking.quantity} ${_resolveEquipmentNoun(booking, itemById)}'
@@ -344,13 +301,23 @@ class _HistoryPageState extends State<HistoryPage> {
     final end = '${endHour.toString().padLeft(2, '0')}:00';
 
     return Padding(
+      key: ValueKey(
+        '${booking.docId}_${booking.date}_${booking.startTime}_$statusFromDb',
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(28),
         child: InkWell(
           borderRadius: BorderRadius.circular(28),
-          onTap: () => _showQrPlaceholderPopup(booking, itemById),
+          onTap: () {
+            if (isPendingPayment) {
+              // TODO: connect with payment page
+              (){};
+              return;
+            }
+            _showQrPlaceholderPopup(booking, itemById);
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Column(
@@ -456,10 +423,10 @@ class _HistoryPageState extends State<HistoryPage> {
                           width: 2,
                         ),
                       ),
-                      child: const Icon(
-                        Icons.qr_code_2,
-                        size: 36,
-                        color: Color.fromRGBO(20, 20, 20, 1),
+                      child: Icon(
+                        isPendingPayment ? Icons.monetization_on_outlined : Icons.qr_code_2,
+                        size: isPendingPayment ? 28 : 36,
+                        color: const Color.fromRGBO(20, 20, 20, 1),
                       ),
                     ),
                   ],

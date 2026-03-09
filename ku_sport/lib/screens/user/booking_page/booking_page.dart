@@ -110,7 +110,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
     final form = ref.watch(bookingProvider);
     final FireStoreBookingService fireStoreBookingService = FireStoreBookingService();
 
-
+    
     if (form.docId == null || form.date == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -337,6 +337,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
               child: Container(
                 child: Column(
                   children: [
+
                     Center(
                       child: (form.docId == null)
                           ? const CircularProgressIndicator()
@@ -358,6 +359,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
                               },
                             ),
                     ),
+                    
                     Expanded(child: _section(ref)),
                     SizedBox(height: 20),
                     GestureDetector(
