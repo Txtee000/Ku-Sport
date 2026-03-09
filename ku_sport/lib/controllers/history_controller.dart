@@ -11,24 +11,24 @@ import 'package:ku_sport/models/booking.dart';
     }
     if (statusFilterIndex == 2) {
       return (
-        text: 'Inactive',
-        textColor: Colors.grey[800]!,
-        bgColor: Colors.grey[400]!,
-      );      
-    }
-    if (statusFilterIndex == 3) {
-      return (
         text: 'Confirmed',
         textColor: Colors.green[800]!,
         bgColor: Colors.green[300]!,
       );
     }
-    if (statusFilterIndex == 4) {
+    if (statusFilterIndex == 3) {
       return (
         text: 'Checked in',
         textColor: Colors.blue[900]!,
         bgColor: Colors.blue[300]!,
       );
+    }
+    if (statusFilterIndex == 4) {
+      return (
+        text: 'Inactive',
+        textColor: Colors.grey[800]!,
+        bgColor: Colors.grey[400]!,
+      );      
     }
     return (
       text: 'All',
