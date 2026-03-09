@@ -95,7 +95,7 @@ class InfoSportPage extends ConsumerWidget {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.only(top: 16, bottom: 30),
+                  padding: const EdgeInsets.only(top: 16, bottom: 30, left: 12),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     // Pass the context alongside the item
@@ -159,6 +159,7 @@ class InfoSportPage extends ConsumerWidget {
                           builder: (context) {
                             return BookingItemPage();
                           },
+                          
                         ),
                       );
                       ref.read(bookingProvider.notifier).reset();

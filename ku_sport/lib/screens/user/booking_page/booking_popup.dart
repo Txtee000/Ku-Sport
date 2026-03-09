@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
 import '../../../providers/booking_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../service/sport_item_service.dart';
-import '../../../models/sport_item.dart';
+import 'package:ku_sport/screens/user/payment_page.dart';
 import '../../../service/booking_service.dart';
 import '../../../controllers/booking_controller.dart';
 
@@ -286,13 +285,42 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
                 ),
               ),
               SizedBox(width: 20),
+              // GestureDetector(
+              //   onTap: () => {
+                  
+              //     ref.read(bookingProvider.notifier).setStartTime(firstTimeSelected),
+              //     ref.read(bookingProvider.notifier).setEndTime(lastTimeSelected),
+
+              //     onBookingPressed(context,ref),
+              //   },
+              //   child: Container(
+              //     width: 160,
+              //     height: 60,
+              //     alignment: Alignment.center,
+              //     decoration: BoxDecoration(
+              //       color: Color.fromRGBO(31, 180, 96, 1),
+              //       borderRadius: BorderRadius.circular(10),
+              //       boxShadow: [
+              //         BoxShadow(
+              //           color: const Color.fromARGB(255,255,255,255,).withOpacity(0.35), // สีเงา
+              //           offset: const Offset(0, 4), // เงาลงด้านล่าง
+              //           blurRadius: 4, // ความฟุ้ง
+              //           spreadRadius: 1, // การกระจายเงา
+              //         ),
+              //       ],
+              //     ),
+              //     child: Text(
+              //       "Confirm",
+              //       style: TextStyle(fontSize: 24, color: Colors.white),
+              //     ),
+              //   ),
+              // ),
               GestureDetector(
                 onTap: () => {
                   
                   ref.read(bookingProvider.notifier).setStartTime(firstTimeSelected),
                   ref.read(bookingProvider.notifier).setEndTime(lastTimeSelected),
-
-                  onBookingPressed(context,ref),
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => PaymentPage())),
                 },
                 child: Container(
                   width: 160,
@@ -311,7 +339,7 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
                     ],
                   ),
                   child: Text(
-                    "Confirm",
+                    "Payment",
                     style: TextStyle(fontSize: 24, color: Colors.white),
                   ),
                 ),

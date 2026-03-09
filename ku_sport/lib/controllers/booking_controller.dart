@@ -5,8 +5,8 @@ import '../providers/booking_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../screens/user/booking_page/booking_popup.dart';
 import '../models/equipment.dart';
-import '../service/sport_item_service.dart';
 import '../service/booking_service.dart';
+import '../screens/user/payment_page.dart';
 
 
 // -------------- calendar -------------- //
@@ -62,7 +62,7 @@ void printValue(WidgetRef ref) {
 Future<void> createBooking(WidgetRef ref) async {
   final fireStoreBookingService = FireStoreBookingService();
   await fireStoreBookingService.addBooking(ref);  
-  ref.read(bookingProvider.notifier).reset();
+  // ref.read(bookingProvider.notifier).reset();
 }
 
 Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
@@ -98,8 +98,9 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async{
       const SnackBar(content: Text('Booking Success!'), backgroundColor: Colors.green),
     );
 
-    Navigator.pop(context);
-    Navigator.pop(context);
+    // Navigator.pop(context);
+    // Navigator.pop(context);
+    Navigator.push(context, MaterialPageRoute(builder: (context) => PaymentPage()));
 
   } catch (e) {
     if (!context.mounted) return;
