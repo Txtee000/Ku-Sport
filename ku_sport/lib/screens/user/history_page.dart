@@ -321,20 +321,22 @@ class _HistoryPageState extends State<HistoryPage> {
                 ),
                 child:
                     (booking.status == 'confirmed' ||
-                        booking.status == 'checked_in' ||
-                        booking.status == 'completed')
+                        booking.status == 'checked_in')
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(10),
                         child: QrImageView(
                           data: 'ku-sport-booking-${booking.docId}',
                         ),
                       )
-                    : const Text(
-                        'QR',
-                        style: TextStyle(
-                          fontSize: 40,
-                          fontWeight: FontWeight.bold,
-                          color: Color.fromRGBO(80, 80, 80, 1),
+                    : Center(
+                        child: Text(
+                          'Qr code show when status is confirmed or checked in',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromRGBO(80, 80, 80, 1),
+                          ),
                         ),
                       ),
               ),

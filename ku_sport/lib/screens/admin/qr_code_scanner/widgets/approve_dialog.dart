@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../models/booking.dart';
 import '../../../../providers/sport_item_provider.dart';
@@ -85,9 +86,19 @@ class _BookingActionDialogState extends ConsumerState<BookingApproveDialog> {
                           leading: booking.type == 'facility'
                               ? const Icon(Icons.location_on)
                               : const Icon(Icons.fitness_center),
-                          title: Text("${data.name}"),
-                          subtitle: Text(
-                            '${booking.startTime.toString().padLeft(2, '0')}:00 - ${booking.endTime.toString().padLeft(2, '0')}:00',
+                          title: booking.type == 'facility'
+                              ? Text("${data.name}")
+                              : Text("${data.name} ${booking.quantity}x"),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                DateFormat('yyyy-MM-dd').format(booking.date!),
+                              ),
+                              Text(
+                                '${booking.startTime.toString().padLeft(2, '0')}:00 - ${booking.endTime.toString().padLeft(2, '0')}:00',
+                              ),
+                            ],
                           ),
                         ),
                       ],

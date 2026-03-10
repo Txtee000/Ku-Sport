@@ -83,10 +83,22 @@ class _QrCodeScannerState extends ConsumerState<QrCodeScanner> {
                                 Navigator.pop(context);
                               },
                             );
+                          } else if (booking.status == 'complete') {
+                            return AlertDialog(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              title: Text('booking completed'),
+                            );
                           }
                         }
 
-                        return Center(child: Text('No data found'));
+                        return AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          title: Text('No data found'),
+                        );
                       },
                     );
                   },
