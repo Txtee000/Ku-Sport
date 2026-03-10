@@ -12,6 +12,7 @@ class Booking implements Comparable<Booking> {
   final String?
   status; // pending_payment, expired, confirmed, cancelled, checked_in, complete
   final Timestamp? paymentExpiresAt;
+  final int? price;
 
   Booking({
     this.type = "",
@@ -24,6 +25,7 @@ class Booking implements Comparable<Booking> {
     this.docId = "",
     this.paymentExpiresAt = null,
     this.userId = "",
+    this.price = 0,
   });
 
   Booking copyWith({
@@ -37,6 +39,7 @@ class Booking implements Comparable<Booking> {
     String? docId,
     Timestamp? paymentExpiresAt,
     String? userId,
+    int? price,
   }) {
     return Booking(
       type: type ?? this.type,
@@ -49,6 +52,7 @@ class Booking implements Comparable<Booking> {
       docId: docId ?? this.docId,
       paymentExpiresAt: paymentExpiresAt ?? this.paymentExpiresAt,
       userId: userId ?? this.userId,
+      price: price,
     );
   }
 
@@ -67,6 +71,7 @@ class Booking implements Comparable<Booking> {
       status: data['status'] ?? "",
       paymentExpiresAt: data['paymentExpiresAt'],
       userId: data['userId'] ?? "",
+      price: data['price'] ?? 0,
     );
   }
 

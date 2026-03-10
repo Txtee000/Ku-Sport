@@ -8,15 +8,18 @@ import 'package:image_picker/image_picker.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/service/booking_service.dart';
 
-class Payment extends StatefulWidget {
+import '../../providers/sport_item_provider.dart';
+
+class Payment extends ConsumerStatefulWidget {
   final String bookingId;
-  const Payment({super.key, required this.bookingId});
+  final String name;
+  const Payment({super.key, required this.bookingId, required this.name});
 
   @override
-  State<Payment> createState() => _PaymentState();
+  ConsumerState<Payment> createState() => _PaymentState();
 }
 
-class _PaymentState extends State<Payment> {
+class _PaymentState extends ConsumerState<Payment> {
   File? selectedImage;
   final bookingService = FireStoreBookingService();
 
@@ -41,7 +44,7 @@ class _PaymentState extends State<Payment> {
       if (_timeRemaining.value.inSeconds <= 0) {
         _timer?.cancel();
 
-        bookingService.updateBooking(widget.bookingId, {'status': 'cancelled'});
+        bookingService.updateBooking(widget.bookingId, {'status': 'expired'});
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -128,6 +131,35 @@ class _PaymentState extends State<Payment> {
                         ],
                       );
                     },
+                  ),
+
+                  Container(
+                    height: 100,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
+                      children: [
+                        snapshot.data!.type == 'equipment'
+                            ? Text(
+                                'name : ${widget.name} ${snapshot.data!.quantity}x',
+                                style: TextStyle(fontSize: 20),
+                              )
+                            : Text(
+                                'name : ${widget.name}',
+                                style: TextStyle(fontSize: 20),
+                              ),
+                        Text(
+                          'Total : ${snapshot.data!.price} baht',
+                          style: TextStyle(fontSize: 15),
+                        ),
+                      ],
+                    ),
                   ),
 
                   Container(

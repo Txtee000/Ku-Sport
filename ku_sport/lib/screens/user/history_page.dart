@@ -31,6 +31,7 @@ class _HistoryPageState extends State<HistoryPage> {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId != null) {
       fireStoreBookingService.clearUserExpiredBookings(userId);
+      fireStoreBookingService.completeUserPastBookings(userId);
     }
   }
 
@@ -336,7 +337,10 @@ class _HistoryPageState extends State<HistoryPage> {
                 context,
                 MaterialPageRoute(
                   builder: (builder) {
-                    return Payment(bookingId: booking.docId!);
+                    return Payment(
+                      bookingId: booking.docId!,
+                      name: itemById[booking.itemId]!.name,
+                    );
                   },
                 ),
               );

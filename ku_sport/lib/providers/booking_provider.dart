@@ -12,11 +12,12 @@ class BookingNotifier extends Notifier<Booking> {
   void setStartTime(int? v) => state = state.copyWith(startTime: v);
   void setEndTime(int? v) => state = state.copyWith(endTime: v);
   void setQuantity(int v) => state = state.copyWith(quantity: v);
-  
+  void setPrice(int v) => state = state.copyWith(price: v);
+
   // รีเซ็ตข้อมูล
   void reset() => state = Booking();
 }
 
-final bookingProvider = NotifierProvider<BookingNotifier, Booking>(BookingNotifier.new);
-
-
+final bookingProvider = NotifierProvider<BookingNotifier, Booking>(
+  BookingNotifier.new,
+);
