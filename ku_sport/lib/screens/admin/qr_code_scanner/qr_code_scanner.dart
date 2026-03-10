@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ku_sport/models/booking.dart';
+import 'package:ku_sport/models/sport_item.dart';
+import 'package:ku_sport/providers/sport_item_provider.dart';
+import 'package:ku_sport/screens/admin/qr_code_scanner/widgets/approve_dialog.dart';
+import 'package:ku_sport/service/account_service.dart';
+import 'package:ku_sport/service/booking_service.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_scanner_overlay/qr_scanner_overlay.dart';
 
-class QrCodeScanner extends StatefulWidget {
+class QrCodeScanner extends ConsumerStatefulWidget {
   const QrCodeScanner({super.key});
 
   @override
-  State<QrCodeScanner> createState() => _QrCodeScannerState();
+  ConsumerState<QrCodeScanner> createState() => _QrCodeScannerState();
 }
 
-class _QrCodeScannerState extends State<QrCodeScanner> {
+class _QrCodeScannerState extends ConsumerState<QrCodeScanner> {
   late MobileScannerController cameraController;
+  final bookingService = FireStoreBookingService();
 
   @override
   void initState() {
@@ -38,74 +46,50 @@ class _QrCodeScannerState extends State<QrCodeScanner> {
                 await cameraController.stop();
                 await showDialog(
                   context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Booking Approval'),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    content: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 10,
-                      children: [
-                        Center(
-                          child: CircleAvatar(
-                            backgroundImage: AssetImage(
-                              'assets/images/profile/profilePlaceholder.png',
-                            ),
-                            radius: 40,
-                          ),
-                        ),
-                        Text("Firstname Lastname"),
-                        Card(
-                          child: Column(
-                            children: [
-                              ListTile(
-                                leading: Icon(Icons.location_on),
-                                title: Text("Basketball court"),
-                                subtitle: Text('12.00 - 13.00'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    actions: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () {
-                                // await Future.delayed(const Duration(milliseconds: 200));
-                                // await cameraController.start();
+                  builder: (context) {
+                    return FutureBuilder(
+                      future: bookingService.getSingleBooking(
+                        qr.substring('ku-sport-booking-'.length),
+                      ),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        } else if (snapshot.hasError) {
+                          return Text('Error: ${snapshot.error}');
+                        } else if (snapshot.hasData) {
+                          Booking booking = snapshot.data!;
+                          if (booking.status == 'confirmed') {
+                            return BookingApproveDialog(
+                              title: 'Approve booking',
+                              booking: booking,
+                              onConfirm: () {
+                                bookingService.updateBooking(booking.docId!, {
+                                  'status': 'checked_in',
+                                });
                                 Navigator.pop(context);
                               },
-                              style: ElevatedButton.styleFrom(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              child: const Text('Cancel'),
-                            ),
-                          ),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () {},
-                              style: ElevatedButton.styleFrom(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              child: const Text('Confirm'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                            );
+                          } else if (booking.status == 'checked_in') {
+                            return BookingApproveDialog(
+                              title: 'Finish booking',
+                              booking: booking,
+                              onConfirm: () {
+                                bookingService.updateBooking(booking.docId!, {
+                                  'status': 'complete',
+                                });
+                                Navigator.pop(context);
+                              },
+                            );
+                          }
+                        }
+
+                        return Center(child: Text('No data found'));
+                      },
+                    );
+                  },
                 );
                 await cameraController.start();
               } else {

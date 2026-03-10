@@ -106,6 +106,7 @@ class _PaymentState extends State<Payment> {
                     valueListenable: _timeRemaining,
                     builder: (context, duration, child) {
                       return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         spacing: 5,
                         children: [
                           const Text(

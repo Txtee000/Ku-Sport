@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Booking implements Comparable<Booking> {
   final String? docId;
+  final String? userId;
   final String type;
   final String? itemId;
   final DateTime? date; // booking date
@@ -22,6 +23,7 @@ class Booking implements Comparable<Booking> {
     this.status = "",
     this.docId = "",
     this.paymentExpiresAt = null,
+    this.userId = "",
   });
 
   Booking copyWith({
@@ -34,6 +36,7 @@ class Booking implements Comparable<Booking> {
     String? status,
     String? docId,
     Timestamp? paymentExpiresAt,
+    String? userId,
   }) {
     return Booking(
       type: type ?? this.type,
@@ -45,6 +48,7 @@ class Booking implements Comparable<Booking> {
       status: status ?? this.status,
       docId: docId ?? this.docId,
       paymentExpiresAt: paymentExpiresAt ?? this.paymentExpiresAt,
+      userId: userId ?? this.userId,
     );
   }
 
@@ -62,6 +66,7 @@ class Booking implements Comparable<Booking> {
       quantity: data['quantity'] ?? 1,
       status: data['status'] ?? "",
       paymentExpiresAt: data['paymentExpiresAt'],
+      userId: data['userId'] ?? "",
     );
   }
 

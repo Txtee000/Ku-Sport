@@ -9,140 +9,132 @@ import 'package:ku_sport/providers/register_provider.dart';
 import 'package:ku_sport/providers/user_provider.dart';
 import 'dart:io';
 
+class FireStoreAccountService {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final _auth = FirebaseAuth.instance;
 
-
-class FireStoreAccountService{
-    final FirebaseFirestore _db = FirebaseFirestore.instance;
-    final _auth = FirebaseAuth.instance;
-
-
-    // Create
-    Future<void> addAccount(WidgetRef ref) async {
-      final form = ref.read(registerProvider);
-      try {
-        final auth = await _auth.createUserWithEmailAndPassword(
-          email: form.email,
-          password: form.password,
-        );
-        final uid = auth.user!.uid;
-
-        if(form.imageUrl != ""){
-          final String downloadUrl = await uploadProfileImageToStorage(form.imageUrl);
-          ref.read(registerProvider.notifier).setImageUrl(downloadUrl);
-        }
-        final updateForm = ref.read(registerProvider); 
-  
-
-        await _db.collection("account").doc(uid).set({
-          'uid': uid,
-          'username': updateForm.username.trim(),
-          'firstname': updateForm.firstname.trim(),
-          'lastname': updateForm.lastname.trim(),
-          'email': updateForm.email.trim(),
-          'phone': updateForm.phone.trim(),
-          'gender': updateForm.gender,
-          'imageUrl': updateForm.imageUrl.trim(),
-          'status': true, // false ระงับบัญชี
-        });
-
-        print("Account created and saved successfully");
-      } catch (e) {
-        print("Error creating account: $e");
-      }
-    }
-    Future<String> uploadProfileImageToStorage(String localPath) async {
-      final file = File(localPath);
-
-      final uid = _auth.currentUser?.uid;
-      final fileName = 'profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
-
-      final ref = FirebaseStorage.instance.ref().child('users/$uid/profile/$fileName');
-
-      print("Loading...");
-      final task = await ref.putFile(
-        file,SettableMetadata(contentType: 'image/jpeg'),
-      );
-
-      final url = await task.ref.getDownloadURL();
-      print("Finish");
-      return url;
-    }
-
-
-
-
-
-
-    // Read
-    Future<String> getuid(String email, String password) async{
-      final auth = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
+  // Create
+  Future<void> addAccount(WidgetRef ref) async {
+    final form = ref.read(registerProvider);
+    try {
+      final auth = await _auth.createUserWithEmailAndPassword(
+        email: form.email,
+        password: form.password,
       );
       final uid = auth.user!.uid;
-      return uid;
-    }
-    // ดึงข้อมูลมาครั้งเดียว
-    Future<DocumentSnapshot> getAccount(String uid) async{
-      final accountSnapshot = await _db.collection("account").doc(uid).get();
-      return accountSnapshot;
-    }
-    // อัพเดตข้อมูลเเบบ realtime
-    Stream<DocumentSnapshot> getAccountStream(String uid) {
-      final accountStream = _db.collection("account").doc(uid).snapshots();
-      return accountStream;
-    }
 
+      if (form.imageUrl != "") {
+        final String downloadUrl = await uploadProfileImageToStorage(
+          form.imageUrl,
+        );
+        ref.read(registerProvider.notifier).setImageUrl(downloadUrl);
+      }
+      final updateForm = ref.read(registerProvider);
 
-    // Update
-    Map<String, dynamic> _sanitizeUpdateFields(Map<String, dynamic> data) {
-      const allowedFields = <String>{
-        'username',
-        'firstname',
-        'lastname',
-        'email',
-        'phone',
-        'gender',
-        'imageType',
-        'imageAvatar',
-        'imageUrl',
-        'status',
-      };
-
-      final cleaned = <String, dynamic>{};
-      data.forEach((key, value) {
-        if (!allowedFields.contains(key) || value == null) return;
-        cleaned[key] = value is String ? value.trim() : value;
+      await _db.collection("account").doc(uid).set({
+        'uid': uid,
+        'username': updateForm.username.trim(),
+        'firstname': updateForm.firstname.trim(),
+        'lastname': updateForm.lastname.trim(),
+        'email': updateForm.email.trim(),
+        'phone': updateForm.phone.trim(),
+        'gender': updateForm.gender,
+        'imageUrl': updateForm.imageUrl.trim(),
+        'status': true, // false ระงับบัญชี
       });
-      return cleaned;
+
+      print("Account created and saved successfully");
+    } catch (e) {
+      print("Error creating account: $e");
     }
+  }
 
-    Future<void> updateAccountFields({
-      required String uid,
-      required Map<String, dynamic> data,
-    }) {
-      final cleaned = _sanitizeUpdateFields(data);
-      if (cleaned.isEmpty) return Future.value();
-      return _db.collection("account").doc(uid).update(cleaned);
-    }
+  Future<String> uploadProfileImageToStorage(String localPath) async {
+    final file = File(localPath);
 
-    Future<void> updateAccount({
-      required String uid,
-      required Map<String, dynamic> userData,
-      // required String img
-    }){
-      return updateAccountFields(uid: uid, data: userData);
-    }
+    final uid = _auth.currentUser?.uid;
+    final fileName = 'profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
+    final ref = FirebaseStorage.instance.ref().child(
+      'users/$uid/profile/$fileName',
+    );
 
+    print("Loading...");
+    final task = await ref.putFile(
+      file,
+      SettableMetadata(contentType: 'image/jpeg'),
+    );
 
+    final url = await task.ref.getDownloadURL();
+    print("Finish");
+    return url;
+  }
 
+  // Read
+  Future<String> getuid(String email, String password) async {
+    final auth = await _auth.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+    final uid = auth.user!.uid;
+    return uid;
+  }
 
+  // ดึงข้อมูลมาครั้งเดียว
+  Future<DocumentSnapshot> getAccount(String uid) async {
+    final accountSnapshot = await _db.collection("account").doc(uid).get();
+    return accountSnapshot;
+  }
 
+  // อัพเดตข้อมูลเเบบ realtime
+  Stream<DocumentSnapshot> getAccountStream(String uid) {
+    final accountStream = _db.collection("account").doc(uid).snapshots();
+    return accountStream;
+  }
 
-    // Delete
-    Future<void> deleteAccount(WidgetRef ref){
-      final form = ref.read(userProvider);
-      return _db.collection("account").doc(form.id).delete();
-    }
+  // Update
+  Map<String, dynamic> _sanitizeUpdateFields(Map<String, dynamic> data) {
+    const allowedFields = <String>{
+      'username',
+      'firstname',
+      'lastname',
+      'email',
+      'phone',
+      'gender',
+      'imageType',
+      'imageAvatar',
+      'imageUrl',
+      'status',
+    };
+
+    final cleaned = <String, dynamic>{};
+    data.forEach((key, value) {
+      if (!allowedFields.contains(key) || value == null) return;
+      cleaned[key] = value is String ? value.trim() : value;
+    });
+    return cleaned;
+  }
+
+  Future<void> updateAccountFields({
+    required String uid,
+    required Map<String, dynamic> data,
+  }) {
+    final cleaned = _sanitizeUpdateFields(data);
+    if (cleaned.isEmpty) return Future.value();
+    return _db.collection("account").doc(uid).update(cleaned);
+  }
+
+  Future<void> updateAccount({
+    required String uid,
+    required Map<String, dynamic> userData,
+    // required String img
+  }) {
+    return updateAccountFields(uid: uid, data: userData);
+  }
+
+  // Delete
+  Future<void> deleteAccount(WidgetRef ref) {
+    final form = ref.read(userProvider);
+    return _db.collection("account").doc(form.id).delete();
+  }
 }

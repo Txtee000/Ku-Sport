@@ -201,7 +201,7 @@ class FireStoreBookingService {
         .where("date", isEqualTo: date)
         .where(
           "status",
-          whereNotIn: ["expired", "cancelled"],
+          whereNotIn: ["expired", "cancelled", 'complete'],
         ) // not include expire and cancelled
         .snapshots();
     return bookingStream.map(
@@ -309,7 +309,9 @@ class FireStoreBookingService {
       final b = Booking.fromFirestore(doc, doc.id);
 
       if (b.startTime == null || b.endTime == null) continue;
-      if (b.status == 'expired' || b.status == 'cancelled')
+      if (b.status == 'expired' ||
+          b.status == 'cancelled' ||
+          b.status == 'complete')
         continue; // not show time that cancel or expired
 
       final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
