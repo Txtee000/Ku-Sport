@@ -294,6 +294,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
   @override
   Widget build(BuildContext context) {
     final form = ref.watch(bookingProvider);
+    final item = ref.watch(sportItemSingleProvider(form.itemId!));
 
     if (form.date == null) {
       Future.delayed(Duration.zero, () {
@@ -318,6 +319,30 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
             Navigator.pop(context); // ใช้เพื่อย้อนกลับไปหน้าก่อนหน้า
           },
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (builder) {
+                  return AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    title: Text('Description', style: TextStyle(fontSize: 20)),
+                    content: item == null
+                        ? CircularProgressIndicator()
+                        : Text(
+                            item.description,
+                            style: TextStyle(fontSize: 15),
+                          ),
+                  );
+                },
+              );
+            },
+            icon: Icon(Icons.info_outline),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -351,9 +376,6 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
                           ? const CircularProgressIndicator()
                           : Builder(
                               builder: (context) {
-                                final item = ref.watch(
-                                  sportItemSingleProvider(form.itemId!),
-                                );
                                 if (item == null) {
                                   return const CircularProgressIndicator();
                                 }
