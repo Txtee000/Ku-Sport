@@ -25,12 +25,19 @@ class AdminInfoSportPage extends ConsumerWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.asset(
-              "assets/images/categoryPlaceholder.png",
-              height: 108,
-              width: 108,
-              fit: BoxFit.cover,
-            ),
+            child: item.image.isEmpty
+                ? Image.asset(
+                    "assets/images/categoryPlaceholder.png",
+                    height: 108,
+                    width: 108,
+                    fit: BoxFit.cover,
+                  )
+                : Image.network(
+                    item.image,
+                    height: 108,
+                    width: 108,
+                    fit: BoxFit.cover,
+                  ),
           ),
           const SizedBox(width: 20),
           Column(

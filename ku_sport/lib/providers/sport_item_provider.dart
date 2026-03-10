@@ -45,7 +45,11 @@ final sportItemFilterProvider =
     Provider.family<AsyncValue<List<SportItem>>, String>((ref, category) {
       final asyncItems = ref.watch(sportItemNotifierProvider);
       return asyncItems.whenData((items) {
-        return items.where((item) => item.category == category).toList();
+        final filteredList = items
+            .where((item) => item.category == category)
+            .toList();
+        filteredList.sort();
+        return filteredList;
       });
     });
 

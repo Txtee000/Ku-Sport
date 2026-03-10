@@ -6,6 +6,7 @@ import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/change_image.dart';
+import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/number_edit_dialog.dart';
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/text_edit_dialog.dart';
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/edit_sport_item_desc_dialog.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -115,6 +116,7 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                     spacing: 10,
                                     children: [
                                       _customTextEdit(
+                                        label: 'Name',
                                         text: sportItem.name,
                                         onPress: () {
                                           showTextEditDialog(
@@ -137,11 +139,12 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
 
                                       if (sportItem is Facility)
                                         _customTextEdit(
+                                          label: 'Price per hour',
                                           text: (sportItem as Facility)
                                               .pricePerHour
                                               .toString(),
                                           onPress: () {
-                                            showTextEditDialog(
+                                            showNumberEditDialog(
                                               context: context,
                                               title: 'Edit sport item price',
                                               labelText: 'Price per hour',
@@ -164,8 +167,9 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                           },
                                         ),
 
-                                      if (sportItem is Equipment)
+                                      if (sportItem is Equipment) ...[
                                         _customTextEdit(
+                                          label: 'Noun',
                                           text: (sportItem as Equipment).noun
                                               .toString(),
                                           onPress: () {
@@ -186,11 +190,105 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                             );
                                           },
                                         ),
+
+                                        _customTextEdit(
+                                          label: 'Quantity',
+                                          text: (sportItem as Equipment)
+                                              .quantity
+                                              .toString(),
+                                          onPress: () {
+                                            showNumberEditDialog(
+                                              context: context,
+                                              title: 'Change quantity',
+                                              labelText: 'Quantity',
+                                              initialValue: sportItem.quantity
+                                                  .toString(),
+                                              onConfirm: (value) => ref
+                                                  .read(
+                                                    sportItemNotifierProvider
+                                                        .notifier,
+                                                  )
+                                                  .updateItemFields(
+                                                    docId: sportItem.docId,
+                                                    updates: {
+                                                      'quantity': int.parse(
+                                                        value,
+                                                      ),
+                                                    },
+                                                  ),
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
                               ],
                             ),
+
+                            if (sportItem is Facility)
+                              Row(
+                                mainAxisSize: MainAxisSize.max,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                spacing: 10,
+                                children: [
+                                  Expanded(
+                                    child: _customTextEdit(
+                                      label: 'open time',
+                                      text: sportItem.openTime.toString(),
+                                      onPress: () {
+                                        showNumberEditDialog(
+                                          context: context,
+                                          title: 'Change open time',
+                                          labelText: 'Open time',
+                                          initialValue: sportItem.openTime
+                                              .toString(),
+                                          onConfirm: (value) => ref
+                                              .read(
+                                                sportItemNotifierProvider
+                                                    .notifier,
+                                              )
+                                              .updateItemFields(
+                                                docId: sportItem.docId,
+                                                updates: {
+                                                  'open_time': int.parse(value),
+                                                },
+                                              ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _customTextEdit(
+                                      label: 'close time',
+                                      text: sportItem.closeTime.toString(),
+                                      onPress: () {
+                                        showNumberEditDialog(
+                                          context: context,
+                                          title: 'Change close time',
+                                          labelText: 'Close time',
+                                          initialValue: sportItem.openTime
+                                              .toString(),
+                                          onConfirm: (value) => ref
+                                              .read(
+                                                sportItemNotifierProvider
+                                                    .notifier,
+                                              )
+                                              .updateItemFields(
+                                                docId: sportItem.docId,
+                                                updates: {
+                                                  'close_time': int.parse(
+                                                    value,
+                                                  ),
+                                                },
+                                              ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
 
                             Container(
                               padding: EdgeInsets.all(5),
@@ -333,9 +431,13 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
     );
   }
 
-  Widget _customTextEdit({required String text, required Function onPress}) {
+  Widget _customTextEdit({
+    required String label,
+    required String text,
+    required Function onPress,
+  }) {
     return Container(
-      height: 50,
+      // height: 50,
       padding: EdgeInsets.all(5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
@@ -345,7 +447,13 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(text, overflow: TextOverflow.ellipsis),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: TextStyle(fontSize: 10)),
+              Text(text, overflow: TextOverflow.ellipsis),
+            ],
+          ),
           IconButton(
             iconSize: 18,
             onPressed: () {
@@ -365,11 +473,11 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: !image.isEmpty
-              ? Image.network(image, height: 108, width: 108, fit: BoxFit.cover)
+              ? Image.network(image, height: 125, width: 125, fit: BoxFit.cover)
               : Image.asset(
                   "assets/images/categoryPlaceholder.png",
-                  height: 108,
-                  width: 108,
+                  height: 125,
+                  width: 125,
                   fit: BoxFit.cover,
                 ),
         ),

@@ -108,18 +108,24 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
 
   Widget _facilitySection(WidgetRef ref) {
     final form = ref.watch(bookingProvider);
-    final FireStoreBookingService fireStoreBookingService = FireStoreBookingService();
+    final FireStoreBookingService fireStoreBookingService =
+        FireStoreBookingService();
 
-    
-    if (form.docId == null || form.date == null) {
+    if (form.itemId == null || form.date == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
+    fireStoreBookingService.clearExpiredBookings(form.date!);
+
     return StreamBuilder<List<Booking>>(
-      stream: fireStoreBookingService.getBookingsStream(form.docId!, form.date!),
+      stream: fireStoreBookingService.getBookingsStream(
+        form.itemId!,
+        form.date!,
+      ),
       builder: (context, snapshot) {
         if (snapshot.hasError) return Text('เกิดข้อผิดพลาด');
-        if (snapshot.connectionState == ConnectionState.waiting) return CircularProgressIndicator();
+        if (snapshot.connectionState == ConnectionState.waiting)
+          return CircularProgressIndicator();
 
         List<Booking> bookingList = snapshot.data ?? [];
         return ListView.builder(
@@ -192,18 +198,21 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
   Widget _equipmentSection(WidgetRef ref) {
     final form = ref.watch(bookingProvider);
     final fireStoreBookingService = FireStoreBookingService();
-    if (form.docId == null || form.date == null) {
+    if (form.itemId == null || form.date == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final item = ref.watch(sportItemSingleProvider(form.docId!));
+    final item = ref.watch(sportItemSingleProvider(form.itemId!));
     if (item == null || item is! Equipment) {
       return const Center(child: CircularProgressIndicator());
     }
 
     final count = form.quantity;
     return FutureBuilder<int>(
-      future: fireStoreBookingService.getBorrowedQuantity(item.docId, form.date!),
+      future: fireStoreBookingService.getBorrowedQuantity(
+        item.docId,
+        form.date!,
+      ),
       builder: (context, snapshot) {
         final borrowed = snapshot.data ?? 0;
         final available = item.quantity - borrowed;
@@ -337,14 +346,13 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
               child: Container(
                 child: Column(
                   children: [
-
                     Center(
-                      child: (form.docId == null)
+                      child: (form.itemId == null)
                           ? const CircularProgressIndicator()
                           : Builder(
                               builder: (context) {
                                 final item = ref.watch(
-                                  sportItemSingleProvider(form.docId!),
+                                  sportItemSingleProvider(form.itemId!),
                                 );
                                 if (item == null) {
                                   return const CircularProgressIndicator();
@@ -359,12 +367,12 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
                               },
                             ),
                     ),
-                    
+
                     Expanded(child: _section(ref)),
                     SizedBox(height: 20),
                     GestureDetector(
                       onTap: () {
-                         openBookingPopup(context, ref);
+                        openBookingPopup(context, ref);
                       },
                       child: Container(
                         width: 240,

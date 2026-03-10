@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/sport_category.dart';
 import 'package:ku_sport/screens/admin/admin_info_sport_page.dart';
-import 'package:ku_sport/screens/admin/qr_code_scanner.dart';
+import 'package:ku_sport/screens/admin/qr_code_scanner/qr_code_scanner.dart';
 import 'package:ku_sport/screens/welcome_page.dart';
 import '../../data/sport_category_data.dart';
 import '../../providers/sport_category_provider.dart';

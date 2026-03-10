@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/models/equipment.dart';
@@ -18,31 +17,29 @@ import 'package:ku_sport/providers/register_provider.dart';
 import 'package:ku_sport/providers/user_provider.dart';
 import 'dart:io';
 
-
-
-List<Booking> bookings = bookingMockData;
-
-List<Booking> getBookingList(String itemId, DateTime date) {
-  final List<Booking> bookedTime = [];
-  for (final b in bookings) {
-    if (itemId == b.docId && date == b.date) {
-      bookedTime.add(b);
-    }
-  }
-  bookedTime.sort();
-  return bookedTime;
-}
-
-// use for equipment
-int getAvailableStock(String itemId, DateTime date) {
-  int borrowed = 0;
-  for (final b in bookings) {
-    if (itemId == b.docId && date == b.date) {
-      borrowed += b.quantity;
-    }
-  }
-  return borrowed;
-}
+// List<Booking> bookings = bookingMockData;
+//
+// List<Booking> getBookingList(String itemId, DateTime date) {
+//   final List<Booking> bookedTime = [];
+//   for (final b in bookings) {
+//     if (itemId == b.docId && date == b.date) {
+//       bookedTime.add(b);
+//     }
+//   }
+//   bookedTime.sort();
+//   return bookedTime;
+// }
+//
+// // use for equipment
+// int getAvailableStock(String itemId, DateTime date) {
+//   int borrowed = 0;
+//   for (final b in bookings) {
+//     if (itemId == b.docId && date == b.date) {
+//       borrowed += b.quantity;
+//     }
+//   }
+//   return borrowed;
+// }
 
 Future<List<int>> getAvailableTimeSlots(
   int start,
@@ -149,58 +146,118 @@ Future<List<int>> getAvailableTimeSlots(
   }
 }
 
-
-class FireStoreBookingService{
+class FireStoreBookingService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-
   // create
-  Future<void> addBooking(WidgetRef ref) async {
+  Future<String?> addBooking(WidgetRef ref, String status) async {
     final form = ref.read(bookingProvider);
+
     try {
-      await _db.collection("booking").add({
-        "itemId": form.docId,
-        "date": form.date,
-        "startTime": form.startTime,
-        "endTime": form.endTime,
-        "quantity": form.quantity,
-        "userId": FirebaseAuth.instance.currentUser!.uid,
-        "type": form.type,
-        "status": form.type == "facility" ? "pending_payment" : "confirmed",
-        
-      });
-      print("Booking create successfully");
+      DocumentReference docRef;
+
+      DateTime now = DateTime.now();
+      DateTime expirationTime = now.add(const Duration(minutes: 10));
+      Timestamp paymentExpiresAt = Timestamp.fromDate(expirationTime);
+
+      if (status == 'pending_payment') {
+        docRef = await _db.collection("booking").add({
+          "itemId": form.itemId,
+          "date": form.date,
+          "startTime": form.startTime,
+          "endTime": form.endTime,
+          "quantity": form.quantity,
+          "userId": FirebaseAuth.instance.currentUser!.uid,
+          "type": form.type,
+          "status": status,
+          "paymentExpiresAt": paymentExpiresAt,
+        });
+      } else {
+        docRef = await _db.collection("booking").add({
+          "itemId": form.itemId,
+          "date": form.date,
+          "startTime": form.startTime,
+          "endTime": form.endTime,
+          "quantity": form.quantity,
+          "userId": FirebaseAuth.instance.currentUser!.uid,
+          "type": form.type,
+          "status": status,
+        });
+      }
+
+      return docRef.id;
     } catch (e) {
-      print("Error add booking: $e");
-      rethrow;
+      print("Error adding booking: $e");
+      return null;
     }
   }
 
   // read
   // list booking เเบบ realtime
   Stream<List<Booking>> getBookingsStream(String docId, DateTime date) {
-    final bookingStream =  _db.collection("booking").where("itemId", isEqualTo: docId).where("date", isEqualTo: date).snapshots();
-    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+    final bookingStream = _db
+        .collection("booking")
+        .where("itemId", isEqualTo: docId)
+        .where("date", isEqualTo: date)
+        .where(
+          "status",
+          whereNotIn: ["expired", "cancelled", 'complete'],
+        ) // not include expire and cancelled
+        .snapshots();
+    return bookingStream.map(
+      (snapshot) => snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
+          .toList(),
+    );
   }
 
   // list booking for userAccount เเบบ realtime
-  Stream<List<Booking>> getBookingsFacilityForAccountStream(String itemId, DateTime date, String userId) {
-    final bookingStream =  _db.collection("booking")
-    .where("type", isEqualTo: "facility")
-    .where("userId", isEqualTo: userId)
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .snapshots();
-    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+  Stream<List<Booking>> getBookingsFacilityForAccountStream(
+    String itemId,
+    DateTime date,
+    String userId,
+  ) {
+    final bookingStream = _db
+        .collection("booking")
+        .where("type", isEqualTo: "facility")
+        .where("userId", isEqualTo: userId)
+        .where("itemId", isEqualTo: itemId)
+        .where(
+          "date",
+          isEqualTo: Timestamp.fromDate(
+            DateTime(date.year, date.month, date.day),
+          ),
+        )
+        .snapshots();
+    return bookingStream.map(
+      (snapshot) => snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
+          .toList(),
+    );
   }
-  Stream<List<Booking>> getBookingsEquipmentForAccountStream(String itemId, DateTime date, String userId) {
-    final bookingStream =  _db.collection("booking")
-    .where("type", isEqualTo: "equipment")
-    .where("userId", isEqualTo: userId)
-    .where("itemId", isEqualTo: itemId)
-    .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-    .snapshots();
-    return bookingStream.map((snapshot) => snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList());
+
+  Stream<List<Booking>> getBookingsEquipmentForAccountStream(
+    String itemId,
+    DateTime date,
+    String userId,
+  ) {
+    final bookingStream = _db
+        .collection("booking")
+        .where("type", isEqualTo: "equipment")
+        .where("userId", isEqualTo: userId)
+        .where("itemId", isEqualTo: itemId)
+        .where(
+          "date",
+          isEqualTo: Timestamp.fromDate(
+            DateTime(date.year, date.month, date.day),
+          ),
+        )
+        .snapshots();
+    return bookingStream.map(
+      (snapshot) => snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
+          .toList(),
+    );
   }
 
   Stream<List<Booking>> getBookingsForUserStream({
@@ -216,7 +273,9 @@ class FireStoreBookingService{
     }
 
     return query.snapshots().map((snapshot) {
-      final list = snapshot.docs.map((doc) => Booking.fromFirestore(doc)).toList();
+      final list = snapshot.docs
+          .map((doc) => Booking.fromFirestore(doc, doc.id))
+          .toList();
       list.sort((a, b) {
         if (a.date == null && b.date == null) return 0;
         if (a.date == null) return 1;
@@ -233,47 +292,57 @@ class FireStoreBookingService{
     });
   }
 
+  Future<List<int>> getRangeBookedTime(String itemId, DateTime date) async {
+    final List<int> bookedTimeList = [];
+    var bookingList = await _db
+        .collection("booking")
+        .where("itemId", isEqualTo: itemId)
+        .where(
+          "date",
+          isEqualTo: Timestamp.fromDate(
+            DateTime(date.year, date.month, date.day),
+          ),
+        )
+        .get();
 
-  Future<List<int>> getRangeBookedTime(String itemId, DateTime date) async{
-    try {
-      final List<int> bookedTimeList = [];
-      var bookingList = await _db.collection("booking")
-      .where("itemId", isEqualTo: itemId)
-      .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-      .get();
+    for (var doc in bookingList.docs) {
+      final b = Booking.fromFirestore(doc, doc.id);
 
-      for (var doc in bookingList.docs) {
-        final b = Booking.fromFirestore(doc);
+      if (b.startTime == null || b.endTime == null) continue;
+      if (b.status == 'expired' ||
+          b.status == 'cancelled' ||
+          b.status == 'complete')
+        continue; // not show time that cancel or expired
 
-        if (b.startTime == null || b.endTime == null) continue;
+      final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
 
-        final List<int> slots = rangeToSlots(b.startTime!, b.endTime!);
-        
-        for (final h in slots) {
-          if (!bookedTimeList.contains(h)) {
-            bookedTimeList.add(h);
-          }
+      for (final h in slots) {
+        if (!bookedTimeList.contains(h)) {
+          bookedTimeList.add(h);
         }
       }
-      bookedTimeList.sort();
-      return bookedTimeList;
-    } catch (e) {
-      print("Error getRangeBookedTime: $e");
-      rethrow;
     }
+    bookedTimeList.sort();
+    return bookedTimeList;
   }
 
-
-  Future<int> getBorrowedQuantity(String itemId, DateTime date) async{
+  Future<int> getBorrowedQuantity(String itemId, DateTime date) async {
     try {
       int borrowed = 0;
-      var bookingList = await _db.collection("booking")
-      .where("itemId", isEqualTo: itemId)
-      .where("date", isEqualTo: Timestamp.fromDate(DateTime(date.year, date.month, date.day)))
-      .get();
+      var bookingList = await _db
+          .collection("booking")
+          .where("itemId", isEqualTo: itemId)
+          .where(
+            "date",
+            isEqualTo: Timestamp.fromDate(
+              DateTime(date.year, date.month, date.day),
+            ),
+          )
+          .where("status", whereNotIn: ["expired", "cancelled", 'complete'])
+          .get();
 
       for (var doc in bookingList.docs) {
-        final b = Booking.fromFirestore(doc); 
+        final b = Booking.fromFirestore(doc, doc.id);
         if (b.quantity != null) {
           borrowed += b.quantity;
         }
@@ -282,6 +351,87 @@ class FireStoreBookingService{
     } catch (e) {
       print("Error getBorrowedQuantity: $e");
       rethrow;
+    }
+  }
+
+  Future<void> updateBooking(String docId, Map<String, dynamic> updates) async {
+    try {
+      final documentReference = _db.collection('booking').doc(docId);
+      await documentReference.update(updates);
+    } catch (e) {
+      print(e.toString());
+    }
+  }
+
+  Future<Booking?> getSingleBooking(String docId) async {
+    try {
+      DocumentSnapshot doc = await _db.collection('booking').doc(docId).get();
+      if (doc.exists) {
+        return Booking.fromFirestore(doc, doc.id);
+      }
+
+      return null;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> clearExpiredBookings(DateTime currentTime) async {
+    try {
+      Timestamp currentTimestamp = Timestamp.fromDate(currentTime);
+
+      QuerySnapshot expiredQuery = await _db
+          .collection('booking')
+          .where(
+            'status',
+            isEqualTo: 'pending_payment',
+          ) // Only look at pending ones
+          .where(
+            'paymentExpiresAt',
+            isLessThan: currentTimestamp,
+          ) // Where time is up
+          .get();
+
+      if (expiredQuery.docs.isEmpty) {
+        return;
+      }
+
+      WriteBatch batch = _db.batch();
+
+      for (var doc in expiredQuery.docs) {
+        batch.update(doc.reference, {'status': 'expired'});
+      }
+
+      await batch.commit();
+    } catch (e) {
+      print('Error clearing expired bookings: $e');
+    }
+  }
+
+  Future<void> clearUserExpiredBookings(String userId) async {
+    try {
+      Timestamp currentTimestamp = Timestamp.now();
+
+      QuerySnapshot expiredQuery = await _db
+          .collection('booking')
+          .where('userId', isEqualTo: userId)
+          .where('status', isEqualTo: 'pending_payment')
+          .where('paymentExpiresAt', isLessThan: currentTimestamp)
+          .get();
+
+      if (expiredQuery.docs.isEmpty) {
+        return;
+      }
+
+      WriteBatch batch = _db.batch();
+
+      for (var doc in expiredQuery.docs) {
+        batch.update(doc.reference, {'status': 'expired'});
+      }
+
+      await batch.commit();
+    } catch (e) {
+      print('Error clearing expired bookings for user $userId: $e');
     }
   }
 }

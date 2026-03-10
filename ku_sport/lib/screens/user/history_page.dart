@@ -3,10 +3,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sport_item.dart';
+import 'package:ku_sport/screens/user/payment.dart';
 import 'package:ku_sport/service/booking_service.dart';
 import 'package:ku_sport/service/sport_item_service.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:ku_sport/controllers/history_controller.dart';
-
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -17,11 +18,21 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   int sectionStatus = 0;
   bool sortDateAscending = false;
-  int statusFilterIndex = 0; 
+  int statusFilterIndex = 0;
   String searchQuery = '';
   final TextEditingController searchController = TextEditingController();
   final fireStoreBookingService = FireStoreBookingService();
   final sportItemService = SportItemService();
+
+  @override
+  void initState() {
+    super.initState();
+
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId != null) {
+      fireStoreBookingService.clearUserExpiredBookings(userId);
+    }
+  }
 
   @override
   void dispose() {
@@ -57,16 +68,19 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   String _resolveItemName(Booking booking, Map<String, SportItem> itemById) {
-    final item = itemById[booking.docId];
-    return item?.name ?? booking.docId ?? '-';
+    final item = itemById[booking.itemId];
+    return item?.name ?? booking.itemId ?? '-';
   }
 
-  String _resolveQuantityText(Booking booking, Map<String, SportItem> itemById) {
+  String _resolveQuantityText(
+    Booking booking,
+    Map<String, SportItem> itemById,
+  ) {
     if (booking.type == 'facility') {
       return '${booking.quantity} สนาม';
     }
 
-    final item = itemById[booking.docId];
+    final item = itemById[booking.itemId];
     if (item is Equipment) {
       return '${booking.quantity} ${item.noun}';
     }
@@ -78,16 +92,14 @@ class _HistoryPageState extends State<HistoryPage> {
     Booking booking,
     Map<String, SportItem> itemById,
   ) {
-    final item = itemById[booking.docId];
+    final item = itemById[booking.itemId];
     if (item is Equipment) return item.noun;
     return 'ชิ้น';
   }
 
-
   String? _bookingStatusFromDb(Booking booking) {
     return booking.status;
   }
-  
 
   bool _matchStatusFilter(Booking booking, int statusFilterIndex) {
     final status = (booking.status ?? '').toLowerCase();
@@ -101,10 +113,7 @@ class _HistoryPageState extends State<HistoryPage> {
     return true;
   }
 
-  bool _matchSearch(
-    Booking booking,
-    String itemName,
-  ) {
+  bool _matchSearch(Booking booking, String itemName) {
     final q = searchQuery.trim().toLowerCase();
     if (q.isEmpty) return true;
 
@@ -125,7 +134,8 @@ class _HistoryPageState extends State<HistoryPage> {
   ) {
     final filtered = source.where((booking) {
       final itemName = _resolveItemName(booking, itemById);
-      return _matchStatusFilter(booking, statusFilterIndex) && _matchSearch(booking, itemName);
+      return _matchStatusFilter(booking, statusFilterIndex) &&
+          _matchSearch(booking, itemName);
     }).toList();
 
     filtered.sort((a, b) {
@@ -192,9 +202,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       ),
                     ),
                     child: Text(
-                      sortDateAscending
-                          ? 'Newest'
-                          : 'Oldest',
+                      sortDateAscending ? 'Newest' : 'Oldest',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         color: Color.fromRGBO(60, 60, 60, 1),
@@ -264,14 +272,26 @@ class _HistoryPageState extends State<HistoryPage> {
                   borderRadius: BorderRadius.circular(8),
                   color: const Color.fromRGBO(245, 245, 245, 1),
                 ),
-                child: const Text(
-                  'QR',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.bold,
-                    color: Color.fromRGBO(80, 80, 80, 1),
-                  ),
-                ),
+                child:
+                    (booking.status == 'confirmed' ||
+                        booking.status == 'checked_in')
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: QrImageView(
+                          data: 'ku-sport-booking-${booking.docId}',
+                        ),
+                      )
+                    : Center(
+                        child: Text(
+                          'Qr code show when status is confirmed or checked in',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromRGBO(80, 80, 80, 1),
+                          ),
+                        ),
+                      ),
               ),
             ],
           ),
@@ -312,9 +332,14 @@ class _HistoryPageState extends State<HistoryPage> {
           borderRadius: BorderRadius.circular(28),
           onTap: () {
             if (isPendingPayment) {
-              // TODO: connect with payment page
-              (){};
-              return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (builder) {
+                    return Payment(bookingId: booking.docId!);
+                  },
+                ),
+              );
             }
             _showQrPlaceholderPopup(booking, itemById);
           },
@@ -424,7 +449,9 @@ class _HistoryPageState extends State<HistoryPage> {
                         ),
                       ),
                       child: Icon(
-                        isPendingPayment ? Icons.monetization_on_outlined : Icons.qr_code_2,
+                        isPendingPayment
+                            ? Icons.monetization_on_outlined
+                            : Icons.qr_code_2,
                         size: isPendingPayment ? 28 : 36,
                         color: const Color.fromRGBO(20, 20, 20, 1),
                       ),
