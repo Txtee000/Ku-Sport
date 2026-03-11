@@ -8,8 +8,6 @@ import 'package:ku_sport/screens/admin/admin_home_page.dart';
 import 'package:ku_sport/screens/user/home_page.dart';
 import 'package:ku_sport/service/firebase_options.dart';
 import 'screens/welcome_page.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +27,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.green)),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+      ),
       home: const AuthGate(),
     );
   }
@@ -96,10 +96,32 @@ class _AuthGateState extends State<AuthGate> {
               );
             }
 
-            if (authSnapshot.data == null) {
+            final user = authSnapshot.data;
+            if (user == null) {
               return const WelcomePage();
             }
-            return const HomePageNavBar();
+
+            return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              future: FirebaseFirestore.instance
+                  .collection('account')
+                  .doc(user.uid)
+                  .get(),
+              builder: (context, accountSnapshot) {
+                if (accountSnapshot.connectionState == ConnectionState.waiting) {
+                  return const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  );
+                }
+
+                final accountData = accountSnapshot.data?.data() ?? {};
+                final isAdmin = accountData['admin'] == 1;
+
+                if (isAdmin) {
+                  return const AdminHomePageNavBar();
+                }
+                return const HomePageNavBar();
+              },
+            );
           },
         );
       },
