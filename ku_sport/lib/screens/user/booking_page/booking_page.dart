@@ -125,7 +125,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
       builder: (context, snapshot) {
         if (snapshot.hasError) return Text('เกิดข้อผิดพลาด');
         if (snapshot.connectionState == ConnectionState.waiting)
-          return CircularProgressIndicator();
+          return Center(child: CircularProgressIndicator(),);
 
         List<Booking> bookingList = snapshot.data ?? [];
         return ListView.builder(
