@@ -1,22 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ku_sport/models/booking.dart';
-import 'package:ku_sport/models/equipment.dart';
-import 'package:ku_sport/models/facility.dart';
-import 'package:ku_sport/models/sport_item.dart';
-import '../data/mock_booking.dart';
 import './sport_item_service.dart';
 import '../providers/booking_provider.dart';
-
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ku_sport/providers/register_provider.dart';
-import 'package:ku_sport/providers/user_provider.dart';
-import 'dart:io';
-
 
 Future<List<int>> getAvailableTimeSlots(
   int start,
@@ -344,6 +331,7 @@ class FireStoreBookingService {
       rethrow;
     }
   }
+
 
   Future<void> updateBooking(String docId, Map<String, dynamic> updates) async {
     try {
