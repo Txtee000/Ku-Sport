@@ -17,7 +17,7 @@ class HistoryPage extends StatefulWidget {
 
 class _HistoryPageState extends State<HistoryPage> {
   int sectionStatus = 0;
-  bool sortDateAscending = false;
+  int sortModeIndex = 0; // 0: Newest, 1: Oldest, 2: Priority
   int statusFilterIndex = 0;
   String searchQuery = '';
   final TextEditingController searchController = TextEditingController();
@@ -128,6 +128,23 @@ class _HistoryPageState extends State<HistoryPage> {
         date2.toLowerCase().contains(q);
   }
 
+  int _statusPriority(Booking booking) {
+    final status = (booking.status ?? '').toLowerCase();
+    if (status == 'pending_payment') return 0;
+    if (status == 'confirmed') return 1;
+    if (status == 'checked_in') return 2;
+    if (status == 'expired' || status == 'complete' || status == 'cancelled') {
+      return 3; // Inactive group
+    }
+    return 4;
+  }
+
+  String _sortModeLabel() {
+    if (sortModeIndex == 1) return 'Oldest';
+    if (sortModeIndex == 2) return 'Priority';
+    return 'Newest';
+  }
+
   List<Booking> _applyFiltersAndSort(
     List<Booking> source,
     Map<String, SportItem> itemById,
@@ -139,17 +156,22 @@ class _HistoryPageState extends State<HistoryPage> {
     }).toList();
 
     filtered.sort((a, b) {
+      if (sortModeIndex == 2) {
+        final priorityCmp = _statusPriority(a).compareTo(_statusPriority(b));
+        if (priorityCmp != 0) return priorityCmp;
+      }
+
       if (a.date == null && b.date == null) return 0;
       if (a.date == null) return 1;
       if (b.date == null) return -1;
 
       final dateCmp = a.date!.compareTo(b.date!);
-      if (dateCmp != 0) return sortDateAscending ? dateCmp : -dateCmp;
+      if (dateCmp != 0) return sortModeIndex == 1 ? dateCmp : -dateCmp;
 
       final aStart = a.startTime ?? -1;
       final bStart = b.startTime ?? -1;
       final timeCmp = aStart.compareTo(bStart);
-      return sortDateAscending ? timeCmp : -timeCmp;
+      return sortModeIndex == 1 ? timeCmp : -timeCmp;
     });
 
     return filtered;
@@ -188,7 +210,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 child: GestureDetector(
                   onTap: () {
                     setState(() {
-                      sortDateAscending = !sortDateAscending;
+                      sortModeIndex = (sortModeIndex + 1) % 3;
                     });
                   },
                   child: Container(
@@ -202,7 +224,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       ),
                     ),
                     child: Text(
-                      sortDateAscending ? 'Newest' : 'Oldest',
+                      _sortModeLabel(),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         color: Color.fromRGBO(60, 60, 60, 1),
@@ -339,9 +361,8 @@ class _HistoryPageState extends State<HistoryPage> {
                     return Payment(bookingId: booking.docId!);
                   },
                 ),
-              );
+              ); 
             }
-            _showQrPlaceholderPopup(booking, itemById);
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
