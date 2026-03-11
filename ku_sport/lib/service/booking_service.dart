@@ -53,6 +53,16 @@ Future<List<int>> getAvailableTimeSlots(
 ) async {
   final fireStoreBookingService = FireStoreBookingService();
   final allTimeSlots = rangeToSlots(start, end);
+  final now = DateTime.now();
+  final selectedDate = DateTime(date.year, date.month, date.day);
+  final today = DateTime(now.year, now.month, now.day);
+  final isToday = selectedDate == today;
+  final minSelectableStartHour =
+      now.hour +
+      ((now.minute > 0 || now.second > 0 || now.millisecond > 0) ? 1 : 0);
+  final validTimeSlots = isToday
+      ? allTimeSlots.where((time) => time >= minSelectableStartHour).toList()
+      : allTimeSlots;
   final isEquipment = bookingType == "equipment";
   final bookedTime = isEquipment
       ? <int>[]
@@ -61,7 +71,7 @@ Future<List<int>> getAvailableTimeSlots(
   // ถ้ากำลังเลือกเวลาเริ่มต้น
   if (onPressedSectionTime == 0) {
     // กรองเวลาที่ถูกจองออก และตัด slot สุดท้าย (ใช้เป็น endTime เท่านั้น)
-    final notBookedStartSlots = allTimeSlots
+    final notBookedStartSlots = validTimeSlots
         .where((time) => !bookedTime.contains(time) && time < end - 1)
         .toList();
 
@@ -99,7 +109,7 @@ Future<List<int>> getAvailableTimeSlots(
     if (firstTimeSelected != null) {
       // กรองเฉพาะเวลาที่ > เวลาเริ่มต้น
       final candidateSlots =
-          allTimeSlots.where((t) => t > firstTimeSelected).toList()..sort();
+          validTimeSlots.where((t) => t > firstTimeSelected).toList()..sort();
 
       // หาเวลาที่ติดกับเวลาเริ่มต้น
       final availableSlots = <int>[];
@@ -124,7 +134,7 @@ Future<List<int>> getAvailableTimeSlots(
     // กรองเฉพาะเวลาที่สามารถเป็นเวลาสิ้นสุดได้ต้องมีเวลาว่างอย่างน้อย 1 ชั่วโมงก่อนหน้า
     final availableEndSlots = <int>[];
 
-    for (int time in allTimeSlots) {
+    for (int time in validTimeSlots) {
       // เช็คว่ามีเวลาว่างก่อนหน้าหรือไม่
       if (time == start) {
         // ถ้าเป็นเวลาแรกสุด เช็คว่าถูกจองหรือไม่

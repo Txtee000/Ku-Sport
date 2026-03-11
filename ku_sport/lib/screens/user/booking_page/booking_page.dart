@@ -294,7 +294,10 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
   @override
   Widget build(BuildContext context) {
     final form = ref.watch(bookingProvider);
-    final item = ref.watch(sportItemSingleProvider(form.itemId!));
+    final itemId = form.itemId;
+    final item = itemId == null
+        ? null
+        : ref.watch(sportItemSingleProvider(itemId));
 
     if (form.date == null) {
       Future.delayed(Duration.zero, () {

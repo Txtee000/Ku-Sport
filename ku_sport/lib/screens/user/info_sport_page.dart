@@ -160,18 +160,17 @@ class InfoSportPage extends ConsumerWidget {
                 children: [
                   GestureDetector(
                     onTap: () {
+                      ref.read(bookingProvider.notifier).reset();
+                      ref.read(bookingProvider.notifier).setItemId(item.docId);
+                      ref.read(bookingProvider.notifier).setType(type);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) {
                             return BookingItemPage();
                           },
-                          
                         ),
                       );
-                      ref.read(bookingProvider.notifier).reset();
-                      ref.read(bookingProvider.notifier).setItemId(item.docId);
-                      ref.read(bookingProvider.notifier).setType(type);
                     },
                     child: Container(
                       padding: EdgeInsets.all(8),
