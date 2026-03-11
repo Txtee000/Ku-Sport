@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/screens/admin/admin_home_page.dart';
 import 'package:ku_sport/screens/user/home_page.dart';
@@ -17,6 +18,7 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   ); // เริ่มต้น Firebase
+  await dotenv.load(fileName: ".env");
   runApp(
     const ProviderScope(child: MyApp()),
   ); // ห่อหุ้ม MyApp ด้วย ProviderScope

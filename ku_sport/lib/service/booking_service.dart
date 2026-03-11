@@ -158,7 +158,7 @@ class FireStoreBookingService {
 
       DateTime now = DateTime.now();
       DateTime expirationTime = now.add(
-        const Duration(minutes: 1),
+        const Duration(minutes: 5),
       ); // payment countdown time
       Timestamp paymentExpiresAt = Timestamp.fromDate(expirationTime);
 
@@ -174,6 +174,7 @@ class FireStoreBookingService {
           "status": status,
           "paymentExpiresAt": paymentExpiresAt,
           "price": form.price,
+          "payAttemptLeft": form.payAttemptLeft,
         });
       } else {
         docRef = await _db.collection("booking").add({
@@ -379,6 +380,16 @@ class FireStoreBookingService {
     }
   }
 
+  Stream<Booking?> getSingleBookingStream(String docId) {
+    return _db.collection('booking').doc(docId).snapshots().map((snapshot) {
+      if (snapshot.exists && snapshot.data() != null) {
+        return Booking.fromFirestore(snapshot, snapshot.id);
+      }
+
+      return null;
+    });
+  }
+
   Future<void> clearExpiredBookings(DateTime currentTime) async {
     try {
       Timestamp currentTimestamp = Timestamp.fromDate(currentTime);
@@ -443,7 +454,7 @@ class FireStoreBookingService {
       final now = DateTime.now();
 
       QuerySnapshot userActiveBookings = await _db
-          .collection('bookings')
+          .collection('booking')
           .where('userId', isEqualTo: userId)
           .where('status', whereIn: ['confirmed', 'checked_in'])
           .get();
@@ -473,6 +484,8 @@ class FireStoreBookingService {
           }
         }
       }
+
+      await batch.commit();
     } catch (e) {
       print('Error completing user bookings: $e');
     }
@@ -491,7 +504,7 @@ class FireStoreBookingService {
 
       // 2. Query Firestore with a simple, lightning-fast 'isEqualTo'
       QuerySnapshot dayBookings = await _db
-          .collection('bookings')
+          .collection('booking')
           .where('date', isEqualTo: Timestamp.fromDate(targetDate))
           .get();
 
@@ -523,6 +536,8 @@ class FireStoreBookingService {
           }
         }
       }
+
+      await batch.commit();
     } catch (e) {
       print('Error completing bookings by day: $e');
     }

@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sport_item.dart';
-import 'package:ku_sport/screens/user/payment.dart';
+import 'package:ku_sport/screens/user/payment_page.dart';
 import 'package:ku_sport/service/booking_service.dart';
 import 'package:ku_sport/service/sport_item_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';

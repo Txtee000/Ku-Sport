@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
-import 'package:ku_sport/screens/user/payment.dart';
+import 'package:ku_sport/screens/user/payment_page.dart';
 import '../providers/booking_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../screens/user/booking_page/booking_popup.dart';
