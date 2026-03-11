@@ -17,29 +17,6 @@ import 'package:ku_sport/providers/register_provider.dart';
 import 'package:ku_sport/providers/user_provider.dart';
 import 'dart:io';
 
-// List<Booking> bookings = bookingMockData;
-//
-// List<Booking> getBookingList(String itemId, DateTime date) {
-//   final List<Booking> bookedTime = [];
-//   for (final b in bookings) {
-//     if (itemId == b.docId && date == b.date) {
-//       bookedTime.add(b);
-//     }
-//   }
-//   bookedTime.sort();
-//   return bookedTime;
-// }
-//
-// // use for equipment
-// int getAvailableStock(String itemId, DateTime date) {
-//   int borrowed = 0;
-//   for (final b in bookings) {
-//     if (itemId == b.docId && date == b.date) {
-//       borrowed += b.quantity;
-//     }
-//   }
-//   return borrowed;
-// }
 
 Future<List<int>> getAvailableTimeSlots(
   int start,

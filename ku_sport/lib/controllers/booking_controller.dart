@@ -65,8 +65,6 @@ void printValue(WidgetRef ref) {
 Future<String> createBooking(WidgetRef ref, String status) async {
   final fireStoreBookingService = FireStoreBookingService();
   final bookingId = await fireStoreBookingService.addBooking(ref, status);
-  // ref.read(bookingProvider.notifier).reset();
-
   return bookingId!;
 }
 
