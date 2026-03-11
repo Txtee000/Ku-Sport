@@ -7,6 +7,7 @@ void showNumberEditDialog({
   required String labelText,
   required String initialValue,
   required void Function(String newValue) onConfirm,
+  required bool isTime,
 }) {
   showDialog(
     barrierDismissible: false,
@@ -17,6 +18,7 @@ void showNumberEditDialog({
         labelText: labelText,
         initialValue: initialValue,
         onConfirm: onConfirm,
+        isTime: isTime,
       );
     },
   );
@@ -27,6 +29,7 @@ class NumberEditDialogWidget extends StatefulWidget {
   final String labelText;
   final String initialValue;
   final void Function(String newValue) onConfirm;
+  final bool isTime;
 
   const NumberEditDialogWidget({
     super.key,
@@ -34,6 +37,7 @@ class NumberEditDialogWidget extends StatefulWidget {
     required this.labelText,
     required this.initialValue,
     required this.onConfirm,
+    required this.isTime,
   });
 
   @override
@@ -83,6 +87,19 @@ class _NumberEditDialogWidgetState extends State<NumberEditDialogWidget> {
             if (int.tryParse(value.trim()) == null) {
               return 'Invalid number format';
             }
+
+            final int? number = int.tryParse(value);
+
+            if (number != null && number <= 0) {
+              return 'Number cant be negative';
+            }
+
+            if (widget.isTime) {
+              if (number != null && (number < 1 || number > 24)) {
+                return 'Number must be between 1 and 24';
+              }
+            }
+
             return null;
           },
         ),

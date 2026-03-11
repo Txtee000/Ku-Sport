@@ -146,6 +146,7 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                           onPress: () {
                                             showNumberEditDialog(
                                               context: context,
+                                              isTime: false,
                                               title: 'Edit sport item price',
                                               labelText: 'Price per hour',
                                               initialValue: sportItem
@@ -199,6 +200,7 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                           onPress: () {
                                             showNumberEditDialog(
                                               context: context,
+                                              isTime: false,
                                               title: 'Change quantity',
                                               labelText: 'Quantity',
                                               initialValue: sportItem.quantity
@@ -240,6 +242,7 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                       onPress: () {
                                         showNumberEditDialog(
                                           context: context,
+                                          isTime: true,
                                           title: 'Change open time',
                                           labelText: 'Open time',
                                           initialValue: sportItem.openTime
@@ -266,9 +269,10 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                       onPress: () {
                                         showNumberEditDialog(
                                           context: context,
+                                          isTime: true,
                                           title: 'Change close time',
                                           labelText: 'Close time',
-                                          initialValue: sportItem.openTime
+                                          initialValue: sportItem.closeTime
                                               .toString(),
                                           onConfirm: (value) => ref
                                               .read(

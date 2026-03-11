@@ -34,11 +34,15 @@ class SportItemService {
     try {
       final fileName = 'sportItem_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final ref = storage.ref().child('sportItem/$fileName');
+
       final task = await ref.putFile(
         file,
         SettableMetadata(contentType: 'image/jpeg'),
       );
-      await updateSportItemFields(docId, {'image': task.ref.getDownloadURL()});
+
+      final String downloadUrl = await task.ref.getDownloadURL();
+
+      await updateSportItemFields(docId, {'image': downloadUrl});
     } catch (e) {
       rethrow;
     }
