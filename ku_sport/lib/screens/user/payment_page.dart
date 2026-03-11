@@ -7,18 +7,23 @@ import 'package:gallery_saver_plus/gallery_saver.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/service/booking_service.dart';
+import 'package:ku_sport/service/payment_service.dart';
 
-class Payment extends StatefulWidget {
+import '../../providers/sport_item_provider.dart';
+
+class Payment extends ConsumerStatefulWidget {
   final String bookingId;
-  const Payment({super.key, required this.bookingId});
+  final String name;
+  const Payment({super.key, required this.bookingId, required this.name});
 
   @override
-  State<Payment> createState() => _PaymentState();
+  ConsumerState<Payment> createState() => _PaymentState();
 }
 
-class _PaymentState extends State<Payment> {
+class _PaymentState extends ConsumerState<Payment> {
   File? selectedImage;
   final bookingService = FireStoreBookingService();
+  final paymentService = PaymentService();
 
   Timer? _timer;
 
@@ -41,7 +46,7 @@ class _PaymentState extends State<Payment> {
       if (_timeRemaining.value.inSeconds <= 0) {
         _timer?.cancel();
 
-        bookingService.updateBooking(widget.bookingId, {'status': 'cancelled'});
+        bookingService.updateBooking(widget.bookingId, {'status': 'expired'});
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -77,8 +82,8 @@ class _PaymentState extends State<Payment> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Payment'), centerTitle: true),
-      body: FutureBuilder(
-        future: bookingService.getSingleBooking(widget.bookingId),
+      body: StreamBuilder(
+        stream: bookingService.getSingleBookingStream(widget.bookingId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -128,6 +133,35 @@ class _PaymentState extends State<Payment> {
                         ],
                       );
                     },
+                  ),
+
+                  Container(
+                    height: 100,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
+                      children: [
+                        snapshot.data!.type == 'equipment'
+                            ? Text(
+                                'name : ${widget.name} ${snapshot.data!.quantity}x',
+                                style: TextStyle(fontSize: 20),
+                              )
+                            : Text(
+                                'name : ${widget.name}',
+                                style: TextStyle(fontSize: 20),
+                              ),
+                        Text(
+                          'Total : ${snapshot.data!.price} baht',
+                          style: TextStyle(fontSize: 15),
+                        ),
+                      ],
+                    ),
                   ),
 
                   Container(
@@ -271,21 +305,152 @@ class _PaymentState extends State<Payment> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          onPressed: () {
+                          onPressed: () async {
                             if (selectedImage != null) {
-                              bookingService.updateBooking(widget.bookingId, {
-                                'status': 'confirmed',
-                              });
+                              final (status, qrData) = await paymentService
+                                  .extractQrData(selectedImage!);
 
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Booking Success!'),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
+                              switch (status) {
+                                case QrScanStatus
+                                    .success: // check 1 baht for now
+                                  final paymentStatus = await paymentService
+                                      .checkSlip(
+                                        qrData: qrData!,
+                                        expectedAmount: 1,
+                                      );
 
-                              Navigator.pop(context);
-                              Navigator.pop(context);
+                                  await bookingService
+                                      .updateBooking(widget.bookingId, {
+                                        'payAttemptLeft':
+                                            snapshot.data!.payAttemptLeft! - 1,
+                                      });
+
+                                  // decrease payment attempt
+
+                                  switch (paymentStatus) {
+                                    case SlipCheckStatus.success:
+                                      bookingService.updateBooking(
+                                        widget.bookingId,
+                                        {'status': 'confirmed'},
+                                      );
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('Booking Success!'),
+                                            backgroundColor: Colors.green,
+                                          ),
+                                        );
+                                        Navigator.pop(context);
+                                        Navigator.pop(context);
+                                      }
+                                      break;
+                                    case SlipCheckStatus.invalidAmount:
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'The transfer amount does not match the booking price. (${snapshot.data!.payAttemptLeft! - 1} attempt left)',
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                      break;
+                                    case SlipCheckStatus.wrongReceiver:
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'This slip was transferred to the wrong bank account. (${snapshot.data!.payAttemptLeft! - 1} attempt left)',
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                      break;
+                                    case SlipCheckStatus.duplicateOrInvalid:
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'This slip has already been used or is invalid. (${snapshot.data!.payAttemptLeft! - 1} attempt left)',
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                      break;
+                                    case SlipCheckStatus.apiError:
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Connection error verifying slip. Please try again. ',
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                      break;
+                                  }
+
+                                  if (snapshot.data!.payAttemptLeft! <= 0) {
+                                    // no more attempt left cancel booking
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'No attempt left, Cancel booking!!',
+                                        ),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+
+                                    bookingService.updateBooking(
+                                      widget.bookingId,
+                                      {'status': 'cancelled'},
+                                    );
+
+                                    Navigator.pop(context);
+                                    Navigator.pop(context);
+                                  }
+
+                                  break;
+                                case QrScanStatus.noQrFound:
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'No QR code detected, Please try again.',
+                                        ),
+                                        backgroundColor: Colors.orange,
+                                      ),
+                                    );
+                                  }
+                                  break;
+                                case QrScanStatus.error:
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Failed to read the image, Please try again.',
+                                        ),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  }
+
+                                  break;
+                              }
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(

@@ -157,7 +157,9 @@ class FireStoreBookingService {
       DocumentReference docRef;
 
       DateTime now = DateTime.now();
-      DateTime expirationTime = now.add(const Duration(minutes: 10));
+      DateTime expirationTime = now.add(
+        const Duration(minutes: 5),
+      ); // payment countdown time
       Timestamp paymentExpiresAt = Timestamp.fromDate(expirationTime);
 
       if (status == 'pending_payment') {
@@ -171,6 +173,8 @@ class FireStoreBookingService {
           "type": form.type,
           "status": status,
           "paymentExpiresAt": paymentExpiresAt,
+          "price": form.price,
+          "payAttemptLeft": form.payAttemptLeft,
         });
       } else {
         docRef = await _db.collection("booking").add({
@@ -376,6 +380,16 @@ class FireStoreBookingService {
     }
   }
 
+  Stream<Booking?> getSingleBookingStream(String docId) {
+    return _db.collection('booking').doc(docId).snapshots().map((snapshot) {
+      if (snapshot.exists && snapshot.data() != null) {
+        return Booking.fromFirestore(snapshot, snapshot.id);
+      }
+
+      return null;
+    });
+  }
+
   Future<void> clearExpiredBookings(DateTime currentTime) async {
     try {
       Timestamp currentTimestamp = Timestamp.fromDate(currentTime);
@@ -432,6 +446,100 @@ class FireStoreBookingService {
       await batch.commit();
     } catch (e) {
       print('Error clearing expired bookings for user $userId: $e');
+    }
+  }
+
+  Future<void> completeUserPastBookings(String userId) async {
+    try {
+      final now = DateTime.now();
+
+      QuerySnapshot userActiveBookings = await _db
+          .collection('booking')
+          .where('userId', isEqualTo: userId)
+          .where('status', whereIn: ['confirmed', 'checked_in'])
+          .get();
+
+      if (userActiveBookings.docs.isEmpty) return;
+
+      WriteBatch batch = _db.batch();
+
+      for (var doc in userActiveBookings.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        Timestamp? dateStamp = data['date'];
+        int? endTimeHour = data['endTime'];
+
+        if (dateStamp != null && endTimeHour != null) {
+          DateTime bookingDate = dateStamp.toDate();
+
+          DateTime exactEndTime = DateTime(
+            bookingDate.year,
+            bookingDate.month,
+            bookingDate.day,
+            endTimeHour,
+          );
+
+          if (now.isAfter(exactEndTime)) {
+            batch.update(doc.reference, {'status': 'complete'});
+          }
+        }
+      }
+
+      await batch.commit();
+    } catch (e) {
+      print('Error completing user bookings: $e');
+    }
+  }
+
+  Future<void> completePastBookingsByDay(DateTime selectedDay) async {
+    try {
+      final now = DateTime.now();
+
+      // 1. Create a DateTime for exactly midnight of the selected day
+      DateTime targetDate = DateTime(
+        selectedDay.year,
+        selectedDay.month,
+        selectedDay.day,
+      );
+
+      // 2. Query Firestore with a simple, lightning-fast 'isEqualTo'
+      QuerySnapshot dayBookings = await _db
+          .collection('booking')
+          .where('date', isEqualTo: Timestamp.fromDate(targetDate))
+          .get();
+
+      if (dayBookings.docs.isEmpty) return;
+
+      WriteBatch batch = _db.batch();
+
+      for (var doc in dayBookings.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter the status in Dart
+        String? status = data['status'];
+        if (status != 'confirmed' && status != 'checked_in') {
+          continue;
+        }
+
+        int? endTimeHour = data['endTime'];
+
+        if (endTimeHour != null) {
+          DateTime exactEndTime = DateTime(
+            targetDate.year,
+            targetDate.month,
+            targetDate.day,
+            endTimeHour,
+          );
+
+          if (now.isAfter(exactEndTime)) {
+            batch.update(doc.reference, {'status': 'complete'});
+          }
+        }
+      }
+
+      await batch.commit();
+    } catch (e) {
+      print('Error completing bookings by day: $e');
     }
   }
 }

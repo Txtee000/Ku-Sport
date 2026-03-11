@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
-import 'package:ku_sport/screens/user/payment.dart';
+import 'package:ku_sport/screens/user/payment_page.dart';
 import '../providers/booking_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../screens/user/booking_page/booking_popup.dart';
@@ -44,6 +44,11 @@ void openBookingPopup(BuildContext context, WidgetRef ref) {
   );
 }
 
+int calculatePrice(int pricePerHour, int startTime, int endTine) {
+  int hour = endTine - startTime;
+  return pricePerHour * hour;
+}
+
 // change later
 void printValue(WidgetRef ref) {
   final form = ref.watch(bookingProvider);
@@ -68,6 +73,7 @@ Future<String> createBooking(WidgetRef ref, String status) async {
 Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
   print("Waiting for add booking...");
   final booking = ref.read(bookingProvider);
+  var item = ref.read(sportItemSingleProvider(booking.itemId!));
 
   if (!isFormValid(ref) ||
       booking.startTime == null ||
@@ -93,7 +99,18 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
   );
   try {
     final String bookingId; // get booking id after create booking
+
     if (booking.type == 'facility') {
+      item = item as Facility;
+      ref
+          .read(bookingProvider.notifier)
+          .setPrice(
+            calculatePrice(
+              item.pricePerHour,
+              booking.startTime!,
+              booking.endTime!,
+            ),
+          );
       bookingId = await createBooking(ref, 'pending_payment');
     } else {
       bookingId = await createBooking(ref, 'confirmed');
@@ -109,7 +126,7 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
         context,
         MaterialPageRoute(
           builder: (builder) {
-            return Payment(bookingId: bookingId);
+            return Payment(bookingId: bookingId, name: item!.name);
           },
         ),
       );

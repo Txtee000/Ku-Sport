@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/sport_item.dart';
-import 'package:ku_sport/screens/user/payment.dart';
+import 'package:ku_sport/screens/user/payment_page.dart';
 import 'package:ku_sport/service/booking_service.dart';
 import 'package:ku_sport/service/sport_item_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -31,6 +31,7 @@ class _HistoryPageState extends State<HistoryPage> {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId != null) {
       fireStoreBookingService.clearUserExpiredBookings(userId);
+      fireStoreBookingService.completeUserPastBookings(userId);
     }
   }
 
@@ -358,7 +359,10 @@ class _HistoryPageState extends State<HistoryPage> {
                 context,
                 MaterialPageRoute(
                   builder: (builder) {
-                    return Payment(bookingId: booking.docId!);
+                    return Payment(
+                      bookingId: booking.docId!,
+                      name: itemById[booking.itemId]!.name,
+                    );
                   },
                 ),
               ); 
