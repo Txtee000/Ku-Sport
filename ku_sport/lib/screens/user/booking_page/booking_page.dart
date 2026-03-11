@@ -246,7 +246,7 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        "Count",
+                        "Amount Equipment",
                         style: TextStyle(color: Colors.white, fontSize: 20),
                       ),
                       Row(
