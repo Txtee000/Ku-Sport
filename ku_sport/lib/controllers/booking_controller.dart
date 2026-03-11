@@ -120,8 +120,10 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
 
     // ปิด dialog ก่อน
     Navigator.of(context, rootNavigator: true).pop();
+    // Navigator.pop(context);
 
     if (booking.type == 'facility') {
+      Navigator.pop(context);
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -130,6 +132,7 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
           },
         ),
       );
+
     } else {
       // if this is equipment
       ScaffoldMessenger.of(context).showSnackBar(

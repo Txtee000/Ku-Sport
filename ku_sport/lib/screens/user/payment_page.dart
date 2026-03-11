@@ -58,7 +58,6 @@ class _PaymentState extends ConsumerState<Payment> {
           );
 
           Navigator.pop(context);
-          Navigator.pop(context);
         }
       }
     });
@@ -353,7 +352,7 @@ class _PaymentState extends ConsumerState<Payment> {
                                           ),
                                         );
                                         Navigator.pop(context);
-                                        Navigator.pop(context);
+                  
                                       }
                                       break;
                                     case SlipCheckStatus.invalidAmount:

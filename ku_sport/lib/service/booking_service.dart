@@ -172,6 +172,48 @@ class FireStoreBookingService {
     }
   }
 
+  Future<bool> isTimeSlotAvailable({
+  required String itemId,
+  required DateTime selectedDate,
+  required int requestedStartTime,
+  required int requestedEndTime,
+}) async {
+  try {
+
+    DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('bookings')
+        .where('itemId', isEqualTo: itemId)
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('date', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('status', whereIn: ['confirmed', 'pending', 'checked_in']) 
+        .get();
+
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      
+      int existingStart = data['startTime'];
+      int existingEnd = data['endTime'];
+
+      if (requestedStartTime < existingEnd && requestedEndTime > existingStart) {
+        print('❌ เวลาทับซ้อนกับการจองคิวนี้: ${doc.id}');
+        return false; 
+      }
+    }
+
+    print('✅ เวลานี้ว่าง สามารถจองได้');
+    return true;
+
+  } catch (e) {
+    print("Error checking time availability: $e");
+
+    return false; 
+  }
+}
+
   // read
   // list booking เเบบ realtime
   Stream<List<Booking>> getBookingsStream(String docId, DateTime date) {

@@ -23,6 +23,9 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
   int? firstTimeSelected; // เก็บค่าเวลาเริ่มต้นจอง
   int? lastTimeSelected; // เก็บค่าเวลาสิ้นสุดจอง
 
+  bool _isBooking = false;
+  final _bookingService = FireStoreBookingService();
+
   Widget _buildTimeSlotGrid(int start, int end, WidgetRef ref) {
     final form = ref.watch(bookingProvider);
 
@@ -288,15 +291,28 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
               SizedBox(width: 20),
               Expanded(
                 child: GestureDetector(
-                  onTap: () => {
-                    ref
-                        .read(bookingProvider.notifier)
-                        .setStartTime(firstTimeSelected),
-                    ref
-                        .read(bookingProvider.notifier)
-                        .setEndTime(lastTimeSelected),
+                  onTap: () async {
+                    
+                    setState(() {
+                      _isBooking = true;
+                    });
 
-                    onBookingPressed(context, ref),
+
+                    ref
+                        .read(bookingProvider.notifier)
+                        .setStartTime(firstTimeSelected);
+                    ref
+                        .read(bookingProvider.notifier)
+                        .setEndTime(lastTimeSelected);
+
+                      // Navigator.pop(context);
+                      await onBookingPressed(context, ref);
+
+
+                    setState(() {
+                      _isBooking = false;
+                    });
+
                   },
                   child: Container(
                     height: 60,
@@ -318,7 +334,7 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
                         ),
                       ],
                     ),
-                    child: Text(
+                    child: _isBooking ? Center(child: CircularProgressIndicator(),) : Text(
                       "Confirm",
                       style: TextStyle(fontSize: 24, color: Colors.white),
                     ),

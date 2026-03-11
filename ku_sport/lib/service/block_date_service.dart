@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class BlockDateService {
   // 1. Fetch dates only for a specific itemId
   Future<List<DateTime>> getDisabledDatesUsingTimestamp(
-    String itemId, // 👈 Added itemId
+    String itemId, 
     int year,
     int month,
   ) async {
@@ -13,7 +13,7 @@ class BlockDateService {
     try {
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('blocked_dates')
-          .where('itemId', isEqualTo: itemId) // 👈 Filter by itemId
+          .where('itemId', isEqualTo: itemId)
           .where(
             'date',
             isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth),
@@ -45,19 +45,18 @@ class BlockDateService {
       );
 
       await FirebaseFirestore.instance.collection('blocked_dates').add({
-        'itemId': itemId, // 👈 Save the itemId to the document
+        'itemId': itemId, 
         'date': Timestamp.fromDate(safeDate),
       });
 
-      print('✅ Date successfully blocked for item $itemId!');
+      print(' Date successfully blocked for item $itemId!');
     } catch (e) {
-      print('❌ Error blocking date: $e');
+      print('Error blocking date: $e');
     }
   }
 
-  // 3. Remove dates only for a specific itemId on that day
   Future<void> removeDisabledDate(String itemId, DateTime selectedDate) async {
-    // 👈 Added itemId
+
     try {
       DateTime startOfDay = DateTime(
         selectedDate.year,
@@ -78,13 +77,13 @@ class BlockDateService {
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('blocked_dates')
-          .where('itemId', isEqualTo: itemId) // 👈 Filter by itemId
+          .where('itemId', isEqualTo: itemId)
           .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where('date', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       if (snapshot.docs.isEmpty) {
-        print('⚠️ No blocked date found for this day on this item.');
+        print(' No blocked date found for this day on this item.');
         return;
       }
 
@@ -92,9 +91,9 @@ class BlockDateService {
         await doc.reference.delete();
       }
 
-      print('✅ Date successfully unblocked for item $itemId!');
+      print(' Date successfully unblocked for item $itemId!');
     } catch (e) {
-      print('❌ Error unblocking date: $e');
+      print(' Error unblocking date: $e');
     }
   }
 }
