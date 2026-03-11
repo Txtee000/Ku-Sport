@@ -230,7 +230,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
           TextFormField(
             autovalidateMode: AutovalidateMode.onUserInteraction,
             onChanged: widget.onChanged,
-            obscureText: _obscureStatus,
+            obscureText: (widget.textType == TextInputType.visiblePassword)
+                ? _obscureStatus
+                : false,
             validator: widget.validator,
             initialValue: widget.initialValue,
             keyboardType: widget.textType,
@@ -245,10 +247,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 borderRadius: BorderRadius.circular(4),
                 borderSide: BorderSide.none,
               ),
-              suffixIcon: IconButton(
-                onPressed: _toggleObscureText,
-                icon: _obscureIcon,
-              ),
+              suffixIcon: (widget.textType == TextInputType.visiblePassword)
+                  ? GestureDetector(
+                      onTap: _toggleObscureText,
+                      child: _obscureIcon,
+                    )
+                  : null,
             ),
           ),
         ],
