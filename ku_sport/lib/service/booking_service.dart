@@ -1,45 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ku_sport/models/booking.dart';
-import 'package:ku_sport/models/equipment.dart';
-import 'package:ku_sport/models/facility.dart';
-import 'package:ku_sport/models/sport_item.dart';
-import '../data/mock_booking.dart';
 import './sport_item_service.dart';
 import '../providers/booking_provider.dart';
-
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ku_sport/providers/register_provider.dart';
-import 'package:ku_sport/providers/user_provider.dart';
-import 'dart:io';
 
-// List<Booking> bookings = bookingMockData;
-//
-// List<Booking> getBookingList(String itemId, DateTime date) {
-//   final List<Booking> bookedTime = [];
-//   for (final b in bookings) {
-//     if (itemId == b.docId && date == b.date) {
-//       bookedTime.add(b);
-//     }
-//   }
-//   bookedTime.sort();
-//   return bookedTime;
-// }
-//
-// // use for equipment
-// int getAvailableStock(String itemId, DateTime date) {
-//   int borrowed = 0;
-//   for (final b in bookings) {
-//     if (itemId == b.docId && date == b.date) {
-//       borrowed += b.quantity;
-//     }
-//   }
-//   return borrowed;
-// }
+class BookingSlotUnavailableException implements Exception {
+  final String message;
+  final String code;
+  BookingSlotUnavailableException(
+    this.message, {
+    this.code = 'SLOT_UNAVAILABLE',
+  });
+
+  @override
+  String toString() => message;
+}
 
 Future<List<int>> getAvailableTimeSlots(
   int start,
@@ -158,13 +134,118 @@ Future<List<int>> getAvailableTimeSlots(
 
 class FireStoreBookingService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  static const Set<String> _slotHoldingStatuses = {
+    'pending_payment',
+    'confirmed',
+    'checked_in',
+  };
+
+  String _dateKey(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y$m$d';
+  }
+
+  String _slotDocId(String itemId, DateTime date, int hour) {
+    return '${itemId}_${_dateKey(date)}_${hour.toString().padLeft(2, '0')}';
+  }
+
+  bool _isSlotHoldingStatus(String? status) =>
+      _slotHoldingStatuses.contains(status ?? '');
+
+  Future<void> _releaseSlotsForBookingTx(
+    Transaction tx,
+    Booking booking,
+  ) async {
+    if (booking.docId == null ||
+        booking.docId!.isEmpty ||
+        booking.itemId == null ||
+        booking.itemId!.isEmpty ||
+        booking.date == null ||
+        booking.startTime == null ||
+        booking.endTime == null) {
+      return;
+    }
+
+    final itemId = booking.itemId!;
+    final bookingDate = DateTime(
+      booking.date!.year,
+      booking.date!.month,
+      booking.date!.day,
+    );
+    final slots = rangeToSlots(booking.startTime!, booking.endTime!);
+    final reservedQty = booking.type == 'equipment' ? booking.quantity : 1;
+    final slotCollection = _db.collection('booking_slot_locks');
+    final slotRefs = <int, DocumentReference<Map<String, dynamic>>>{};
+    final slotSnaps = <int, DocumentSnapshot<Map<String, dynamic>>>{};
+
+    for (final hour in slots) {
+      final slotRef = slotCollection.doc(_slotDocId(itemId, bookingDate, hour));
+      slotRefs[hour] = slotRef;
+      slotSnaps[hour] = await tx.get(slotRef);
+    }
+
+    for (final hour in slots) {
+      final slotRef = slotRefs[hour]!;
+      final slotSnap = slotSnaps[hour]!;
+      if (!slotSnap.exists) {
+        continue;
+      }
+
+      final slotData = slotSnap.data() as Map<String, dynamic>? ?? {};
+      final used = (slotData['used'] as num?)?.toInt() ?? 0;
+      final rawReservations = slotData['reservations'];
+      final reservations = rawReservations is Map
+          ? Map<String, dynamic>.from(rawReservations)
+          : <String, dynamic>{};
+      final currentReserved =
+          (reservations[booking.docId] as num?)?.toInt() ?? reservedQty;
+      final nextUsed = (used - currentReserved) < 0
+          ? 0
+          : (used - currentReserved);
+      reservations.remove(booking.docId);
+
+      if (nextUsed == 0 && reservations.isEmpty) {
+        tx.delete(slotRef);
+      } else {
+        tx.set(slotRef, {
+          'used': nextUsed,
+          'reservations': reservations,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+    }
+  }
 
   // create
   Future<String?> addBooking(WidgetRef ref, String status) async {
     final form = ref.read(bookingProvider);
 
     try {
-      DocumentReference docRef;
+      if (form.itemId == null ||
+          form.itemId!.isEmpty ||
+          form.date == null ||
+          form.startTime == null ||
+          form.endTime == null) {
+        throw BookingSlotUnavailableException('Incomplete booking form');
+      }
+
+      final itemId = form.itemId!;
+      final bookingDate = DateTime(
+        form.date!.year,
+        form.date!.month,
+        form.date!.day,
+      );
+      final slots = rangeToSlots(form.startTime!, form.endTime!);
+      if (slots.isEmpty) {
+        throw BookingSlotUnavailableException('Invalid booking time range');
+      }
+      final reserveQty = form.type == 'equipment' ? form.quantity : 1;
+      final userId = FirebaseAuth.instance.currentUser!.uid;
+      final bookingRef = _db.collection("booking").doc();
+      final slotCollection = _db.collection('booking_slot_locks');
+      int slotCapacity = 1;
 
       DateTime now = DateTime.now();
       DateTime expirationTime = now.add(
@@ -172,37 +253,88 @@ class FireStoreBookingService {
       ); // payment countdown time
       Timestamp paymentExpiresAt = Timestamp.fromDate(expirationTime);
 
-      if (status == 'pending_payment') {
-        docRef = await _db.collection("booking").add({
-          "itemId": form.itemId,
-          "date": form.date,
-          "startTime": form.startTime,
-          "endTime": form.endTime,
-          "quantity": form.quantity,
-          "userId": FirebaseAuth.instance.currentUser!.uid,
-          "type": form.type,
-          "status": status,
-          "paymentExpiresAt": paymentExpiresAt,
-          "price": form.price,
-          "payAttemptLeft": form.payAttemptLeft,
-        });
-      } else {
-        docRef = await _db.collection("booking").add({
-          "itemId": form.itemId,
-          "date": form.date,
-          "startTime": form.startTime,
-          "endTime": form.endTime,
-          "quantity": form.quantity,
-          "userId": FirebaseAuth.instance.currentUser!.uid,
-          "type": form.type,
-          "status": status,
-        });
+      if (form.type == 'equipment') {
+        final itemSnap = await _db.collection('sport_item').doc(itemId).get();
+        if (!itemSnap.exists) {
+          throw BookingSlotUnavailableException('Sport item not found');
+        }
+        slotCapacity = (itemSnap.data()?['quantity'] as num?)?.toInt() ?? 0;
+        if (slotCapacity <= 0 || reserveQty > slotCapacity) {
+          throw BookingSlotUnavailableException(
+            'Not enough equipment stock for this time',
+          );
+        }
       }
 
-      return docRef.id;
+      await _db.runTransaction((tx) async {
+        final slotRefs = <int, DocumentReference<Map<String, dynamic>>>{};
+        final slotSnaps = <int, DocumentSnapshot<Map<String, dynamic>>>{};
+
+        for (final hour in slots) {
+          final slotRef = slotCollection.doc(
+            _slotDocId(itemId, bookingDate, hour),
+          );
+          slotRefs[hour] = slotRef;
+          slotSnaps[hour] = await tx.get(slotRef);
+        }
+
+        for (final hour in slots) {
+          final slotRef = slotRefs[hour]!;
+          final slotSnap = slotSnaps[hour]!;
+          final slotData = slotSnap.data() as Map<String, dynamic>? ?? {};
+          final used = (slotData['used'] as num?)?.toInt() ?? 0;
+          final capacity =
+              (slotData['capacity'] as num?)?.toInt() ?? slotCapacity;
+
+          if (used + reserveQty > capacity) {
+            throw BookingSlotUnavailableException(
+              'This time slot was just booked by another user',
+            );
+          }
+
+          final rawReservations = slotData['reservations'];
+          final reservations = rawReservations is Map
+              ? Map<String, dynamic>.from(rawReservations)
+              : <String, dynamic>{};
+          reservations[bookingRef.id] = reserveQty;
+
+          tx.set(slotRef, {
+            'itemId': itemId,
+            'date': Timestamp.fromDate(bookingDate),
+            'dateKey': _dateKey(bookingDate),
+            'hour': hour,
+            'type': form.type,
+            'capacity': capacity,
+            'used': used + reserveQty,
+            'reservations': reservations,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
+
+        final bookingData = <String, dynamic>{
+          "itemId": itemId,
+          "date": bookingDate,
+          "startTime": form.startTime,
+          "endTime": form.endTime,
+          "quantity": form.quantity,
+          "userId": userId,
+          "type": form.type,
+          "status": status,
+        };
+        if (status == 'pending_payment') {
+          bookingData['paymentExpiresAt'] = paymentExpiresAt;
+          bookingData['price'] = form.price;
+          bookingData['payAttemptLeft'] = form.payAttemptLeft;
+        }
+
+        tx.set(bookingRef, bookingData);
+      });
+
+      return bookingRef.id;
+    } on BookingSlotUnavailableException {
+      rethrow;
     } catch (e) {
-      print("Error adding booking: $e");
-      return null;
+      throw Exception('Error adding booking: $e');
     }
   }
 
@@ -370,10 +502,29 @@ class FireStoreBookingService {
 
   Future<void> updateBooking(String docId, Map<String, dynamic> updates) async {
     try {
-      final documentReference = _db.collection('booking').doc(docId);
-      await documentReference.update(updates);
+      final bookingRef = _db.collection('booking').doc(docId);
+      await _db.runTransaction((tx) async {
+        final bookingSnap = await tx.get(bookingRef);
+        if (!bookingSnap.exists) return;
+
+        final currentBooking = Booking.fromFirestore(
+          bookingSnap,
+          bookingSnap.id,
+        );
+        final currentStatus = currentBooking.status;
+        final nextStatus = updates['status']?.toString() ?? currentStatus;
+        final shouldReleaseSlots =
+            _isSlotHoldingStatus(currentStatus) &&
+            !_isSlotHoldingStatus(nextStatus);
+
+        if (shouldReleaseSlots) {
+          await _releaseSlotsForBookingTx(tx, currentBooking);
+        }
+
+        tx.update(bookingRef, updates);
+      });
     } catch (e) {
-      print(e.toString());
+      print('Error update booking $docId: $e');
     }
   }
 
@@ -436,13 +587,9 @@ class FireStoreBookingService {
         return;
       }
 
-      WriteBatch batch = _db.batch();
-
       for (var doc in expiredQuery.docs) {
-        batch.update(doc.reference, {'status': 'expired'});
+        await updateBooking(doc.id, {'status': 'expired'});
       }
-
-      await batch.commit();
     } catch (e) {
       print('Error clearing expired bookings: $e');
     }
@@ -463,13 +610,9 @@ class FireStoreBookingService {
         return;
       }
 
-      WriteBatch batch = _db.batch();
-
       for (var doc in expiredQuery.docs) {
-        batch.update(doc.reference, {'status': 'expired'});
+        await updateBooking(doc.id, {'status': 'expired'});
       }
-
-      await batch.commit();
     } catch (e) {
       print('Error clearing expired bookings for user $userId: $e');
     }
@@ -486,8 +629,6 @@ class FireStoreBookingService {
           .get();
 
       if (userActiveBookings.docs.isEmpty) return;
-
-      WriteBatch batch = _db.batch();
 
       for (var doc in userActiveBookings.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -506,12 +647,10 @@ class FireStoreBookingService {
           );
 
           if (now.isAfter(exactEndTime)) {
-            batch.update(doc.reference, {'status': 'complete'});
+            await updateBooking(doc.id, {'status': 'complete'});
           }
         }
       }
-
-      await batch.commit();
     } catch (e) {
       print('Error completing user bookings: $e');
     }
@@ -536,8 +675,6 @@ class FireStoreBookingService {
 
       if (dayBookings.docs.isEmpty) return;
 
-      WriteBatch batch = _db.batch();
-
       for (var doc in dayBookings.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
@@ -558,12 +695,10 @@ class FireStoreBookingService {
           );
 
           if (now.isAfter(exactEndTime)) {
-            batch.update(doc.reference, {'status': 'complete'});
+            await updateBooking(doc.id, {'status': 'complete'});
           }
         }
       }
-
-      await batch.commit();
     } catch (e) {
       print('Error completing bookings by day: $e');
     }
