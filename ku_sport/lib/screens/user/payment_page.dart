@@ -9,7 +9,6 @@ import 'package:ku_sport/models/booking.dart';
 import 'package:ku_sport/service/booking_service.dart';
 import 'package:ku_sport/service/payment_service.dart';
 
-import '../../providers/sport_item_provider.dart';
 
 class Payment extends ConsumerStatefulWidget {
   final String bookingId;
@@ -24,6 +23,8 @@ class _PaymentState extends ConsumerState<Payment> {
   File? selectedImage;
   final bookingService = FireStoreBookingService();
   final paymentService = PaymentService();
+  late Stream<Booking?> _bookingStream;
+  bool _isSubmitting = false;
 
   Timer? _timer;
 
@@ -71,6 +72,12 @@ class _PaymentState extends ConsumerState<Payment> {
     return "$minutes:$seconds";
   }
 
+  void initState() {
+    super.initState();
+    // Initialize the stream once
+    _bookingStream = bookingService.getSingleBookingStream(widget.bookingId);
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -83,7 +90,7 @@ class _PaymentState extends ConsumerState<Payment> {
     return Scaffold(
       appBar: AppBar(title: const Text('Payment'), centerTitle: true),
       body: StreamBuilder(
-        stream: bookingService.getSingleBookingStream(widget.bookingId),
+        stream: _bookingStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -188,7 +195,7 @@ class _PaymentState extends ConsumerState<Payment> {
                           height: 200,
                           fit: BoxFit.contain,
                         ),
-                        const Text('นายABC XYZ'),
+                        const Text('นายณัชพล ทำนุ'),
                         TextButton(
                           onPressed: () async {
                             try {
@@ -307,6 +314,9 @@ class _PaymentState extends ConsumerState<Payment> {
                           ),
                           onPressed: () async {
                             if (selectedImage != null) {
+                              setState(() {
+                                _isSubmitting = true;
+                              });
                               final (status, qrData) = await paymentService
                                   .extractQrData(selectedImage!);
 
@@ -316,7 +326,7 @@ class _PaymentState extends ConsumerState<Payment> {
                                   final paymentStatus = await paymentService
                                       .checkSlip(
                                         qrData: qrData!,
-                                        expectedAmount: 1,
+                                        expectedAmount: snapshot.data!.price!,
                                       );
 
                                   await bookingService
@@ -451,6 +461,9 @@ class _PaymentState extends ConsumerState<Payment> {
 
                                   break;
                               }
+                              setState(() {
+                                _isSubmitting = false;
+                              });
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
@@ -469,10 +482,12 @@ class _PaymentState extends ConsumerState<Payment> {
                               );
                             }
                           },
-                          child: const Text(
-                            'Confirm',
-                            style: TextStyle(color: Colors.white),
-                          ),
+                          child: _isSubmitting
+                              ? Center(child: CircularProgressIndicator())
+                              : Text(
+                                  'Confirm',
+                                  style: TextStyle(color: Colors.white),
+                                ),
                         ),
                       ),
                     ],

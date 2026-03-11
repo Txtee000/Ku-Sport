@@ -65,10 +65,9 @@ void printValue(WidgetRef ref) {
 Future<String> createBooking(WidgetRef ref, String status) async {
   final fireStoreBookingService = FireStoreBookingService();
   final bookingId = await fireStoreBookingService.addBooking(ref, status);
-  if (bookingId == null) {
-    throw Exception('Booking was not created');
-  }
-  return bookingId;
+  // ref.read(bookingProvider.notifier).reset();
+
+  return bookingId!;
 }
 
 Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
@@ -145,19 +144,6 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
 
       ref.read(bookingProvider.notifier).reset();
     }
-  } on BookingSlotUnavailableException catch (e) {
-    if (!context.mounted) return;
-
-    // ปิด dialog
-    Navigator.of(context, rootNavigator: true).pop();
-
-    final message = e.code == 'SLOT_UNAVAILABLE'
-        ? 'This time slot is no longer available. Please select a different time.'
-        : e.message;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.red),
-    );
   } catch (e) {
     if (!context.mounted) return;
 
@@ -170,7 +156,6 @@ Future<void> onBookingPressed(BuildContext context, WidgetRef ref) async {
         backgroundColor: Colors.red,
       ),
     );
-    
   }
 }
 

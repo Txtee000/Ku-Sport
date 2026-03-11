@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:ku_sport/models/equipment.dart';
-import 'package:ku_sport/models/facility.dart';
 import 'package:ku_sport/models/sport_item.dart';
 
 class SportItemService {

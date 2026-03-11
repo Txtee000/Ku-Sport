@@ -7,9 +7,6 @@ import '../screens/user/home_page.dart';
 
 
 
-
-
-
 void onNextPressed(BuildContext context) {
   Navigator.push(
     context,

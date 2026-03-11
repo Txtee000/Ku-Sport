@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:ku_sport/models/equipment.dart';
 import 'package:ku_sport/models/facility.dart';
-import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/providers/sport_item_provider.dart';
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/change_image.dart';
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/number_edit_dialog.dart';

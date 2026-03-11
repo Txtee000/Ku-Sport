@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import '../../../../models/booking.dart';
 import '../../../../providers/sport_item_provider.dart';
 import '../../../../service/account_service.dart';
-import '../../../../service/booking_service.dart';
 
 class BookingApproveDialog extends ConsumerStatefulWidget {
   final String title;

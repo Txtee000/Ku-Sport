@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ku_sport/models/booking.dart';
-import 'package:ku_sport/models/sport_item.dart';
-import 'package:ku_sport/providers/sport_item_provider.dart';
 import 'package:ku_sport/screens/admin/qr_code_scanner/widgets/approve_dialog.dart';
-import 'package:ku_sport/service/account_service.dart';
 import 'package:ku_sport/service/booking_service.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_scanner_overlay/qr_scanner_overlay.dart';

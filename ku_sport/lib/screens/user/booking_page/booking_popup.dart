@@ -260,65 +260,68 @@ class _TimeSelectedPopupState extends ConsumerState<TimeSelectedPopup> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  width: 160,
-                  height: 60,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Color.fromRGBO(31, 180, 96, 1),
-                      width: 3.0,
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    height: 60,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Color.fromRGBO(31, 180, 96, 1),
+                        width: 3.0,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    "Back",
-                    style: TextStyle(
-                      fontSize: 24,
-                      color: Color.fromRGBO(31, 180, 96, 1),
+                    child: Text(
+                      "Back",
+                      style: TextStyle(
+                        fontSize: 24,
+                        color: Color.fromRGBO(31, 180, 96, 1),
+                      ),
                     ),
                   ),
                 ),
               ),
               SizedBox(width: 20),
-              GestureDetector(
-                onTap: () => {
-                  ref
-                      .read(bookingProvider.notifier)
-                      .setStartTime(firstTimeSelected),
-                  ref
-                      .read(bookingProvider.notifier)
-                      .setEndTime(lastTimeSelected),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => {
+                    ref
+                        .read(bookingProvider.notifier)
+                        .setStartTime(firstTimeSelected),
+                    ref
+                        .read(bookingProvider.notifier)
+                        .setEndTime(lastTimeSelected),
 
-                  onBookingPressed(context, ref),
-                },
-                child: Container(
-                  width: 160,
-                  height: 60,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Color.fromRGBO(31, 180, 96, 1),
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color.fromARGB(
-                          255,
-                          255,
-                          255,
-                          255,
-                        ).withOpacity(0.35), // สีเงา
-                        offset: const Offset(0, 4), // เงาลงด้านล่าง
-                        blurRadius: 4, // ความฟุ้ง
-                        spreadRadius: 1, // การกระจายเงา
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    "Confirm",
-                    style: TextStyle(fontSize: 24, color: Colors.white),
+                    onBookingPressed(context, ref),
+                  },
+                  child: Container(
+                    height: 60,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Color.fromRGBO(31, 180, 96, 1),
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color.fromARGB(
+                            255,
+                            255,
+                            255,
+                            255,
+                          ).withOpacity(0.35), // สีเงา
+                          offset: const Offset(0, 4), // เงาลงด้านล่าง
+                          blurRadius: 4, // ความฟุ้ง
+                          spreadRadius: 1, // การกระจายเงา
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      "Confirm",
+                      style: TextStyle(fontSize: 24, color: Colors.white),
+                    ),
                   ),
                 ),
               ),

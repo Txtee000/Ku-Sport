@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:ku_sport/models/history.dart';
 import 'package:ku_sport/models/sport_item.dart';
 import 'package:ku_sport/service/account_service.dart';
 import 'package:ku_sport/service/booking_service.dart';
@@ -18,6 +17,12 @@ class _SportItemUsageHistoryState extends State<SportItemUsageHistory> {
   final accountService = FireStoreAccountService();
 
   String _search = '';
+
+  @override
+  void initState() {
+    super.initState();
+    bookingService.completeUserPastBookings(widget.sportItem.docId);
+  }
 
   @override
   Widget build(BuildContext context) {

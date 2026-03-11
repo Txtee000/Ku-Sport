@@ -6,7 +6,6 @@ import 'package:ku_sport/models/sport_category.dart';
 import '../../providers/sport_category_provider.dart';
 import 'history_page.dart';
 import 'setting_page.dart';
-import '../../data/sport_category_data.dart';
 import 'info_sport_page.dart';
 
 class HomePageNavBar extends StatefulWidget {
