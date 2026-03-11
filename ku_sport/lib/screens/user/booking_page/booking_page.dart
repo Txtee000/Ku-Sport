@@ -8,6 +8,8 @@ import '../../../providers/booking_provider.dart';
 import '../../../controllers/booking_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../../service/block_date_service.dart';
+
 class BookingItemPage extends ConsumerStatefulWidget {
   const BookingItemPage({super.key});
 
@@ -21,6 +23,11 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
   late final DateTime _lastDay;
   late DateTime _focusedDay;
 
+  final blockDateService = BlockDateService();
+
+  List<DateTime> _disabledDates = [];
+  bool _isLoading = true; // loading status of calendar
+
   @override
   void initState() {
     super.initState();
@@ -29,9 +36,38 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
     _firstDay = DateTime(_today.year, _today.month, _today.day);
     _lastDay = _firstDay.add(const Duration(days: 13));
     _focusedDay = _firstDay;
+
+    _loadDisabledDatesForMonth(_focusedDay);
+  }
+
+  Future<void> _loadDisabledDatesForMonth(DateTime month) async {
+    setState(() => _isLoading = true);
+
+    List<DateTime> fetchedDates = await blockDateService
+        .getDisabledDatesUsingTimestamp(
+          ref.read(bookingProvider).itemId!,
+          month.year,
+          month.month,
+        );
+
+    setState(() {
+      _disabledDates = fetchedDates;
+      _isLoading = false;
+    });
+  }
+
+  bool _isDayDisabled(DateTime day) {
+    return _disabledDates.any((disabledDay) => isSameDay(disabledDay, day));
   }
 
   Widget calendar(WidgetRef ref) {
+    if (_isLoading) {
+      return Container(
+        height: 300,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return TableCalendar(
       focusedDay: _focusedDay,
       firstDay: _firstDay,
@@ -58,7 +94,8 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
           day.day,
         ); // ตัดเวลาออกให้เปรียบเทียบง่าย
         return !d.isBefore(_firstDay) &&
-            !d.isAfter(_lastDay); // อนุญาตเฉพาะวันในช่วง [firstDay, lastDay]
+            !d.isAfter(_lastDay) &&
+            !_isDayDisabled(day); // อนุญาตเฉพาะวันในช่วง [firstDay, lastDay]
       },
       selectedDayPredicate: (day) =>
           ref.watch(bookingProvider).date != null &&
@@ -397,7 +434,18 @@ class _BookingItemPageState extends ConsumerState<BookingItemPage> {
                     SizedBox(height: 20),
                     GestureDetector(
                       onTap: () {
-                        openBookingPopup(context, ref);
+                        if (form.date == null || _isDayDisabled(form.date!)) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Can't booking on this day!!"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        } else {
+                          openBookingPopup(context, ref);
+                        }
                       },
                       child: Container(
                         width: 240,

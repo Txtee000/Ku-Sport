@@ -400,6 +400,22 @@ class FireStoreBookingService {
     });
   }
 
+  Future<List<Booking>> getBookingHistory(String itemId) async {
+    final allowedStatuses = ['confirmed', 'checked_in', 'completed'];
+
+    final snapshot = await _db
+        .collection('booking')
+        .where('itemId', isEqualTo: itemId)
+        .where('status', whereIn: allowedStatuses) // <--- Add this
+        .orderBy('date', descending: true)
+        .orderBy('startTime', descending: true)
+        .get();
+
+    return snapshot.docs.map((doc) {
+      return Booking.fromFirestore(doc, doc.id);
+    }).toList();
+  }
+
   Future<void> clearExpiredBookings(DateTime currentTime) async {
     try {
       Timestamp currentTimestamp = Timestamp.fromDate(currentTime);

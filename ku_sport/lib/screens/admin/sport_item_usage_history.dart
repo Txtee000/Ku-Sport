@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:ku_sport/models/history.dart';
 import 'package:ku_sport/models/sport_item.dart';
+import 'package:ku_sport/service/account_service.dart';
+import 'package:ku_sport/service/booking_service.dart';
 
 class SportItemUsageHistory extends StatefulWidget {
   final SportItem sportItem;
@@ -11,14 +14,13 @@ class SportItemUsageHistory extends StatefulWidget {
 }
 
 class _SportItemUsageHistoryState extends State<SportItemUsageHistory> {
+  final bookingService = FireStoreBookingService();
+  final accountService = FireStoreAccountService();
+
+  String _search = '';
+
   @override
   Widget build(BuildContext context) {
-    List<UsageHistory> history = [
-      UsageHistory('test1', '2026-02-12', '12.20', '13.00'),
-      UsageHistory('test2', '2026-02-12', '12.20', '13.00'),
-      UsageHistory('test3', '2026-02-12', '12.20', '13.00'),
-    ];
-
     return Scaffold(
       body: Column(
         children: [
@@ -75,71 +77,130 @@ class _SportItemUsageHistoryState extends State<SportItemUsageHistory> {
                 SearchBar(
                   elevation: WidgetStatePropertyAll(0),
                   constraints: BoxConstraints(minHeight: 48),
-                  hintText: 'Search...',
+                  hintText: 'Search by firstname...',
                   side: WidgetStateProperty.all(
                     BorderSide(
                       color: Color.fromRGBO(0, 105, 102, 1),
                       width: 2.0,
                     ),
                   ),
-                  // onChanged: filteredList,
+                  onChanged: (value) {
+                    setState(() {
+                      _search = value;
+                    });
+                  },
                 ),
               ],
             ),
           ),
 
-          DataTable(
-            columnSpacing: 20,
-            columns: [
-              DataColumn(label: SizedBox(width: 100, child: Text('Date'))),
-              DataColumn(label: SizedBox(width: 100, child: Text('Time'))),
-              DataColumn(label: SizedBox(width: 100, child: Text('Username'))),
-            ],
-            rows: const [], // Empty rows for the header table
-          ),
-
           Expanded(
-            child: SingleChildScrollView(
-              child: DataTable(
-                headingRowHeight: 0, // Hide the header of the second table
-                columnSpacing: 20,
-                // dataRowMinHeight: 60,
-                // dataRowMaxHeight: 80,
-                columns: [
-                  DataColumn(label: SizedBox(width: 100)),
-                  DataColumn(label: SizedBox(width: 100)),
-                  DataColumn(label: SizedBox(width: 100)),
-                ],
-                rows: history
-                    .map(
-                      (user) => DataRow(
-                        cells: [
-                          DataCell(Text(user.date)),
-                          DataCell(
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  user.starTime,
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                                Text(
-                                  user.endTime,
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              ],
+            child: FutureBuilder(
+              future: bookingService.getBookingHistory(widget.sportItem.docId),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text('No History found.'));
+                }
+
+                final bookings = snapshot.data!;
+                return ListView.builder(
+                  itemCount: bookings.length,
+                  itemBuilder: (context, index) {
+                    final booking = bookings[index];
+
+                    return FutureBuilder(
+                      future: accountService.getAccount(booking.userId!),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return const ListTile(
+                            title: Text('Loading History...'),
+                            leading: CircularProgressIndicator(),
+                          );
+                        }
+                        final userData =
+                            snapshot.data!.data() as Map<String, dynamic>?;
+
+                        if (_search.isNotEmpty &&
+                            !(userData!['firstname'].toString().contains(
+                              _search,
+                            )))
+                          return SizedBox.shrink();
+
+                        return Padding(
+                          padding: EdgeInsets.only(left: 10, right: 10),
+                          child: Card(
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundImage:
+                                    userData!['imageUrl'].toString().isEmpty
+                                    ? AssetImage(
+                                        'assets/images/profilePlaceholder.png',
+                                      )
+                                    : NetworkImage(userData['imageUrl']),
+                                maxRadius: 25,
+                              ),
+                              title: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    '${userData['firstname']} ${userData['lastname']}',
+                                  ),
+                                  Text(
+                                    booking.status!,
+                                    style: TextStyle(
+                                      color: getStatusColor(booking.status!),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              subtitle: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    DateFormat(
+                                      'yyyy-MM-dd',
+                                    ).format(booking.date!),
+                                  ),
+                                  Text(
+                                    '${booking.startTime.toString().padLeft(2, '0')}:00 - ${booking.endTime.toString().padLeft(2, '0')}:00',
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          DataCell(Text(user.username)),
-                        ],
-                      ),
-                    )
-                    .toList(),
-              ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
             ),
           ),
         ],
       ),
     );
+  }
+
+  Color getStatusColor(String status) {
+    switch (status) {
+      case 'checked_in':
+        return Colors.blue[500]!;
+      case 'confirmed':
+        return Colors.green[500]!;
+      case 'pending_payment':
+        return Color.fromARGB(255, 255, 206, 131);
+      default:
+        return Colors.grey;
+    }
   }
 }

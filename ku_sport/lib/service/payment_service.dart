@@ -17,33 +17,12 @@ enum SlipCheckStatus {
 }
 
 class PaymentService {
-  // Future<(QrScanStatus, String?)> extractQrData(File imageFile) async {
-  //   final controller = MobileScannerController();
-  //
-  //   try {
-  //     final BarcodeCapture? capture = await controller.analyzeImage(
-  //       imageFile.path,
-  //     );
-  //     if (capture != null && capture.barcodes.isNotEmpty) {
-  //       return (QrScanStatus.success, capture.barcodes.first.rawValue);
-  //     } else {
-  //       return (QrScanStatus.noQrFound, null);
-  //     }
-  //   } catch (e) {
-  //     return (QrScanStatus.error, null);
-  //   } finally {
-  //     controller.dispose();
-  //   }
-  // }
   Future<(QrScanStatus, String?)> extractQrData(File imageFile) async {
-    // 1. Setup the scanner specifically for QR codes
     final barcodeScanner = BarcodeScanner(formats: [BarcodeFormat.qrCode]);
 
     try {
-      // 2. Convert your File into an ML Kit InputImage
       final inputImage = InputImage.fromFilePath(imageFile.path);
 
-      // 3. Process the image
       final List<Barcode> barcodes = await barcodeScanner.processImage(
         inputImage,
       );

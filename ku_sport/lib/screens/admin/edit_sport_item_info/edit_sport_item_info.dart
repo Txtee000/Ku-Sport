@@ -9,6 +9,7 @@ import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/change_image
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/number_edit_dialog.dart';
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/text_edit_dialog.dart';
 import 'package:ku_sport/screens/admin/edit_sport_item_info/widgets/edit_sport_item_desc_dialog.dart';
+import 'package:ku_sport/service/block_date_service.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class EditSportItemInfo extends ConsumerStatefulWidget {
@@ -23,16 +24,41 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
   late DateTime _focusedDay;
   late DateTime _selectedDay;
 
+  bool _isSuspended = false;
+
+  final blockDateService = BlockDateService();
+
+  List<DateTime> _disabledDates = [];
+  bool _isLoading = true;
+
   @override
   void initState() {
     super.initState();
     _focusedDay = DateTime.now();
     _selectedDay = _focusedDay;
+
+    _loadDisabledDatesForMonth(_focusedDay);
   }
 
   @override
   void dispose() {
     super.dispose();
+  }
+
+  Future<void> _loadDisabledDatesForMonth(DateTime month) async {
+    setState(() => _isLoading = true);
+
+    List<DateTime> fetchedDates = await blockDateService
+        .getDisabledDatesUsingTimestamp(widget.docId, month.year, month.month);
+
+    setState(() {
+      _disabledDates = fetchedDates;
+      _isLoading = false;
+    });
+  }
+
+  bool _isDayDisabled(DateTime day) {
+    return _disabledDates.any((disabledDay) => isSameDay(disabledDay, day));
   }
 
   @override
@@ -146,6 +172,7 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                           onPress: () {
                                             showNumberEditDialog(
                                               context: context,
+                                              isTime: false,
                                               title: 'Edit sport item price',
                                               labelText: 'Price per hour',
                                               initialValue: sportItem
@@ -199,6 +226,7 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                           onPress: () {
                                             showNumberEditDialog(
                                               context: context,
+                                              isTime: false,
                                               title: 'Change quantity',
                                               labelText: 'Quantity',
                                               initialValue: sportItem.quantity
@@ -240,6 +268,7 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                       onPress: () {
                                         showNumberEditDialog(
                                           context: context,
+                                          isTime: true,
                                           title: 'Change open time',
                                           labelText: 'Open time',
                                           initialValue: sportItem.openTime
@@ -266,9 +295,10 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                                       onPress: () {
                                         showNumberEditDialog(
                                           context: context,
+                                          isTime: true,
                                           title: 'Change close time',
                                           labelText: 'Close time',
-                                          initialValue: sportItem.openTime
+                                          initialValue: sportItem.closeTime
                                               .toString(),
                                           onConfirm: (value) => ref
                                               .read(
@@ -322,81 +352,164 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
                               ),
                             ),
 
-                            TableCalendar(
-                              firstDay: DateTime.utc(2010, 10, 16),
-                              lastDay: DateTime.utc(2030, 3, 14),
-                              focusedDay: _focusedDay,
-                              rowHeight: 55,
-                              daysOfWeekVisible: false,
-                              selectedDayPredicate: (day) {
-                                return isSameDay(_selectedDay, day);
-                              },
-                              onDaySelected: (selectedDay, focusedDay) {
-                                setState(() {
-                                  _selectedDay = selectedDay;
-                                  _focusedDay =
-                                      focusedDay; // Up// date focusedDay to keep the month visible
-                                  _focusedDay = _selectedDay;
-                                });
-                              },
-                              headerStyle: HeaderStyle(
-                                formatButtonVisible: false,
-                              ),
-                              calendarBuilders: CalendarBuilders(
-                                defaultBuilder: (context, day, focusedDay) {
-                                  return _dayWidget(day);
-                                },
-                                todayBuilder: (context, day, focusedDay) {
-                                  return _dayWidget(day);
-                                },
-                                selectedBuilder: (context, day, focusedDay) {
-                                  return Padding(
-                                    padding: EdgeInsets.all(5),
-                                    child: Container(
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: Color.fromRGBO(41, 41, 41, 1),
-                                          width: 1.5,
-                                        ),
-                                        borderRadius: BorderRadius.circular(10),
-                                        color: Colors.green,
-                                      ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Column(
-                                          // mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              '${DateFormat('E').format(day)}',
-                                            ),
-                                            Text('${day.day}'),
-                                          ],
-                                        ),
-                                      ),
+                            _isLoading
+                                ? Center(child: CircularProgressIndicator())
+                                : TableCalendar(
+                                    firstDay: DateTime.utc(2010, 10, 16),
+                                    lastDay: DateTime.utc(2030, 3, 14),
+                                    focusedDay: _focusedDay,
+                                    rowHeight: 55,
+                                    daysOfWeekVisible: false,
+                                    selectedDayPredicate: (day) {
+                                      return isSameDay(_selectedDay, day);
+                                    },
+                                    onDaySelected: (selectedDay, focusedDay) {
+                                      setState(() {
+                                        _selectedDay = selectedDay;
+                                        _focusedDay =
+                                            focusedDay; // Up// date focusedDay to keep the month visible
+                                        _focusedDay = _selectedDay;
+
+                                        if (_isDayDisabled(selectedDay)) {
+                                          _isSuspended = true;
+                                        } else {
+                                          _isSuspended = false;
+                                        }
+                                      });
+                                    },
+                                    onPageChanged: (focusedDay) {
+                                      _focusedDay = focusedDay;
+                                      _loadDisabledDatesForMonth(
+                                        focusedDay,
+                                      ); // Fetch new data when swiping months
+                                    },
+                                    headerStyle: HeaderStyle(
+                                      formatButtonVisible: false,
                                     ),
-                                  );
-                                },
-                              ),
-                            ),
+                                    calendarBuilders: CalendarBuilders(
+                                      defaultBuilder:
+                                          (context, day, focusedDay) {
+                                            if (_isDayDisabled(day)) {
+                                              return _redDayWidget(day);
+                                            }
+                                            return _dayWidget(day);
+                                          },
+                                      todayBuilder: (context, day, focusedDay) {
+                                        if (_isDayDisabled(day)) {
+                                          return _redDayWidget(day);
+                                        }
+                                        return _dayWidget(day);
+                                      },
+                                      selectedBuilder: (context, day, focusedDay) {
+                                        bool isRedDay = _isDayDisabled(day);
+
+                                        return Padding(
+                                          padding: const EdgeInsets.all(5),
+                                          child: Container(
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              border: Border.all(
+                                                color: const Color.fromRGBO(
+                                                  41,
+                                                  41,
+                                                  41,
+                                                  1,
+                                                ),
+                                                width: 1.5,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              color: isRedDay
+                                                  ? Colors.red
+                                                  : Colors.green,
+                                            ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Column(
+                                                children: [
+                                                  Text(
+                                                    '${DateFormat('E').format(day)}',
+                                                    style: TextStyle(
+                                                      color: isRedDay
+                                                          ? Colors.white
+                                                          : Colors.black,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    '${day.day}',
+                                                    style: TextStyle(
+                                                      color: isRedDay
+                                                          ? Colors.white
+                                                          : Colors.black,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
                           ],
                         ),
                       ),
-                      ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          padding: EdgeInsets.only(left: 30, right: 30),
-                          elevation: 0,
-                          backgroundColor: Colors.red.shade300,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: Text(
-                          'Suspend',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
+                      if (_isLoading) ...[
+                        SizedBox.shrink(),
+                      ] else ...[
+                        _isSuspended
+                            ? ElevatedButton(
+                                onPressed: () async {
+                                  await blockDateService.removeDisabledDate(
+                                    widget.docId,
+                                    _selectedDay,
+                                  );
+
+                                  await _loadDisabledDatesForMonth(_focusedDay);
+
+                                  setState(() {
+                                    _isSuspended = false;
+                                  });
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.only(left: 30, right: 30),
+                                  elevation: 0,
+                                  backgroundColor: Colors.green.shade300,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                child: Text(
+                                  'Resume',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              )
+                            : ElevatedButton(
+                                onPressed: () async {
+                                  await blockDateService.addDisabledDate(
+                                    widget.docId,
+                                    _selectedDay,
+                                  );
+
+                                  await _loadDisabledDatesForMonth(_focusedDay);
+                                  setState(() {
+                                    _isSuspended = true;
+                                  });
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.only(left: 30, right: 30),
+                                  elevation: 0,
+                                  backgroundColor: Colors.red.shade300,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                child: Text(
+                                  'Suspend',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                      ],
                     ],
                   ),
                 ),
@@ -416,6 +529,30 @@ class _EditSportItemInfoState extends ConsumerState<EditSportItemInfo> {
         decoration: BoxDecoration(
           border: Border.all(color: Color.fromRGBO(41, 41, 41, 1), width: 1.5),
           borderRadius: BorderRadius.circular(10),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            // mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${DateFormat('E').format(day)}'),
+              Text('${day.day}'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _redDayWidget(DateTime day) {
+    return Padding(
+      padding: EdgeInsets.all(5),
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border.all(color: Color.fromRGBO(41, 41, 41, 1), width: 1.5),
+          borderRadius: BorderRadius.circular(10),
+          color: Colors.red.shade300,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
