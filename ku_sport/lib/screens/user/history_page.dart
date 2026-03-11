@@ -367,6 +367,9 @@ class _HistoryPageState extends State<HistoryPage> {
                 ),
               ); 
             }
+            else{
+              _showQrPlaceholderPopup(booking, itemById);
+            }
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
