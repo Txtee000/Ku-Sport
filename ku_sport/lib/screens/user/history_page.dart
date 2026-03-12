@@ -108,9 +108,9 @@ class _HistoryPageState extends State<HistoryPage> {
 
     if (statusFilterIndex == 0) return true;
     if (statusFilterIndex == 1) return status == 'pending_payment';
-    if (statusFilterIndex == 2) return inactiveStatuses.contains(status);
-    if (statusFilterIndex == 3) return status == 'confirmed';
-    if (statusFilterIndex == 4) return status == 'checked_in';
+    if (statusFilterIndex == 2) return status == 'confirmed';
+    if (statusFilterIndex == 3) return status == 'checked_in';
+    if (statusFilterIndex == 4) return inactiveStatuses.contains(status);
     return true;
   }
 

@@ -58,7 +58,7 @@ class PaymentService {
       'Content-Type': 'application/json',
     };
 
-    final body = jsonEncode({'qrData': qrData, "allowDuplicate": false});
+    final body = jsonEncode({'qrData': qrData, "allowDuplicate": true});
 
     try {
       final response = await http.post(
